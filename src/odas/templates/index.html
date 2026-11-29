@@ -13,8 +13,36 @@
         {% endif %}
     </header>
 
+    {# One box. It takes a ref, a few words from the titel, or `sleutel:waarde`
+       per declared field. Quotes hold a phrase together. A tab a person picked
+       stays open; with none picked, the page opens on the first tab with a hit. #}
+    <form class="zoek" method="get" action="/zaken">
+        {% if picked %}<input type="hidden" name="soort" value="{{ picked }}">{% endif %}
+        {# A header click chose the order; a new choice keeps it. #}
+        {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+
+        <div class="zoek-form">
+            <input type="search" name="q" value="{{ q }}" aria-label="Zoek in zaken"
+                placeholder="zk-00001, een woord uit de titel, of status:nieuw">
+            {{ macros.help_button('zoek-help-dialog', 'Hoe zoek ik?') }}
+            <button type="submit">Zoek</button>
+            {# Wissen undoes the box. A tab and an order narrow nothing, so they
+               neither draw the button nor get cleared by it. #}
+            {% if q %}
+            <a href="{{ clear }}" role="button" class="btn-cancel">Wissen</a>
+            {% endif %}
+        </div>
+    </form>
+    {% call macros.help_dialog('zoek-help-dialog', 'Zoeken', zoek_help) %}
+    {# The values differ per organisation, so the manual cannot name them. #}
+    {% if statuses %}
+    <p>Waarden voor <code>status</code>: {% for s in statuses %}<code>{{ s }}</code>{{ ", " if not loop.last }}{% endfor %}.</p>
+    {% endif %}
+    {% endcall %}
+
     {# One tab per soort, never one for all: each soort is its own table. A tab
-       is a link, so the address always states the set. #}
+       is a link, so the address always states the set. The search stands above
+       the tabs: it looks in every soort, and each tab counts its hits. #}
     {% if tabs %}
     <nav class="soort-tabs" aria-label="Soort zaak">
         {% for name, title, count, href in tabs %}
@@ -22,38 +50,6 @@
         {% endfor %}
     </nav>
     {% endif %}
-
-    {# One choice and one box, in one row. The choice reloads the page; the
-       button is the route without scripting. The box takes a ref, a few words
-       from the titel, or `sleutel:waarde` per declared field. Quotes hold a
-       phrase together. A tab a person picked stays open; with none picked, the
-       page opens on the first tab with a hit. #}
-    <form class="zoek" method="get" action="/zaken">
-        {% if picked %}<input type="hidden" name="soort" value="{{ picked }}">{% endif %}
-        {# A header click chose the order; a new choice keeps it. #}
-        {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
-
-        <div class="zoek-form">
-            {% if status_options %}
-            <select name="status" aria-label="Status" onchange="this.form.submit()">
-                <option value="">Alle statussen</option>
-                {% for value, title in status_options %}
-                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ title }}</option>
-                {% endfor %}
-            </select>
-            {% endif %}
-            <input type="search" name="q" value="{{ q }}" aria-label="Zoek in zaken"
-                placeholder="zk-00001, een woord uit de titel, of status:nieuw">
-            {{ macros.help_button('zoek-help-dialog', 'Hoe zoek ik?') }}
-            <button type="submit">Zoek</button>
-            {# Wissen undoes a narrowing. A tab and an order narrow nothing, so they
-               neither draw the button nor get cleared by it. #}
-            {% if q or status %}
-            <a href="{{ clear }}" role="button" class="btn-cancel">Wissen</a>
-            {% endif %}
-        </div>
-    </form>
-    {{ macros.help_dialog('zoek-help-dialog', 'Zoeken', zoek_help) }}
 
     {# Its own form: the choice is kept in this browser, never in the address. #}
     <details class="kolommen">

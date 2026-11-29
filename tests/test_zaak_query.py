@@ -139,18 +139,6 @@ def test_narrowing_never_widens_what_a_grantee_sees(
     assert [z.ref for z in zaak_query.visible(Viewer(email=GRANTEE), q=UNGRANTED)] == []
 
 
-def test_narrowing_by_status_returns_only_that_status(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The status choice is the same narrowing as typing it in the box."""
-    use_example_data("veenwacht", tmp_path, monkeypatch)
-    from odas import zaak_query
-
-    found = zaak_query.visible(team(), status="nieuw")
-    assert found
-    assert {z.frontmatter["status"] for z in found} == {"nieuw"}
-
-
 # ── What the choices are made of ──────────────────────────────────────────────
 
 

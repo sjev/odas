@@ -324,7 +324,6 @@ nav a { text-decoration: none; }
 
 .zoek-form { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .zoek-form input[type="search"] { flex: 1 1 16rem; margin: 0; }
-.zoek-form select { flex: 0 0 auto; width: auto; margin: 0; }
 .zoek-form button, .zoek-form [role="button"] { margin: 0; width: auto; white-space: nowrap; }
 /* The help icon stands between the box and Zoek, as tall as either. */
 .zoek-form .copy-btn svg { width: 1.75rem; height: 1.75rem; }

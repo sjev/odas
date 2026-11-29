@@ -109,6 +109,7 @@
             <h3>{{ title }}</h3>
         </header>
         {{ help }}
+        {% if caller %}{{ caller() }}{% endif %}
         <footer>
             <a href="/handleiding">Hele handleiding</a>
         </footer>

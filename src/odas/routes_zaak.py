@@ -39,38 +39,33 @@ async def root() -> Response:
 @router.get("/zaken", tags=["ui"])
 async def index(request: Request) -> Response:
     picked = request.query_params.get("soort", "")
-    status = request.query_params.get("status", "")
     q = request.query_params.get("q", "")
     sort = request.query_params.get("sort", "")
     # One folder scan feeds both the rows and the counts, so the counts follow the box.
     accessible = zaak_query.visible(access.of(request))
-    found = zaak_query.narrow(accessible, q=q, status=status, sort=sort)
+    found = zaak_query.narrow(accessible, q=q, sort=sort)
     soort = zaak_query.open_soort(found, picked)
-    # Whether tabs are drawn at all is a structural fact, not one the current
-    # narrowing may flip: it never depends on q or status.
-    has_tabs = len(zaak_query.soort_counts(accessible, chosen=soort)) > 1
     fixed = {k: v for k, v in {"soort": picked, "sort": sort}.items() if v}
-    kept = {k: v for k, v in {"q": q, "status": status, "sort": sort}.items() if v}
+    kept = {k: v for k, v in {"q": q, "sort": sort}.items() if v}
     tabs = [
         (name, label, count, "/zaken?" + urlencode({"soort": name, **kept}))
-        for name, label, count in zaak_query.soort_counts(found, chosen=soort)
+        for name, label, count in zaak_query.tab_counts(accessible, found, chosen=soort)
     ]
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
             "zaken": zaak_query.of_soort(found, soort),
-            "tabs": tabs if has_tabs else [],
+            "tabs": tabs if len(tabs) > 1 else [],
             "clear": f"/zaken?{urlencode(fixed)}".rstrip("?"),
-            "status_options": zaak_query.status_options(soort),
+            "statuses": [value for value, _ in zaak_query.status_options()],
             "cols": zaak_columns.chosen(request.cookies.get(zaak_columns.COOKIE, "")),
             "candidates": zaak_columns.candidates(),
-            "links": zaak_columns.headers({"soort": picked, "status": status, "q": q}, sort),
+            "links": zaak_columns.headers({"soort": picked, "q": q}, sort),
             "back": f"/zaken?{request.url.query}" if request.url.query else "/zaken",
             "soorten": [(name, type_label(name)) for name in all_types()],
             "soort": soort,
             "picked": picked,
-            "status": status,
             "q": q,
             "sort": sort,
             "zoek_help": handleiding.section("Zoeken"),

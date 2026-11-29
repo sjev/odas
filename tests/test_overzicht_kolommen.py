@@ -12,7 +12,7 @@ import re
 
 from conftest import LEEG, SOLO_LEEG, SOLO_ZAAK
 from fastapi.testclient import TestClient
-from test_overzicht import MARK, SOLO_OTHER, chosen, header, refs_in_order, rows
+from test_overzicht import MARK, SOLO_OTHER, header, refs_in_order, rows
 
 
 def links(page: str) -> dict[str, str]:
@@ -95,17 +95,16 @@ def test_a_zaak_without_a_value_stays_last_in_the_reversed_order(
     assert found == [SOLO_OTHER, SOLO_ZAAK, SOLO_LEEG]  # OMG-… , 2026/… , then the empty one
 
 
-def test_a_header_link_keeps_the_soort_the_status_and_the_box(client: TestClient) -> None:
-    href = links(client.get("/zaken?soort=hulpvraag&status=nieuw&q=schutterij").text)["Ref"]
+def test_a_header_link_keeps_the_soort_and_the_box(client: TestClient) -> None:
+    href = links(client.get("/zaken?soort=hulpvraag&q=status:nieuw+schutterij").text)["Ref"]
 
     assert refs_in_order(client.get(href).text) == [LEEG]
     assert "soort=hulpvraag" in href
-    assert "status=nieuw" in href
     assert "sort=ref" in href
 
 
 def test_a_filter_keeps_the_order_a_header_chose(client: TestClient) -> None:
-    """The filter form carries the order along, so a new status keeps it."""
+    """The search form carries the order along, so a new search keeps it."""
     assert '<input type="hidden" name="sort" value="-ref">' in client.get("/zaken?sort=-ref").text
 
 
@@ -117,7 +116,7 @@ def test_an_order_alone_offers_no_wissen(client: TestClient) -> None:
 def test_wissen_keeps_the_order(client: TestClient) -> None:
     """Wissen widens the list again; the order a header chose stays."""
     assert 'href="/zaken?sort=-ref" role="button" class="btn-cancel">Wissen' in (
-        client.get("/zaken?sort=-ref&status=nieuw").text
+        client.get("/zaken?sort=-ref&q=nieuw").text
     )
 
 
@@ -150,10 +149,10 @@ def test_the_column_choice_survives_the_next_page_load(solo_client: TestClient) 
 
 
 def test_the_choice_returns_to_the_page_a_person_was_on(client: TestClient) -> None:
-    page = pick(client, "gewijzigd", back="/zaken?status=nieuw&sort=ref")
+    page = pick(client, "gewijzigd", back="/zaken?q=schutterij&sort=ref")
 
     assert refs_in_order(page) == sorted(refs_in_order(page))
-    assert chosen(page, "status") == "nieuw"
+    assert 'value="schutterij"' in page
 
 
 def test_the_choice_never_sends_a_person_to_another_site(client: TestClient) -> None:

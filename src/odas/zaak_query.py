@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Any
 
 from odas import access, zaak, zaak_columns
-from odas.appconfig import Field, all_types, default_type_name, type_fields, type_label
+from odas.appconfig import all_types, default_type_name, type_fields, type_label
 from odas.fields import RefField, RefListField
 
 
@@ -39,7 +39,7 @@ BASE_SORTS: dict[str, Callable[[zaak.Zaak], Any]] = {
 }
 REF_KEYS = ("zaak", "ref")  # what a person calls the ref in the box
 OVERIG = "overig"  # the entry for a soort the config no longer declares
-TERMIJN, STATUS = "termijn", "status"  # the two kinds this page treats specially
+STATUS = "status"  # the kind whose values the search help lists
 
 
 def terms(q: str) -> list[str]:
@@ -86,23 +86,13 @@ def _values(z: zaak.Zaak) -> list[str]:
     ]
 
 
-def _kind(kind: str) -> tuple[str, Field] | None:
-    """The first field of this kind any type declares: its disk key and declaration."""
-    for name in all_types():
-        for key, f in type_fields(name).items():
-            if f.type == kind:
-                return key, f
-    return None
-
-
-def status_options(soort: str = "") -> list[tuple[str, str]]:
+def status_options() -> list[tuple[str, str]]:
     """(value, label) per status declared; empty when none is.
 
-    With a soort, only its own statuses: a tab whose type has no status offers
-    no status choice.
+    The search help lists them: a person types the value on disk, not the label.
     """
     found: dict[str, str] = {}
-    for name in (n for n in all_types() if not soort or n == soort):
+    for name in all_types():
         for f in type_fields(name).values():
             if f.type == STATUS:
                 found.update({o.value: o.label for o in f.options})
@@ -120,30 +110,23 @@ def _order(sort: str) -> Callable[[zaak.Zaak], Any]:
     return lambda z: f.sort_key(sort, z.frontmatter)
 
 
-def visible(v: access.Viewer, q: str = "", status: str = "", sort: str = "") -> list[zaak.Zaak]:
+def visible(v: access.Viewer, q: str = "", sort: str = "") -> list[zaak.Zaak]:
     """The zaken this viewer may open, narrowed and ordered.
 
-    Access comes first, always: a term can never widen what a person sees. The
-    status choice is one more term, so the box and the dropdown narrow by one rule.
+    Access comes first, always: a term can never widen what a person sees.
     """
     zaken = [z for z in zaak.list_all() if access.may_access(v, z)]
-    return narrow(zaken, q=q, status=status, sort=sort)
+    return narrow(zaken, q=q, sort=sort)
 
 
-def narrow(
-    zaken: list[zaak.Zaak], q: str = "", status: str = "", sort: str = ""
-) -> list[zaak.Zaak]:
-    """Cut an already-scanned, access-filtered list by the box, the status and the order.
+def narrow(zaken: list[zaak.Zaak], q: str = "", sort: str = "") -> list[zaak.Zaak]:
+    """Cut an already-scanned, access-filtered list by the box and the order.
 
     Split out of `visible` so one page can narrow the same scan twice: once for
-    the rows, once more loosely for what a choice offers. One folder scan still
-    feeds the request.
+    the rows, once loosely for which tabs stand. One folder scan still feeds
+    the request.
     """
-    found = terms(q)
-    declared = _kind(STATUS)
-    if status and declared:
-        found.append(f"{declared[0]}:{status}")
-    for term in found:
+    for term in terms(q):
         zaken = [z for z in zaken if _matches(z, term)]
     order = _order(sort.removeprefix("-"))
     zaken.sort(key=order, reverse=sort.startswith("-"))
@@ -174,6 +157,20 @@ def soort_counts(zaken: list[zaak.Zaak], chosen: str = "") -> list[tuple[str, st
     if orphans or chosen == OVERIG:
         counts.append((OVERIG, type_label(OVERIG), len(orphans)))
     return [c for c in counts if c[2] or c[0] == chosen]
+
+
+def tab_counts(
+    zaken: list[zaak.Zaak], found: list[zaak.Zaak], chosen: str = ""
+) -> list[tuple[str, str, int]]:
+    """(soort, label, count) per tab. The unnarrowed list decides which tabs stand;
+    the narrowed one only counts.
+
+    A search that empties a tab shows it at zero: a missing tab reads as a soort
+    that does not exist.
+    """
+    return [
+        (name, label, len(of_soort(found, name))) for name, label, _ in soort_counts(zaken, chosen)
+    ]
 
 
 def open_soort(zaken: list[zaak.Zaak], picked: str) -> str:

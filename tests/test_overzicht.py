@@ -66,12 +66,6 @@ def choices(html: str, name: str) -> list[str]:
     return re.findall(r'<option value="([^"]*)"', _choice(html, name))
 
 
-def chosen(html: str, name: str) -> str:
-    """The value the named dropdown shows as picked."""
-    found = re.search(r'<option value="([^"]*)"[^>]*\bselected\b', _choice(html, name))
-    return found.group(1) if found else ""
-
-
 # ── The row ───────────────────────────────────────────────────────────────────
 
 
@@ -199,23 +193,20 @@ def test_a_zaak_of_an_undeclared_soort_still_has_a_tab(client: TestClient, tmp_p
     assert DOSSIER not in overig  # dossier is still declared, so it keeps its own tab
 
 
-def test_the_tabs_stay_drawn_when_a_status_narrows_them_to_one_type(client: TestClient) -> None:
-    """Whether tabs are drawn is a fact about the data dir, not about the current filter.
+def test_a_search_that_empties_a_tab_still_shows_it_at_zero(client: TestClient) -> None:
+    """Which tabs stand is a fact about the data dir, not about the current search.
 
-    dossier declares no status field, so a status pick always narrows it to zero
-    and drops its tab. The bar itself must still be drawn.
+    A tab that vanished would read as a soort that does not exist.
     """
-    assert tabs(client.get("/zaken?status=nieuw").text) == [
-        ("Hulpvraag (1)", True),
-        ("Overleg (1)", False),
-    ]
+    page = client.get("/zaken?q=status:nieuw").text  # dossier declares no status
+    assert tabs(page) == [("Hulpvraag (1)", True), ("Dossier (0)", False), ("Overleg (1)", False)]
 
 
 def test_a_search_with_no_tab_picked_opens_the_first_tab_with_a_hit(client: TestClient) -> None:
     """There is no tab for all zaken, so a hit on a dossier must not hide behind an empty tab."""
     page = client.get("/zaken?q=soort:dossier").text
 
-    assert tabs(page) == [("Dossier (2)", True)]
+    assert tabs(page) == [("Hulpvraag (0)", False), ("Dossier (2)", True), ("Overleg (0)", False)]
     assert DOSSIER in refs_in_order(page)
 
 
@@ -223,14 +214,14 @@ def test_a_picked_tab_stays_open_when_a_search_empties_it(client: TestClient) ->
     """The other tabs say where the hits are; the page does not jump to them."""
     page = client.get("/zaken?soort=overleg&q=soort:dossier").text
 
-    assert tabs(page) == [("Dossier (2)", False), ("Overleg (0)", True)]
+    assert tabs(page) == [("Hulpvraag (0)", False), ("Dossier (2)", False), ("Overleg (0)", True)]
     assert refs_in_order(page) == []
 
 
-def test_a_tab_keeps_the_search_the_status_and_the_order(client: TestClient) -> None:
-    page = client.get("/zaken?q=schutterij&status=nieuw&sort=titel").text
+def test_a_tab_keeps_the_search_and_the_order(client: TestClient) -> None:
+    page = client.get("/zaken?q=schutterij&sort=titel").text
 
-    assert 'href="/zaken?soort=hulpvraag&amp;q=schutterij&amp;status=nieuw&amp;sort=titel"' in page
+    assert 'href="/zaken?soort=hulpvraag&amp;q=schutterij&amp;sort=titel"' in page
 
 
 def test_a_search_keeps_the_tab_a_person_picked(client: TestClient) -> None:
@@ -240,16 +231,10 @@ def test_a_search_keeps_the_tab_a_person_picked(client: TestClient) -> None:
 
 
 def test_clearing_the_search_keeps_the_tab(client: TestClient) -> None:
-    """Wissen undoes the box and the status. A tab narrows nothing, so it stays."""
+    """Wissen undoes the box. A tab narrows nothing, so it stays."""
     page = client.get("/zaken?soort=dossier&q=schutterij").text
 
     assert 'href="/zaken?soort=dossier" role="button" class="btn-cancel">Wissen' in page
-
-
-def test_a_tab_whose_type_has_no_status_offers_no_status_choice(client: TestClient) -> None:
-    """dossier declares no status, so a status choice there could only empty the tab."""
-    assert choices(client.get("/zaken?soort=hulpvraag").text, "status")
-    assert choices(client.get("/zaken?soort=dossier").text, "status") == []
 
 
 def test_nieuw_offers_the_soort_of_the_open_tab_first(client: TestClient) -> None:
@@ -258,43 +243,32 @@ def test_nieuw_offers_the_soort_of_the_open_tab_first(client: TestClient) -> Non
     assert '<option value="dossier" selected>' in dialog
 
 
-# ── The status choice ─────────────────────────────────────────────────────────
+# ── The search help ───────────────────────────────────────────────────────────
 
 
-def test_picking_a_status_narrows_the_list_to_that_status(client: TestClient) -> None:
-    """The common narrowing costs no typing: it is the same set as `status:nieuw`."""
-    found = refs_in_order(client.get("/zaken?status=nieuw").text)
-
-    assert LEEG in found  # created and never worked on
-    assert ZAAK not in found  # in_behandeling
+def search_help(html: str) -> str:
+    found = re.search(r'<dialog id="zoek-help-dialog".*?</dialog>', html, re.S)
+    return found.group(0) if found else ""
 
 
-def test_the_status_choice_offers_the_values_the_organisation_declared(
+def test_the_search_help_names_the_status_values_the_organisation_declared(
     vms_client: TestClient,
 ) -> None:
-    """vms declares three values, not the four generic ones: this team never waits."""
-    assert choices(vms_client.get("/zaken").text, "status") == [
-        "",
-        "nieuw",
-        "in_behandeling",
-        "afgerond",
-    ]
+    """A person types the value on disk, not the label. vms declares three of its own."""
+    assert "<code>nieuw</code>, <code>in_behandeling</code>, <code>afgerond</code>" in search_help(
+        vms_client.get("/zaken").text
+    )
 
 
-def test_the_page_remembers_which_status_a_person_picked(client: TestClient) -> None:
-    assert chosen(client.get("/zaken?status=afgerond").text, "status") == "afgerond"
-
-
-def test_a_data_dir_without_a_status_field_offers_no_status_choice(
+def test_a_data_dir_without_a_status_field_names_no_status_values(
     client: TestClient, tmp_path: Path
 ) -> None:
-    """A field nobody declares is a choice nobody is offered."""
     config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
     del config["types"]["hulpvraag"]["status"]
     del config["types"]["overleg"]["status"]
     write_config(tmp_path, config)
 
-    assert choices(client.get("/zaken").text, "status") == []
+    assert "<code>status</code>" not in search_help(client.get("/zaken").text)
 
 
 # ── The filter box ────────────────────────────────────────────────────────────
@@ -457,14 +431,13 @@ def test_sorting_by_status_follows_the_declared_order(client: TestClient) -> Non
 
 
 def test_the_page_keeps_every_choice_a_person_made(client: TestClient) -> None:
-    """A tab, two narrowings and an order combine, and the page comes back stating all four."""
-    page = client.get("/zaken?soort=hulpvraag&status=nieuw&sort=titel&q=schutterij").text
+    """A tab, the box and an order combine, and the page comes back stating all three."""
+    page = client.get("/zaken?soort=hulpvraag&sort=titel&q=status:nieuw+schutterij").text
 
     assert refs_in_order(page) == [LEEG]
     assert ("Hulpvraag (1)", True) in tabs(page)
-    assert chosen(page, "status") == "nieuw"
     assert '<input type="hidden" name="sort" value="titel">' in page
-    assert 'value="schutterij"' in page
+    assert 'value="status:nieuw schutterij"' in page
 
 
 @pytest.mark.parametrize("sort", ["titel", "status", "onzin"])
@@ -479,8 +452,9 @@ def test_an_unknown_sort_falls_back_to_the_last_change_order(client: TestClient)
     )
 
 
-def test_an_unknown_status_shows_an_empty_list_and_no_error(client: TestClient) -> None:
-    page = client.get("/zaken?status=onzin")
+def test_an_old_status_link_still_opens_the_list(client: TestClient) -> None:
+    """The status choice is gone; a saved link to it shows the unnarrowed tab."""
+    page = client.get("/zaken?status=nieuw")
 
     assert page.status_code == 200
-    assert refs_in_order(page.text) == []
+    assert ZAAK in refs_in_order(page.text)  # in_behandeling, so the parameter is ignored
