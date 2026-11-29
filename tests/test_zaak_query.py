@@ -187,3 +187,23 @@ def test_an_unclosed_quote_still_narrows(tmp_path: Path, monkeypatch: pytest.Mon
     from odas import zaak_query
 
     assert [z.ref for z in zaak_query.visible(team(), q='"euromast')] == ["zk-93810"]
+
+
+def test_a_zaak_without_a_status_sorts_after_every_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """dossier declares no status, so a status order puts it after the afgerond ones."""
+    use_example_data("veenwacht", tmp_path, monkeypatch)
+    from odas import zaak_query
+
+    refs = [z.ref for z in zaak_query.visible(team(), sort="status")]
+    assert refs.index(UNGRANTED) < refs.index("ds-4886")  # afgerond, then the statusless
+
+
+def test_with_no_zaak_at_all_the_page_opens_on_the_first_declared_type(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    use_example_data("veenwacht", tmp_path, monkeypatch)
+    from odas import zaak_query
+
+    assert zaak_query.open_soort([], picked="") == "hulpvraag"

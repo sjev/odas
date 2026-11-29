@@ -16,7 +16,6 @@ import yaml
 from conftest import (
     DOSSIER,
     LEEG,
-    OVERLEG,
     SOLO_LEEG,
     SOLO_ZAAK,
     VMS_ZAAK,
@@ -41,10 +40,6 @@ def header(html: str) -> str:
     """The row that names the columns."""
     found = re.search(r'<div class="zaak-header".*?</div>', html, re.S)
     return found.group(0) if found else ""
-
-
-def cell_count(row: str) -> int:
-    return len(re.findall(r'<span class="zaak-cell"', row))
 
 
 def row_of(html: str, ref: str) -> str:
@@ -136,26 +131,37 @@ def test_the_table_names_its_columns(solo_client: TestClient) -> None:
     assert "Kenmerk bij de instantie" in header(solo_client.get("/zaken").text)
 
 
-def test_a_soort_without_a_column_field_still_lines_up(client: TestClient) -> None:
-    """dossier declares no status, so its row leaves that cell empty rather than shifting."""
-    listed = rows(client.get("/zaken").text)
-    hulpvraag = next(r for r in listed if ZAAK in r)
-    dossier = next(r for r in listed if DOSSIER in r)
-
-    assert cell_count(dossier) == cell_count(hulpvraag)  # one header, one set of positions
-
-
 def test_a_zaak_that_cannot_be_read_still_gets_a_row(client: TestClient, tmp_path: Path) -> None:
     """A broken file must never make a zaak disappear from the list."""
     index = tmp_path / "zaken" / "zk-48595-woo-schutterij" / "index.md"
     index.write_text("---\ntitel: [unclosed\n---\n", encoding="utf8")
 
-    page = client.get("/zaken").text
+    assert ("Overig (1)", False) in tabs(client.get("/zaken").text)  # its soort is unreadable too
+    page = client.get("/zaken?soort=overig").text
     assert LEEG in page
     assert "kan niet worden gelezen" in page
 
 
 # ── The soort choice ──────────────────────────────────────────────────────────
+
+
+def tabs(html: str) -> list[tuple[str, bool]]:
+    """(label, is it the open tab) per soort tab, in the order they stand."""
+    nav = re.search(r'<nav class="soort-tabs".*?</nav>', html, re.S)
+    found = re.findall(r"<a ([^>]*)>([^<]+)</a>", nav.group(0)) if nav else []
+    return [(label.strip(), 'aria-current="page"' in attrs) for attrs, label in found]
+
+
+def test_the_overview_opens_on_the_first_declared_type_with_one_tab_per_type(
+    client: TestClient,
+) -> None:
+    """One table holds one soort. There is no "Alle" tab: a dossier and a hulpvraag
+    share no columns. Each tab says how many zaken it holds."""
+    page = client.get("/zaken").text
+
+    assert tabs(page) == [("Hulpvraag (5)", True), ("Dossier (2)", False), ("Overleg (1)", False)]
+    assert ZAAK in refs_in_order(page)
+    assert DOSSIER not in refs_in_order(page)
 
 
 def test_picking_a_soort_narrows_the_list_to_that_type(client: TestClient) -> None:
@@ -169,54 +175,87 @@ def test_picking_a_soort_narrows_the_list_to_that_type(client: TestClient) -> No
     assert DOSSIER not in hulpvragen
 
 
-def test_the_soort_choice_offers_every_declared_type(client: TestClient) -> None:
-    """The empty value is "Alle": no soort chosen, every soort listed."""
-    assert choices(client.get("/zaken").text, "soort") == ["", "hulpvraag", "dossier", "overleg"]
+def test_the_open_tab_is_the_one_a_person_picked(client: TestClient) -> None:
+    assert ("Dossier (2)", True) in tabs(client.get("/zaken?soort=dossier").text)
 
 
-def test_the_soort_choice_says_how_many_zaken_sit_behind_each_type(client: TestClient) -> None:
-    """A person reads the size of a set before they open it."""
-    page = _choice(client.get("/zaken").text, "soort")
-
-    assert "Hulpvraag (5)" in page
-    assert "Dossier (2)" in page
-
-
-def test_the_page_remembers_which_soort_a_person_picked(client: TestClient) -> None:
-    assert chosen(client.get("/zaken?soort=dossier").text, "soort") == "dossier"
-
-
-def test_a_data_dir_with_one_type_offers_no_choice(vms_client: TestClient) -> None:
+def test_a_data_dir_with_one_type_draws_no_tabs(vms_client: TestClient) -> None:
     """vms declares only `procedure`, so there is nothing to choose between."""
     page = vms_client.get("/zaken").text
 
     assert VMS_ZAAK in refs_in_order(page)
-    assert choices(page, "soort") == []
+    assert tabs(page) == []
 
 
-def test_a_zaak_of_an_undeclared_soort_is_still_offered(client: TestClient, tmp_path: Path) -> None:
+def test_a_zaak_of_an_undeclared_soort_still_has_a_tab(client: TestClient, tmp_path: Path) -> None:
     """Data outlives the schema that made it: a retired type must not hide its zaken."""
     config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
     del config["types"]["hulpvraag"]  # the org retires a type; its zaken stay on disk
     write_config(tmp_path, config)
 
-    assert "overig" in choices(client.get("/zaken").text, "soort")
+    assert ("Overig (5)", False) in tabs(client.get("/zaken").text)
     overig = refs_in_order(client.get("/zaken?soort=overig").text)
     assert ZAAK in overig
-    assert DOSSIER not in overig  # dossier is still declared, so it keeps its own entry
+    assert DOSSIER not in overig  # dossier is still declared, so it keeps its own tab
 
 
-def test_the_soort_choice_stays_offered_when_a_status_narrows_it_to_one_type(
-    client: TestClient,
-) -> None:
-    """Which soort is on offer is a fact about the data dir, not about the current filter.
+def test_the_tabs_stay_drawn_when_a_status_narrows_them_to_one_type(client: TestClient) -> None:
+    """Whether tabs are drawn is a fact about the data dir, not about the current filter.
 
     dossier declares no status field, so a status pick always narrows it to zero
-    and drops it from the list. The choice itself must still be drawn.
+    and drops its tab. The bar itself must still be drawn.
     """
-    page = client.get("/zaken?status=nieuw").text
-    assert _choice(page, "soort") != ""
-    assert "" in choices(page, "soort")  # "Alle" is still on offer
+    assert tabs(client.get("/zaken?status=nieuw").text) == [
+        ("Hulpvraag (1)", True),
+        ("Overleg (1)", False),
+    ]
+
+
+def test_a_search_with_no_tab_picked_opens_the_first_tab_with_a_hit(client: TestClient) -> None:
+    """There is no tab for all zaken, so a hit on a dossier must not hide behind an empty tab."""
+    page = client.get("/zaken?q=soort:dossier").text
+
+    assert tabs(page) == [("Dossier (2)", True)]
+    assert DOSSIER in refs_in_order(page)
+
+
+def test_a_picked_tab_stays_open_when_a_search_empties_it(client: TestClient) -> None:
+    """The other tabs say where the hits are; the page does not jump to them."""
+    page = client.get("/zaken?soort=overleg&q=soort:dossier").text
+
+    assert tabs(page) == [("Dossier (2)", False), ("Overleg (0)", True)]
+    assert refs_in_order(page) == []
+
+
+def test_a_tab_keeps_the_search_the_status_and_the_order(client: TestClient) -> None:
+    page = client.get("/zaken?q=schutterij&status=nieuw&sort=titel").text
+
+    assert 'href="/zaken?soort=hulpvraag&amp;q=schutterij&amp;status=nieuw&amp;sort=titel"' in page
+
+
+def test_a_search_keeps_the_tab_a_person_picked(client: TestClient) -> None:
+    page = client.get("/zaken?soort=dossier").text
+
+    assert '<input type="hidden" name="soort" value="dossier">' in page
+
+
+def test_clearing_the_search_keeps_the_tab(client: TestClient) -> None:
+    """Wissen undoes the box and the status. A tab narrows nothing, so it stays."""
+    page = client.get("/zaken?soort=dossier&q=schutterij").text
+
+    assert 'href="/zaken?soort=dossier" role="button" class="btn-cancel">Wissen' in page
+
+
+def test_a_tab_whose_type_has_no_status_offers_no_status_choice(client: TestClient) -> None:
+    """dossier declares no status, so a status choice there could only empty the tab."""
+    assert choices(client.get("/zaken?soort=hulpvraag").text, "status")
+    assert choices(client.get("/zaken?soort=dossier").text, "status") == []
+
+
+def test_nieuw_offers_the_soort_of_the_open_tab_first(client: TestClient) -> None:
+    dialog = client.get("/zaken?soort=dossier").text.split('<dialog id="nieuwe-zaak">')[1]
+
+    assert '<option value="dossier" selected>' in dialog
 
 
 # ── The status choice ─────────────────────────────────────────────────────────
@@ -299,10 +338,11 @@ def test_filtering_on_status_returns_only_that_status(client: TestClient) -> Non
 
 def test_filtering_on_a_month_returns_the_zaken_of_that_month(client: TestClient) -> None:
     """The month overview: a part of the date narrows the list to one month."""
-    found = refs_in_order(client.get("/zaken?q=aangemaakt:2026-07").text)
+    page = client.get("/zaken?q=aangemaakt:2026-07").text
 
-    assert set(found) == {DOSSIER, "ds-9308", LEEG, OVERLEG}  # the four made in July 2026
-    assert ZAAK not in found  # made in February
+    # the four made in July 2026: two dossiers, one hulpvraag, one overleg
+    assert tabs(page) == [("Hulpvraag (1)", True), ("Dossier (2)", False), ("Overleg (1)", False)]
+    assert refs_in_order(page) == [LEEG]  # ZAAK was made in February
 
 
 def test_a_space_after_the_colon_still_names_the_field(client: TestClient) -> None:
@@ -413,15 +453,15 @@ def test_sorting_by_status_follows_the_declared_order(client: TestClient) -> Non
     found = refs_in_order(client.get("/zaken?sort=status").text)
 
     assert found[0] == LEEG  # nieuw
-    assert found.index("zk-93810") < found.index(DOSSIER)  # afgerond, then the statusless
+    assert found[-1] == "zk-93810"  # afgerond
 
 
 def test_the_page_keeps_every_choice_a_person_made(client: TestClient) -> None:
-    """Three narrowings and an order combine, and the page comes back stating all four."""
+    """A tab, two narrowings and an order combine, and the page comes back stating all four."""
     page = client.get("/zaken?soort=hulpvraag&status=nieuw&sort=titel&q=schutterij").text
 
     assert refs_in_order(page) == [LEEG]
-    assert chosen(page, "soort") == "hulpvraag"
+    assert ("Hulpvraag (1)", True) in tabs(page)
     assert chosen(page, "status") == "nieuw"
     assert '<input type="hidden" name="sort" value="titel">' in page
     assert 'value="schutterij"' in page

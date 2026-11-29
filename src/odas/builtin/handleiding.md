@@ -14,6 +14,8 @@ Onder **Zaken** staan de zaken die u mag inzien. Met **Nieuw** maakt u een zaak 
 
 Elke zaak krijgt een kenmerk, bijvoorbeeld `zk-12345`. De eerste twee letters horen bij het soort zaak.
 
+Elk soort zaak heeft een eigen tabblad. Het getal geeft aan hoeveel zaken erin staan. Een zoekopdracht opent het eerste tabblad met een resultaat. Kiest u daarna een tabblad, dan blijft dat open. **Nieuw** kiest vooraf het soort van het open tabblad.
+
 De zaak met de laatste wijziging staat bovenaan. Elke wijziging telt: een veld, logboek-item, document of e-mail.
 
 De kolom **Opvolgen** toont ⚑ bij een zaak met een vlag. Een `IN`-bericht zet de vlag. Met het vinkje **Opvolgen** op de zaakpagina zet u de vlag handmatig aan of uit.

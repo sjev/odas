@@ -3,32 +3,37 @@
 {% block title %}Zaken{% endblock %}
 {% block body_class %}wide{% endblock %}
 {% block content %}
-{% set label = (soort_counts | selectattr('0', 'equalto', soort) | map(attribute='1') | first) if soort else "Zaken" %}
 
 <article>
     <header class="article-header">
-        <strong>{{ label }}</strong>
+        <strong>Zaken</strong>
         {% if request.state.is_team %}
         <button type="button" class="btn-action"
             onclick="document.getElementById('nieuwe-zaak').showModal()">Nieuw</button>
         {% endif %}
     </header>
 
-    {# Three choices and one box, in one form. A choice reloads the page, so the
-       address always states the set; the button is the route without scripting.
-       The box takes a ref, a few words from the titel, or `sleutel:waarde` per
-       declared field. Quotes hold a phrase together. #}
-    <form class="zoek" method="get" action="/zaken">
-        <div class="zoek-keuze">
-            {% if has_soort_choice or soort %}
-            <select name="soort" aria-label="Soort zaak" onchange="this.form.submit()">
-                <option value="">Alle ({{ total }})</option>
-                {% for name, title, count in soort_counts %}
-                <option value="{{ name }}" {% if soort == name %}selected{% endif %}>{{ title }} ({{ count }})</option>
-                {% endfor %}
-            </select>
-            {% endif %}
+    {# One tab per soort, never one for all: each soort is its own table. A tab
+       is a link, so the address always states the set. #}
+    {% if tabs %}
+    <nav class="soort-tabs" aria-label="Soort zaak">
+        {% for name, title, count, href in tabs %}
+        <a href="{{ href }}" {% if name == soort %}aria-current="page"{% endif %}>{{ title }} ({{ count }})</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
 
+    {# One choice and one box, in one row. The choice reloads the page; the
+       button is the route without scripting. The box takes a ref, a few words
+       from the titel, or `sleutel:waarde` per declared field. Quotes hold a
+       phrase together. A tab a person picked stays open; with none picked, the
+       page opens on the first tab with a hit. #}
+    <form class="zoek" method="get" action="/zaken">
+        {% if picked %}<input type="hidden" name="soort" value="{{ picked }}">{% endif %}
+        {# A header click chose the order; a new choice keeps it. #}
+        {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+
+        <div class="zoek-form">
             {% if status_options %}
             <select name="status" aria-label="Status" onchange="this.form.submit()">
                 <option value="">Alle statussen</option>
@@ -37,19 +42,14 @@
                 {% endfor %}
             </select>
             {% endif %}
-        </div>
-        {# A header click chose the order; a new choice keeps it. #}
-        {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
-
-        <div class="zoek-form">
             <input type="search" name="q" value="{{ q }}" aria-label="Zoek in zaken"
                 placeholder="zk-00001, een woord uit de titel, of status:nieuw">
             {{ macros.help_button('zoek-help-dialog', 'Hoe zoek ik?') }}
             <button type="submit">Zoek</button>
-            {# Wissen undoes a narrowing. An order narrows nothing, so it neither
-               draws the button nor gets cleared by it. #}
-            {% if q or soort or status %}
-            <a href="/zaken{{ '?sort=' ~ sort|urlencode if sort }}" role="button" class="btn-cancel">Wissen</a>
+            {# Wissen undoes a narrowing. A tab and an order narrow nothing, so they
+               neither draw the button nor get cleared by it. #}
+            {% if q or status %}
+            <a href="{{ clear }}" role="button" class="btn-cancel">Wissen</a>
             {% endif %}
         </div>
     </form>

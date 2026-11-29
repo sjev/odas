@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Any
 
 from odas import access, zaak, zaak_columns
-from odas.appconfig import Field, all_types, type_fields, type_label
+from odas.appconfig import Field, all_types, default_type_name, type_fields, type_label
 from odas.fields import RefField, RefListField
 
 
@@ -95,10 +95,14 @@ def _kind(kind: str) -> tuple[str, Field] | None:
     return None
 
 
-def status_options() -> list[tuple[str, str]]:
-    """(value, label) per status the organisation declared; empty when it declares none."""
+def status_options(soort: str = "") -> list[tuple[str, str]]:
+    """(value, label) per status declared; empty when none is.
+
+    With a soort, only its own statuses: a tab whose type has no status offers
+    no status choice.
+    """
     found: dict[str, str] = {}
-    for name in all_types():
+    for name in (n for n in all_types() if not soort or n == soort):
         for f in type_fields(name).values():
             if f.type == STATUS:
                 found.update({o.value: o.label for o in f.options})
@@ -170,3 +174,14 @@ def soort_counts(zaken: list[zaak.Zaak], chosen: str = "") -> list[tuple[str, st
     if orphans or chosen == OVERIG:
         counts.append((OVERIG, type_label(OVERIG), len(orphans)))
     return [c for c in counts if c[2] or c[0] == chosen]
+
+
+def open_soort(zaken: list[zaak.Zaak], picked: str) -> str:
+    """The tab the page opens on: the one a person picked, else the first with zaken.
+
+    There is no tab for every soort at once, so a search that finds only dossiers
+    must open on the dossiers, not on an empty first tab.
+    """
+    if picked:
+        return picked
+    return next((name for name, _, count in soort_counts(zaken) if count), default_type_name())
