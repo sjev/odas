@@ -14,7 +14,14 @@ from fastapi import Request
 from odas import access, ai, appconfig, documents, handleiding, log_reply, schema, users, zaak
 from odas.fields import ToegangField, ZakenField, declared_key
 
-__all__ = ["edit_context", "public_view", "relation_zaken", "zaak_context", "zaak_label"]
+__all__ = [
+    "chosen_ref",
+    "edit_context",
+    "public_view",
+    "relation_zaken",
+    "zaak_context",
+    "zaak_label",
+]
 
 
 def public_view(z: zaak.Zaak) -> zaak.Zaak:
@@ -31,8 +38,8 @@ def public_view(z: zaak.Zaak) -> zaak.Zaak:
     )
 
 
-def edit_context(z: zaak.Zaak, v: access.Viewer) -> dict[str, object]:
-    """Behandelaar/toegang dropdown data plus the relation picker, for the editor."""
+def edit_context(z: zaak.Zaak) -> dict[str, object]:
+    """Behandelaar/toegang dropdown data, for the editor."""
     all_users = users.load_users()
     selected = z.toegang
     known = {u.email.lower() for u in all_users}
@@ -43,11 +50,6 @@ def edit_context(z: zaak.Zaak, v: access.Viewer) -> dict[str, object]:
         "toegang_key": declared_key(z.fields, ToegangField),
         "selected": selected,
         "extra_grantees": sorted(selected - known),  # granted, but not in the directory
-        "relation_key": relation_key(z),
-        "relation_zaken": relation_zaken(z),
-        "relation_opties": relation_opties(z, v),
-        "add_error": None,
-        "add_value": "",
     }
 
 
@@ -73,19 +75,26 @@ def relation_zaken(z: zaak.Zaak) -> list[zaak.Zaak]:
     return out
 
 
-def relation_opties(z: zaak.Zaak, v: access.Viewer) -> list[tuple[str, str]]:
-    """(ref, label) for every zaak this viewer could still add, newest first."""
-    key = relation_key(z)
-    if not key:
+def relation_opties(z: zaak.Zaak, members: list[zaak.Zaak], v: access.Viewer) -> list[str]:
+    """Each zaak this viewer could still add, as "ref · titel · status", newest first.
+
+    The ref leads, so the posted text starts with it: see `chosen_ref`.
+    """
+    if not relation_key(z):
         return []
-    linked = {m.ref for m in relation_zaken(z)} | {z.ref}
+    linked = {m.ref for m in members} | {z.ref}
     others = [
         o
         for o in zaak.list_all()
         if o.ref not in linked and not relation_key(o) and access.may_access(v, o)
     ]
     others.sort(key=lambda o: o.created or datetime.min.replace(tzinfo=UTC), reverse=True)
-    return [(o.ref, zaak_label(o)) for o in others]
+    return [f"{o.ref} · {zaak_label(o)}" for o in others]
+
+
+def chosen_ref(text: str) -> str:
+    """The ref at the start of a picked option, or the ref typed alone."""
+    return next(iter(text.split()), "")
 
 
 def zaak_label(z: zaak.Zaak) -> str:
@@ -157,6 +166,9 @@ def zaak_context(
         "extra_fm": {} if public else schema.undeclared(z.frontmatter, z.fields),
         "relation_key": relation_key(z),
         "relation_zaken": members,
+        "relation_opties": [] if public else relation_opties(z, members, access.of(request)),
+        "add_error": None,
+        "add_value": "",
         "relation_locaties": "; ".join(m.point for m in members if m.point),
         "relation_inzien_urls": {
             m.ref: f"{base}/inzien-{m.token}" for m in members if public and m.token

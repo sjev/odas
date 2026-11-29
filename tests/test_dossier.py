@@ -113,15 +113,59 @@ def test_a_type_without_a_zaken_field_has_no_relation_route(client: TestClient) 
     assert r.status_code == 404
 
 
-def test_the_picker_offers_what_is_not_already_a_member(client: TestClient) -> None:
-    ds_id = create_dossier(client)
-    r = client.get(f"/zaken/{ds_id}/bewerken")
-    assert '<select name="ref"' in r.text
-    assert f'<option value="{ZAAK}"' in r.text
-    assert "Mestverwerking Grubbenvorst · In behandeling" in r.text  # titel plus status badge
+def test_a_dossier_adds_a_zaak_from_its_own_page(client: TestClient) -> None:
+    """The picker sits on the card that lists the members, not in the editor.
 
+    A search box offers each zaak as "ref · titel · status". The text the person
+    picks is posted as is; the server reads the ref from its start.
+    """
+    ds_id = create_dossier(client)
+    choice = f"{ZAAK} · {ZAAK_TITEL} · In behandeling"
+    assert f'<option value="{choice}">' in client.get(f"/zaken/{ds_id}").text
+    assert "/relatie/" not in client.get(f"/zaken/{ds_id}/bewerken").text
+
+    r = client.post(
+        f"/zaken/{ds_id}/relatie/zaken",
+        data={"ref": choice, "actie": "toevoegen"},
+        follow_redirects=False,
+    )
+    assert r.headers["location"] == f"/zaken/{ds_id}"
+    assert zaak.load(zaak.find(ds_id)).frontmatter["zaken"] == ZAAK  # type: ignore[arg-type]
+    assert f'<option value="{choice}">' not in client.get(f"/zaken/{ds_id}").text
+
+
+def test_a_refused_link_shows_on_the_dossier_page_with_the_text_kept(
+    client: TestClient,
+) -> None:
+    ds_id = create_dossier(client)
+    r = client.post(f"/zaken/{ds_id}/relatie/zaken", data={"ref": "zk-00000 · Weg", "actie": ""})
+    assert r.status_code == 422
+    assert "Onbekende zaak: zk-00000." in r.text
+    assert 'value="zk-00000 · Weg"' in r.text  # the person can correct it, not retype it
+    assert "<datalist" in r.text
+
+
+def test_removing_a_member_returns_to_the_dossier(client: TestClient) -> None:
+    ds_id = create_dossier(client)
     client.post(f"/zaken/{ds_id}/relatie/zaken", data={"ref": ZAAK, "actie": "toevoegen"})
-    assert f'<option value="{ZAAK}"' not in client.get(f"/zaken/{ds_id}/bewerken").text
+    assert f"{ZAAK} uit dossier halen" in client.get(f"/zaken/{ds_id}").text
+
+    r = client.post(
+        f"/zaken/{ds_id}/relatie/zaken",
+        data={"ref": ZAAK, "actie": "verwijderen"},
+        follow_redirects=False,
+    )
+    assert r.headers["location"] == f"/zaken/{ds_id}"
+
+
+def test_the_indiener_of_a_dossier_gets_no_picker(client: TestClient) -> None:
+    ds_id = create_dossier(client)
+    client.post(f"/zaken/{ds_id}/relatie/zaken", data={"ref": ZAAK, "actie": "toevoegen"})
+    token = zaak.load(zaak.find(ds_id)).token  # type: ignore[arg-type]
+    page = client.get(f"/inzien-{token}").text
+    assert ZAAK_TITEL in page
+    assert "/relatie/" not in page
+    assert "<datalist" not in page
 
 
 def test_saving_the_form_does_not_wipe_the_members(client: TestClient) -> None:

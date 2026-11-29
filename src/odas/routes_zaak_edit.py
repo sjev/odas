@@ -9,6 +9,7 @@ from odas import access, edit_handlers, index_write, zaak
 from odas.fields import ZakenField
 from odas.templating import templates
 from odas.web_helpers import get_by, zaak_folder
+from odas.zaak_view import chosen_ref, zaak_context
 
 router = APIRouter()
 
@@ -49,6 +50,7 @@ async def zaak_relatie(
         raise HTTPException(status_code=404, detail="Onbekende relatie.")
 
     current = z.frontmatter.get(key, "")
+    picked, ref = ref, chosen_ref(ref)
     error = None
     try:
         if actie == "verwijderen":
@@ -62,10 +64,8 @@ async def zaak_relatie(
         error = str(e)
 
     if error is None:
-        return RedirectResponse(f"/zaken/{zaak_id}/bewerken", status_code=303)
-    ctx = edit_handlers.form_context(folder, zaak_id, access.of(request))
-    ctx["add_error"] = error
-    ctx["add_value"] = ref
+        return RedirectResponse(f"/zaken/{zaak_id}", status_code=303)
+    ctx = zaak_context(request, folder, add_error=error, add_value=picked)
     return templates.TemplateResponse(
-        request=request, name=edit_handlers.TEMPLATE, context=ctx, status_code=422
+        request=request, name="zaak.html", context=ctx, status_code=422
     )

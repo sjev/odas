@@ -182,6 +182,7 @@ nav a { text-decoration: none; }
    a wide screen. Below that, one column keeps the reading width. */
 .case-layout { display: grid; gap: 1.5rem; max-width: var(--column-max); }
 .case-side, .case-main { min-width: 0; }
+.case-side { display: flex; flex-direction: column; gap: 1.5rem; }
 .case-side article { margin: 0; }
 @media (min-width: 1536px) {
   .case-layout {
@@ -379,15 +380,20 @@ nav a { text-decoration: none; }
 /* The Opvolgen column: the work waits for the team. */
 .zaak-flag { color: var(--pico-del-color); }
 
-/* The membership editor: one member, one Verwijderen button. Not a table row. */
+/* A dossier's members, in the side column: one member, one remove button. */
 .member-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
-  padding: 0.6rem 0.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0;
   border-bottom: 1px solid var(--pico-muted-border-color);
 }
-.member-row .zaak-cell { flex: 1 1 12rem; }
+.member-row .zaak-cell { flex: 1; }
+.member-row .sub { display: block; font-size: 0.8rem; }
 .member-row form { margin: 0; }
-.member-row button { margin: 0; width: auto; }
+.member-add { display: flex; gap: 0.5rem; margin: 1rem 0 0; }
+.member-add input { flex: 1; margin: 0; }
+/* A search box that suggests, not a dropdown: Chrome's datalist arrow says otherwise. */
+.member-add input::-webkit-calendar-picker-indicator { display: none !important; }
+.member-add button { margin: 0; width: auto; }
 
 @media (max-width: 600px) {
   .zaak-header { display: none; }

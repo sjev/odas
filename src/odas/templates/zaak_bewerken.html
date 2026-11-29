@@ -73,47 +73,6 @@
     </dialog>
 </form>
 
-{% if relation_key %}
-<h2>Zaken</h2>
-{% if add_error %}<p class="error" role="alert">{{ add_error }}</p>{% endif %}
-{% if relation_zaken %}
-<div class="zaak-list">
-    {% for m in relation_zaken %}
-    <div class="member-row">
-        {% if m.error %}
-        <span class="zaak-cell" style="color:var(--pico-del-color)">Onbekende zaak: {{ m.ref }}</span>
-        {% else %}
-        <a class="zaak-cell" href="/zaken/{{ m.ref }}">{{ m.titel }} <small>{{ m.ref }}</small></a>
-        {% endif %}
-        <form method="post" action="/zaken/{{ ref }}/relatie/{{ relation_key }}">
-            <input type="hidden" name="ref" value="{{ m.ref }}">
-            <input type="hidden" name="actie" value="verwijderen">
-            <button type="submit" class="btn-cancel">Verwijderen</button>
-        </form>
-    </div>
-    {% endfor %}
-</div>
-{% else %}
-<p class="empty">Nog geen zaken gekoppeld.</p>
-{% endif %}
-
-{% if relation_opties %}
-<form method="post" action="/zaken/{{ ref }}/relatie/{{ relation_key }}" class="form-actions">
-    <select name="ref" required>
-        <option value="" disabled {% if not add_value %}selected{% endif %}>
-            &mdash; kies een zaak &mdash;</option>
-        {% for opt_ref, label in relation_opties %}
-        <option value="{{ opt_ref }}" {% if add_value == opt_ref %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-    </select>
-    <input type="hidden" name="actie" value="toevoegen">
-    <button type="submit">Toevoegen</button>
-</form>
-{% else %}
-<p class="empty">Alle zaken zitten al in dit dossier.</p>
-{% endif %}
-{% endif %}
-
 {{ danger.danger_zone([(
     "Deze zaak verwijderen",
     "De zaak gaat met logboek en bijlagen naar de prullenbak op de server.",

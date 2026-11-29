@@ -107,6 +107,59 @@
     </div>
     {% endif %}
 </article>
+
+{# A dossier's members sit under its fields: the list and the picker in one place.
+   Each option starts with the ref, and the route reads the ref from the text. #}
+{% if relation_zaken or (not readonly and relation_key) %}
+<article class="case-card member-card">
+    <h2>Zaken</h2>
+    {% if add_error %}<p class="error" role="alert">{{ add_error }}</p>{% endif %}
+    {% if readonly %}
+    <ul>
+        {% for z in relation_zaken %}
+        <li>
+            {% if relation_inzien_urls.get(z.ref) %}
+            <a href="{{ relation_inzien_urls[z.ref] }}">{{ z.titel }}</a>
+            {% else %}{{ z.titel }}{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    {% for m in relation_zaken %}
+    <div class="member-row">
+        {% if m.error %}
+        <span class="zaak-cell" style="color:var(--pico-del-color)">Onbekende zaak: {{ m.ref }}</span>
+        {% else %}
+        <a class="zaak-cell" href="/zaken/{{ m.ref }}?from={{ ('/zaken/' ~ zaak.ref)|urlencode }}">
+            {{ m.titel }}
+            <span class="sub"><span class="zaak-ref">{{ m.ref }}</span>
+            {%- if m.badge %} &middot; {{ m.badge[0] }}{% endif %}</span>
+        </a>
+        {% endif %}
+        <form method="post" action="/zaken/{{ zaak.ref }}/relatie/{{ relation_key }}">
+            <input type="hidden" name="ref" value="{{ m.ref }}">
+            <input type="hidden" name="actie" value="verwijderen">
+            <button type="submit" class="copy-btn" title="Uit dossier halen"
+                aria-label="{{ m.ref }} uit dossier halen">{{ ic.icon("trash") }}</button>
+        </form>
+    </div>
+    {% else %}
+    <p class="empty">Nog geen zaken.</p>
+    {% endfor %}
+    {% if relation_opties %}
+    <form method="post" action="/zaken/{{ zaak.ref }}/relatie/{{ relation_key }}" class="member-add">
+        <input type="search" name="ref" list="zaken-opties" value="{{ add_value }}" required
+            autocomplete="off" placeholder="Zoek op naam of ref" aria-label="Zaak toevoegen">
+        <datalist id="zaken-opties">
+            {% for opt in relation_opties %}<option value="{{ opt }}">{% endfor %}
+        </datalist>
+        <input type="hidden" name="actie" value="toevoegen">
+        <button type="submit">Toevoegen</button>
+    </form>
+    {% endif %}
+    {% endif %}
+</article>
+{% endif %}
 </aside>
 
 <div class="case-main">
@@ -123,26 +176,6 @@
 
     {% if reply %}{% set reply_open = errors or sent %}{% endif %}
 
-    {% if relation_zaken or (not readonly and relation_key) %}
-    <article>
-        <header class="log-toolbar">
-            <div class="log-header-text"><h2 class="log-title">Zaken</h2></div>
-        </header>
-        {% if readonly %}
-        <ul>
-            {% for z in relation_zaken %}
-            <li>
-                {% if relation_inzien_urls.get(z.ref) %}
-                <a href="{{ relation_inzien_urls[z.ref] }}">{{ z.titel }}</a>
-                {% else %}{{ z.titel }}{% endif %}
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        {{ icons.zaak_table(relation_zaken, back="/zaken/" ~ zaak.ref) }}
-        {% endif %}
-    </article>
-    {% endif %}
     {% set visible_entries = zaak.log_entries|selectattr("direction", "ne", "LOG")|list if readonly else zaak.log_entries %}
     {{ log.log_section(visible_entries, base_url, log_error, log_direction, log_date,
         log_fm, log_body, readonly, reply, token, sent, values, errors, reply_open,

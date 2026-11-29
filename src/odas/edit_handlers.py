@@ -44,7 +44,7 @@ def context(
         "reopen_raw": reopen_raw,
         "error": error,
         "fields": z.fields,
-        **edit_context(z, v),
+        **edit_context(z),
     }
 
 
