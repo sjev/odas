@@ -174,5 +174,7 @@ async def zaak_view(request: Request, zaak_id: str) -> Response:
     name = request.query_params.get("reply")
     entry = next((e for e in zaak.scan_log(folder) if e.name == name), None)
     if entry:
-        context |= {"log_fm": log_reply.reply_form(entry), "log_direction": "UIT"}
+        # An answer goes out, but an answer to a note stays internal.
+        direction = "LOG" if entry.direction == "LOG" else "UIT"
+        context |= {"log_fm": log_reply.reply_form(entry), "log_direction": direction}
     return templates.TemplateResponse(request=request, name="zaak.html", context=context)

@@ -60,6 +60,21 @@ def test_reply_opens_a_new_entry_to_the_sender_with_re_before_the_subject(
     assert '<option value="UIT" selected' in page  # an answer goes out
 
 
+def test_a_reply_to_a_note_stays_a_note(client: TestClient) -> None:
+    """An internal exchange stays internal: the indiener must not read the answer."""
+    msg = EmailMessage()
+    msg["From"] = "Hetty <eco.denktank@example.org>"
+    msg["To"] = "robert@example.org"
+    msg["Subject"] = "Vereniging of stichting"
+    msg.set_content("Wat denk jij?")
+    assert mailin_store.file_message(_folder(), "LOG", msg.as_bytes()) is not None
+
+    page = client.get(_reply_href(client.get(BASE).text)).text
+
+    assert "eco.denktank@example.org" in _value(page, "aan")
+    assert '<option value="LOG" selected' in page
+
+
 def test_a_typed_note_has_no_reply_button(client: TestClient) -> None:
     """A note names its writer, not an address, so there is no one to answer."""
     post_log(client, BASE, onderwerp="Dossier doorgenomen", body="Notitie.")
