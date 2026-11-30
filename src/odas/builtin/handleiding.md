@@ -75,11 +75,11 @@ Een logboek-item kan als e-mail worden verstuurd. Vul **Aan** of **Cc** in en ki
 
 ODAS toont dan eerst alle ontvangers. Een adres in rood is niet de indiener en geen teamlid. Controleer de ontvangers en kies **Versturen**. Met **Annuleren** wordt niets verstuurd.
 
-Onder het tekstvak staat de vaste ondertekening van uw organisatie. Daarin staan uw naam en het zaakadres. U kunt die tekst aanpassen voordat u verstuurt.
+Onder het tekstvak staat de vaste ondertekening van uw organisatie. Daarin staan uw naam en het zaakadres. U kunt die tekst aanpassen voordat u verstuurt. Bij `LOG` ontbreekt de ondertekening: de link daarin is voor de indiener.
 
 Met **Opslaan** wordt alleen het logboek-item opgeslagen. Gebruik dit bijvoorbeeld voor een bericht dat u al via een andere applicatie hebt verstuurd; vul dan de ontvanger in.
 
-Een verstuurde e-mail wordt als `UIT` opgeslagen, inclusief het `.eml`-bestand. Bij een fout toont ODAS een melding met de oorzaak. Er wordt dan niets opgeslagen; uw tekst blijft staan. Antwoorden komen als `IN` in het logboek. Bijlagen bij antwoorden worden niet overgenomen.
+Een verstuurde e-mail wordt als `UIT` opgeslagen, inclusief het `.eml`-bestand. Bij een fout toont ODAS een melding met de oorzaak. Er wordt dan niets opgeslagen; uw tekst blijft staan. Antwoorden komen als `IN` in het logboek. Een antwoord op een `LOG`-bericht komt als `LOG` in het logboek; de indiener ziet het niet. Bijlagen bij antwoorden worden niet overgenomen.
 
 ### Zelf verstuurde of ontvangen e-mail
 

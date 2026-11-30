@@ -37,13 +37,15 @@ def sender_of(msg: EmailMessage) -> str:
     return _addresses(msg, "From").split(",")[0].strip()
 
 
-def direction_of(msg: EmailMessage, rcpt: str) -> str:
+def direction_of(msg: EmailMessage, rcpt: str, folder: Path) -> str:
     """Where the sender put the zaak address: Cc is a note, To came in, Bcc went out.
 
-    A Bcc stands in no header, so an address named nowhere was a Bcc.
+    A Bcc stands in no header, so an address named nowhere was a Bcc. An answer
+    to a note is a note wherever the address stands: the Reply-To puts it in To,
+    and the indiener must not read an internal exchange.
     """
     here = rcpt.strip().strip("<>").lower()
-    if here in _named(msg, "Cc"):
+    if here in _named(msg, "Cc") or _answers_note(folder, msg):
         return "LOG"
     return "IN" if here in _named(msg, "To") else "UIT"
 
@@ -76,6 +78,15 @@ def _held_ids(folder: Path) -> set[str]:
 def already_filed(folder: Path, message_id: str) -> bool:
     """Whether this zaak already holds this message; a Bcc and a forward file once."""
     return bool(message_id) and message_id in _held_ids(folder)
+
+
+def _answers_note(folder: Path, msg: EmailMessage) -> bool:
+    """Whether the message answers a LOG entry directly; a longer thread is no proof."""
+    answered = set(" ".join(msg.get_all("In-Reply-To", [])).split())
+    return any(
+        e.direction == "LOG" and e.frontmatter.get("message_id") in answered
+        for e in zaak.scan_log(folder)
+    )
 
 
 def answers_held(folder: Path, msg: EmailMessage) -> bool:

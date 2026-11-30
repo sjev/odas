@@ -355,6 +355,47 @@ def test_the_zaak_address_in_the_cc_files_a_note(capture: ModuleType) -> None:
     assert entry.frontmatter["aan"] == "griffie@rechtbank.example.nl"
 
 
+def test_an_answer_to_a_note_is_a_note(capture: ModuleType) -> None:
+    """A colleague answers an internal message. The indiener must not see the answer."""
+    address = f"{LEEG}@odas.example.nl"
+    note = EmailMessage()
+    note["From"] = JURIST
+    note["To"] = FORWARDER
+    note["Cc"] = address
+    note["Subject"] = "Intern overleg"
+    note["Message-ID"] = "<intern-1@veenwacht.example.nl>"
+    note.set_content("Wat denk jij?")
+    assert capture.deliver(address, note.as_bytes()).startswith("250")
+
+    answer = _forward({"To": address, "In-Reply-To": note["Message-ID"]}, "Re: Intern overleg")
+    assert capture.deliver(address, answer).startswith("250")
+
+    entries = zaak.load(zaak.find(LEEG)).log_entries  # type: ignore[arg-type]
+    filed = {e.frontmatter["onderwerp"]: e.direction for e in entries}
+    assert filed == {"Intern overleg": "LOG", "Re: Intern overleg": "LOG"}
+
+
+@pytest.mark.parametrize(
+    ("first", "header", "why"),
+    [
+        ("To", "In-Reply-To", "an answer to a letter that came in still comes in"),
+        ("Cc", "References", "a note earlier in the thread is no proof"),
+    ],
+)
+def test_an_answer_that_is_not_to_a_note_keeps_its_direction(
+    capture: ModuleType, first: str, header: str, why: str
+) -> None:
+    address = f"{LEEG}@odas.example.nl"
+    assert capture.deliver(address, _forward({first: address}, "Eerste")).startswith("250")
+
+    answer = _forward({"To": address, header: "<Eerste@veenwacht.example.nl>"}, "Re: Eerste")
+    assert capture.deliver(address, answer).startswith("250")
+
+    entries = zaak.load(zaak.find(LEEG)).log_entries  # type: ignore[arg-type]
+    filed = {e.frontmatter["onderwerp"]: e.direction for e in entries}
+    assert filed["Re: Eerste"] == "IN", why
+
+
 def test_a_dossier_captures_mail_like_any_zaak(capture: ModuleType) -> None:
     """A dossier is a zaak, so its ds- ref addresses one too."""
     from conftest import DOSSIER

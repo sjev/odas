@@ -99,18 +99,28 @@ function markRecipients(line, known) {
     });
 }
 
+// The body with the closing line, or without it for a note. The line points the
+// reader to the indiener page and the zaak address, so a colleague must not get it.
+function withFooter(body, footer, direction) {
+    if (direction === 'LOG') return body.replace(footer, '').replace(/\s*$/, '');
+    if (body.includes(footer)) return body;
+    return body.replace(/\s*$/, '') + '\n\n' + footer + '\n';
+}
+
 // The closing line the data dir offers. A filled Aan says a mail is meant, so the
 // line goes in there. A person reads it, and may change or remove it, before it goes.
 function initMailFooter(logForm) {
     const footer = logForm.dataset.footer;
     const aan = logForm.querySelector('[name="aan"]');
-    if (!footer || !aan) return;
+    const direction = logForm.querySelector('[name="direction"]');
+    if (!footer || !aan || !direction) return;
 
     const body = logForm.querySelector('textarea[name="body"]');
-    aan.addEventListener('change', () => {
-        if (!aan.value.trim() || body.value.includes(footer)) return;
-        body.value = body.value.replace(/\s*$/, '') + '\n\n' + footer + '\n';
-    });
+    const update = () => {
+        if (aan.value.trim()) body.value = withFooter(body.value, footer, direction.value);
+    };
+    aan.addEventListener('change', update);
+    direction.addEventListener('change', update);
 }
 
 // Clamp long log entries; add a toggle only when the body actually overflows.
@@ -136,4 +146,4 @@ function initEntryClamp() {
     });
 }
 
-if (typeof module !== 'undefined') module.exports = { markRecipients };
+if (typeof module !== 'undefined') module.exports = { markRecipients, withFooter };

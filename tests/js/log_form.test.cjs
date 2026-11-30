@@ -1,7 +1,7 @@
 // The send check on the log form. Run by `inv test` with `node --test`.
 const test = require("node:test");
 const assert = require("node:assert");
-const { markRecipients } = require("../../src/odas/static/log_form.js");
+const { markRecipients, withFooter } = require("../../src/odas/static/log_form.js");
 
 const known = ["a.kok@example.nl", "emma@example.nl"];
 
@@ -25,4 +25,11 @@ test("a comma inside a quoted name keeps the name with its address", () => {
         { text: '"Boer, Niek" <n.boer@provincie.example.nl>', unknown: true },
         { text: "a.kok@example.nl", unknown: false },
     ]);
+});
+
+test("a note gets no footer: the link in it is for the indiener", () => {
+    const footer = "Groet, Emma\nBekijk uw zaak: https://odas.example.nl/inzien-x";
+
+    assert.strictEqual(withFooter("Wat denk jij?", footer, "UIT"), "Wat denk jij?\n\n" + footer + "\n");
+    assert.strictEqual(withFooter("Wat denk jij?\n\n" + footer + "\n", footer, "LOG"), "Wat denk jij?");
 });

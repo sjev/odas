@@ -88,7 +88,7 @@ def _decide(rcpt: str, raw: bytes) -> str:
     if not covers(signer, sender):
         log.warning(f"Unproven sender filed: rcpt={rcpt!r} from={sender!r} signer={signer!r}")
 
-    direction = mailin_store.direction_of(msg, rcpt)
+    direction = mailin_store.direction_of(msg, rcpt, folder)
     entry = mailin_store.file_message(folder, direction, raw)
     if entry is None:
         return "250 2.0.0 Al eerder ontvangen"
