@@ -15,6 +15,8 @@ set -euo pipefail
 #   --mine  a file changed on both sides: this copy wins
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
+# Byte order for sort and comm: uutils sort follows the locale, uutils comm does not.
+export LC_ALL=C
 source ./sync_config.sh
 
 MODE=${1:-}
