@@ -7,7 +7,7 @@ posted value for it is ignored rather than rejected.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -16,7 +16,7 @@ from conftest import GRANTEE, LEEG, ZAAK, leave_behind, rename_field, write_conf
 from fastapi.testclient import TestClient
 from markupsafe import escape
 
-from odas import index_write, zaak
+from odas import clock, index_write, zaak
 
 
 def retype(tmp_path: Path, **fields: object) -> None:
@@ -171,7 +171,7 @@ def test_the_zaak_page_shows_when_the_zaak_last_changed(client: TestClient) -> N
     index_write.set_field(folder, "status", "in_behandeling", by="jev")
 
     r = client.get(f"/zaken/{LEEG}")
-    assert f"gewijzigd {date.today():%Y.%m.%d}" in r.text
+    assert f"gewijzigd {clock.now():%Y.%m.%d}" in r.text
 
 
 @pytest.mark.parametrize(
