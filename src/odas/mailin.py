@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 
-from odas import mailin_store, zaak
+from odas import autoreply, mailin_store, zaak
 from odas.appconfig import mailin
 
 log = logging.getLogger(__name__)
@@ -95,4 +95,7 @@ def _decide(rcpt: str, raw: bytes) -> str:
     log.info(
         f"Mail filed: ref={ref!r} direction={direction!r} entry={entry.name!r} from={sender!r}"
     )
+    # Only IN: the team's own Bcc and Cc copies file as UIT or LOG.
+    if direction == "IN":
+        autoreply.answer(folder, sender)
     return f"250 2.0.0 Vastgelegd op {ref}"

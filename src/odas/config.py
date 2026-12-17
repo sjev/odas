@@ -56,6 +56,11 @@ class Config:
         return self.data_dir / "users.jsonl"
 
     @property
+    def autoreply_file(self) -> Path:
+        """The holiday autoreply: on or off, its subject and its text. Absent means off."""
+        return self.data_dir / "autoreply.md"
+
+    @property
     def zaken_dir(self) -> Path:
         """Root folder holding one subfolder per zaak."""
         return self.root / "zaken"

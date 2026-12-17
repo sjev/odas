@@ -19,6 +19,38 @@
     {% endif %}
 </article>
 
+{% if autoreply_shown %}
+<article>
+    {# The checkbox joins the form below through `form=`, so a click saves the text too.
+       Wrapping the header in the form would end Pico's `article > header` styling. #}
+    <header class="article-header">
+        <strong>Automatisch antwoord</strong>
+        <label class="header-toggle">
+            <input type="checkbox" name="aan" value="ja" form="autoreply-form"{% if autoreply.aan %} checked{% endif %}
+                onchange="this.form.submit()">
+            Aan
+        </label>
+    </header>
+    <form method="post" action="/admin/autoreply" id="autoreply-form">
+        <details class="history"{% if bewaard and bewaard != "ok" %} open{% endif %}>
+            <summary>Tekst</summary>
+            <label>Onderwerp
+                <input type="text" name="onderwerp" value="{{ autoreply.onderwerp }}">
+            </label>
+            <label>Tekst
+                <textarea name="tekst" rows="8">{{ autoreply.tekst }}</textarea>
+            </label>
+            <p><small>ODAS vult <code>{ref}</code> in met het kenmerk en <code>{zaak_adres}</code> met het zaakadres.</small></p>
+            <button type="submit">Opslaan</button>
+        </details>
+    </form>
+    {% if not intake_confirmed %}
+    <p>Indieners via het formulier krijgen geen automatisch antwoord, want er is geen bevestigingssjabloon.</p>
+    {% endif %}
+    {% if bewaard == "ok" %}<p>Opgeslagen.</p>{% elif bewaard %}<p>Niet opgeslagen: {{ bewaard }}</p>{% endif %}
+</article>
+{% endif %}
+
 <article>
     <header class="article-header"><strong>Back-ups</strong></header>
     <form method="post" action="/admin/backup">

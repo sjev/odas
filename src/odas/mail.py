@@ -60,6 +60,7 @@ def _build(
     reply_to: str = "",
     cc: list[str] | None = None,
     from_name: str = "",
+    auto_reply: bool = False,
 ) -> EmailMessage:
     msg = EmailMessage()
     sender = _from(from_name)
@@ -73,6 +74,9 @@ def _build(
         msg["Cc"] = ", ".join(cc)
     if reply_to:
         msg["Reply-To"] = reply_to
+    if auto_reply:
+        # RFC 3834: another autoresponder must not answer this message.
+        msg["Auto-Submitted"] = "auto-replied"
     msg["Subject"] = subject
     msg.set_content(body)
     for name, content in attachments or []:
@@ -91,15 +95,21 @@ def send(
     reply_to: str = "",
     cc: list[str] | None = None,
     from_name: str = "",
+    auto_reply: bool = False,
 ) -> EmailMessage:
     """Send one message. Returns what went; raises `MailError` when it did not."""
-    msg = _build(to, subject, body, attachments, reply_to, cc, from_name)
+    msg = _build(to, subject, body, attachments, reply_to, cc, from_name, auto_reply)
     deliver(msg, to)
     return msg
 
 
 def send_template(
-    name: str, to: list[str], *, reply_to: str = "", values: dict[str, str] | None = None
+    name: str,
+    to: list[str],
+    *,
+    reply_to: str = "",
+    values: dict[str, str] | None = None,
+    append: str = "",
 ) -> EmailMessage | None:
     """Send the named message in the data dir's own words. Raises `MailError` on failure.
 
@@ -109,16 +119,22 @@ def send_template(
 
     `reply_to` is the address an answer must reach. It is also lent to the words
     as `{zaak_adres}`, so the org can name it where a button alone is not enough.
+
+    `append` goes below the template's text, such as the holiday autoreply. It
+    gets the same placeholders filled.
     """
     template = smtp().templates.get(name)
     if template is None:
         log.info(f"No template declared, nothing sent: name={name!r} to={to!r}")
         return None
     filled = {"zaak_adres": reply_to, **(values or {})}
+    text = template.tekst
+    if append:
+        text = f"{text.rstrip()}\n\n{append}"
     try:
         subject = template.onderwerp.format_map(filled)
-        body = template.tekst.format_map(filled)
-    except (KeyError, IndexError) as e:
+        body = text.format_map(filled)
+    except (KeyError, IndexError, ValueError) as e:
         raise MailError(f"Het sjabloon {name} vraagt om {e}, en dat is niet ingevuld.") from e
     return send(to, subject, body, reply_to=reply_to)
 

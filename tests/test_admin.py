@@ -16,7 +16,17 @@ from pathlib import Path
 
 import pytest
 import pyzipper
-from conftest import LEEG, TEAMLID, ZAAK, ZAAK_FOLDER, create_dossier, post_log, use_outbox
+import yaml
+from conftest import (
+    LEEG,
+    TEAMLID,
+    ZAAK,
+    ZAAK_FOLDER,
+    create_dossier,
+    post_log,
+    use_outbox,
+    write_config,
+)
 from fastapi.testclient import TestClient
 
 PAGE = "/admin"
@@ -83,6 +93,59 @@ def test_a_failed_test_mail_names_the_reason_on_the_page(
 
     assert "Niet verstuurd" in resp.text
     assert "relay.example.nl nam het bericht niet aan." in resp.text
+
+
+def test_the_admin_saves_the_autoreply_and_the_file_holds_it(client: TestClient) -> None:
+    """The browser sends CRLF from a textarea; the file keeps plain line ends."""
+    from odas import autoreply
+
+    resp = client.post(
+        "/admin/autoreply",
+        data={"aan": "ja", "onderwerp": "Vakantie ({ref})", "tekst": "Wij zijn weg.\r\nTot snel."},
+        follow_redirects=True,
+    )
+
+    assert "Opgeslagen." in resp.text
+    assert autoreply.load() == autoreply.Autoreply(
+        aan=True, onderwerp="Vakantie ({ref})", tekst="Wij zijn weg.\nTot snel."
+    )
+
+
+def test_an_unchecked_box_saves_the_autoreply_as_off(client: TestClient) -> None:
+    """A browser leaves an unchecked box out of the form, so absence means off."""
+    from odas import autoreply
+
+    client.post("/admin/autoreply", data={"aan": "ja", "onderwerp": "Weg", "tekst": "Weg."})
+    client.post("/admin/autoreply", data={"onderwerp": "Weg", "tekst": "Weg."})
+
+    assert autoreply.load().aan is False
+
+
+def test_an_unknown_placeholder_is_refused_with_its_reason_on_the_page(
+    client: TestClient,
+) -> None:
+    """The mail daemon could not fill `{naam}`, so the text never reaches the file."""
+    from odas import autoreply
+
+    resp = client.post(
+        "/admin/autoreply",
+        data={"aan": "ja", "onderwerp": "Weg", "tekst": "Beste {naam},"},
+        follow_redirects=True,
+    )
+
+    assert "Niet opgeslagen: De tekst vraagt om" in resp.text
+    assert autoreply.load().aan is False  # nothing was written
+
+
+def test_the_autoreply_is_absent_when_no_mail_goes_out(client: TestClient, tmp_path: Path) -> None:
+    """An empty `smtp.host` sends nothing, so there is no autoreply to set."""
+    assert "Automatisch antwoord" in client.get(PAGE).text
+
+    config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
+    config["smtp"]["host"] = ""
+    write_config(tmp_path, config)
+
+    assert "Automatisch antwoord" not in client.get(PAGE).text
 
 
 def test_the_page_shows_the_last_lines_of_both_logs(client: TestClient, tmp_path: Path) -> None:

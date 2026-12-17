@@ -20,7 +20,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile  # what request.form() actually yields
 
-from odas import audit, intake_guard, log_write, mail, zaak, zaak_create
+from odas import audit, autoreply, intake_guard, log_write, mail, zaak, zaak_create
 from odas.appconfig import Field, intake_type, mailin_address, public_fields
 from odas.config import Config
 from odas.intake_answers import OMSCHRIJVING, TITEL, TITEL_MAX, check, email_key, from_json
@@ -126,6 +126,8 @@ async def _confirm(new_zaak: zaak.Zaak, to: str, inzien_url: str) -> bool:
     if not intake_guard.may_mail(to):
         _note(folder, f"Bevestiging niet verstuurd naar {to}: daglimiet bereikt.")
         return False
+    # The autoreply rides along in the one confirmation, so the indiener gets one mail.
+    reply = autoreply.load()
     try:
         msg = await run_in_threadpool(
             mail.send_template,
@@ -133,6 +135,7 @@ async def _confirm(new_zaak: zaak.Zaak, to: str, inzien_url: str) -> bool:
             [to],
             reply_to=mailin_address(new_zaak.ref),  # an answer lands on the zaak itself
             values={"ref": new_zaak.ref, "inzien_url": inzien_url},
+            append=reply.tekst if reply.aan else "",
         )
     except mail.MailError as e:
         _note(folder, f"Bevestiging niet verstuurd naar {to}: {e}")

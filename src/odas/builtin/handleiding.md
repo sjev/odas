@@ -136,3 +136,11 @@ Teamleden hebben toegang tot **Admin**.
 Met **Maak back-up** maakt u één met wachtwoord beveiligd zip-bestand met de zaken, prullenbak, wetten en instellingen. Het wachtwoord staat naast de back-up. Met **Download** haalt u het bestand op.
 
 Een back-up bevat geen eerdere back-ups. Met **Verwijder** verwijdert u een back-up.
+
+### Automatisch antwoord
+
+Staat **Automatisch antwoord** aan, dan krijgt elke inkomende e-mail op een zaak dit antwoord. Een afzender krijgt het hooguit één keer per zaak per dag. Kopieën die het team via **Bcc** of **Cc** stuurt, krijgen geen antwoord. Een reactie op het automatisch antwoord komt op de zaak terecht.
+
+Een indiener via het formulier krijgt de tekst in de bevestiging. Zonder bevestigingssjabloon krijgt die indiener niets.
+
+De instelling en de tekst staan in `.app/autoreply.md`.

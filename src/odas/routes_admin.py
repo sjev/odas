@@ -1,4 +1,4 @@
-"""The Admin page: a test mail, back-ups, and the audit and log tails. Team only."""
+"""The Admin page: a test mail, the autoreply, back-ups, and the audit and log tails. Team only."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import audit, backup, mail
+from odas import audit, autoreply, backup, mail
 from odas.appconfig import smtp
 from odas.config import Config
 from odas.templating import templates
@@ -29,7 +29,7 @@ def _tail(name: str) -> str:
 
 
 @router.get("/admin", tags=["ui"])
-async def admin_page(request: Request, sent: str = "") -> Response:
+async def admin_page(request: Request, sent: str = "", bewaard: str = "") -> Response:
     require_admin(request)
     return templates.TemplateResponse(
         request=request,
@@ -37,6 +37,10 @@ async def admin_page(request: Request, sent: str = "") -> Response:
         context={
             "template_names": list(smtp().templates),
             "sent": sent,  # "" before a test mail, "ok" after one, else the reason it stayed
+            "autoreply": autoreply.load(),
+            "autoreply_shown": bool(smtp().host),  # no host means no mail goes out at all
+            "intake_confirmed": mail.INTAKE_BEVESTIGING in smtp().templates,
+            "bewaard": bewaard,  # "" before a save, "ok" after one, else the reason it was refused
             "events": audit.recent(EVENT_LIMIT),
             "app_log": _tail("app"),
             "mail_log": _tail("mail"),
@@ -59,6 +63,26 @@ async def send_testmail(
     except mail.MailError as e:
         sent = str(e)
     return RedirectResponse(f"/admin?sent={quote(sent)}", status_code=303)
+
+
+@router.post("/admin/autoreply", tags=["ui"])
+async def save_autoreply(
+    request: Request,
+    onderwerp: str = Form(""),
+    tekst: str = Form(""),
+    aan: str | None = Form(None),
+) -> RedirectResponse:
+    require_admin(request)
+    # A browser sends a textarea with CRLF line ends; the file holds plain LF.
+    reply = autoreply.Autoreply(
+        aan=aan is not None, onderwerp=onderwerp, tekst=tekst.replace("\r", "")
+    )
+    try:
+        autoreply.save(reply)
+        bewaard = "ok"
+    except ValueError as e:
+        bewaard = str(e)
+    return RedirectResponse(f"/admin?bewaard={quote(bewaard)}", status_code=303)
 
 
 @router.post("/admin/backup", tags=["ui"])

@@ -96,6 +96,8 @@ nav a { text-decoration: none; }
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 0.5rem;
 }
+.header-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+.header-toggle input { margin: 0; }
 .btn-sm {
   margin: 0; padding: 0.25rem 0.75rem; width: auto;
 }
