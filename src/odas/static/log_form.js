@@ -125,7 +125,7 @@ function initMailFooter(logForm) {
 
 // Clamp long log entries; add a toggle only when the body actually overflows.
 function initEntryClamp() {
-    document.querySelectorAll('.log-entry .entry-text').forEach(el => {
+    document.querySelectorAll('.log-item .entry-text').forEach(el => {
         el.classList.add('clamped');
         if (el.scrollHeight <= el.clientHeight + 4) {
             el.classList.remove('clamped');  // short entry: leave as-is

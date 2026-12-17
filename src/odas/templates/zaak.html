@@ -204,6 +204,7 @@
 <script src="/static/samenvatting.js?v={{ version }}" defer></script>
 {% endif %}
 <script src="/static/log_form.js?v={{ version }}"></script>
+<script src="/static/log_filter.js?v={{ version }}"></script>
 <script src="/static/eml_view.js?v={{ version }}" defer></script>
 <script>
     {% if not readonly %}
@@ -211,6 +212,7 @@
     {% endif %}
 
     initEntryClamp();
+    initLogFilter();
 
     // Copy a value, or the text behind a URL, to the clipboard, with brief feedback.
     // The URL is fetched inside the click: a pending blob keeps the user gesture,
