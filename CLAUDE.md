@@ -13,6 +13,7 @@ Model: `README.md`. Invariants: `ARCHITECTURE.md`. Dutch manual (served by the a
 - `inv lint` / `inv test` / `inv ci` — ruff+mypy / pytest+`node --test` / both.
 - `uv run pytest tests/test_log.py -k name` — one test.
 - `inv format` / `inv check` — format code / validate zaken.
+- `inv surface` — regenerate `docs/surface.md` (public signatures). A test fails when it is stale.
 - `inv bump <part>` then `inv deploy` — release.
 
 ## Invariants

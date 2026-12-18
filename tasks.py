@@ -39,6 +39,12 @@ def test(c):
 
 
 @task
+def surface(c):
+    """Regenerate docs/surface.md, the list of public signatures."""
+    c.run("uv run python -m tools.surface")
+
+
+@task
 def ci(c):
     """Run lint and tests."""
     lint(c)
