@@ -21,7 +21,7 @@ Model: `README.md`. Invariants: `ARCHITECTURE.md`. Dutch manual (served by the a
 - **One env var:** `ODAS_DATA_DIR` (default: current dir), plus `ODAS_TEST_MODE` (dev auth bypass). Credentials live only in `.app/secrets.yaml`.
 - **Everything is a zaak:** one store (`$ODAS_DATA_DIR/zaken/`), one URL space. `soort` = YAML type. A dossier is `soort: dossier`.
 - **Versioned data dir:** a layout change bumps `dataversion.DATA_VERSION` and adds a step to `migrations.STEPS`. Startup migrates old data dirs and refuses newer ones.
-- **Docs are written, never generated.** A code-vs-doc gap goes in `wip/backlog.md`.
+- **A code-vs-doc gap goes in `wip/backlog.md`.**
 
 ## Language
 
