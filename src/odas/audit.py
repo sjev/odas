@@ -59,7 +59,7 @@ def _stamp(folder: Path, at: datetime) -> None:
     write_text_atomic(index, schema.dump(fm, z.body, z.fields))
 
 
-def _read(folder: Path, deleted: bool) -> list[Event]:
+def read(folder: Path, deleted: bool) -> list[Event]:
     """Every line of one zaak's trail. A line that is not a line is left out."""
     try:
         text = (folder / zaak.AUDIT_FILE).read_text(encoding="utf8")
@@ -82,6 +82,6 @@ def recent(limit: int) -> list[Event]:
     for root, deleted in ((config.zaken_dir, False), (config.prullenbak_dir, True)):
         for folder in sorted(root.glob("*")) if root.is_dir() else []:
             if folder.is_dir():
-                events += _read(folder, deleted)
+                events += read(folder, deleted)
     events.sort(key=lambda e: e.at, reverse=True)
     return events[:limit]
