@@ -115,16 +115,6 @@ nav a { text-decoration: none; }
 }
 .header-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
 .header-toggle input { margin: 0; }
-.btn-sm {
-  margin: 0; padding: 0.25rem 0.75rem; width: auto;
-}
-.btn-action {
-  margin: 0; padding: 0.25rem 0.75rem; width: auto;
-  background: #facc15; border-color: #e6b800; color: #000;
-}
-.btn-action:hover:not(:disabled) {
-  background: #eab308; border-color: #ca8a04; color: #000;
-}
 
 .back-nav { margin-bottom: var(--pico-block-spacing-vertical); }
 
@@ -178,8 +168,7 @@ nav a { text-decoration: none; }
 /* ---- indiener reply card (inzien page) ---- */
 .reply-card { margin-bottom: 1.5rem; }
 .reply-card > h2 { margin-top: 0; }
-.reply-new-btn { margin-left: auto; width: auto; background: #facc15; border-color: #e6b800; color: #000; }
-.reply-new-btn:hover:not(:disabled) { background: #eab308; border-color: #ca8a04; color: #000; }
+.reply-new-btn { margin-left: auto; }
 .success {
   display: flex; align-items: flex-start; gap: 0.75rem;
   padding: 0.875rem 1rem; border-radius: var(--pico-border-radius);
@@ -297,7 +286,6 @@ nav a { text-decoration: none; }
 .log-item[data-type="uit"] .log-type { background: var(--log-uit-bg); color: var(--log-uit-fg); }
 .log-item[data-type="log"] .log-type { background: var(--log-log-bg); color: var(--log-log-fg); }
 .entry-side { margin-left: auto; display: inline-flex; align-items: center; gap: 0.5rem; }
-.entry-side > a { margin: 0; min-width: 44px; min-height: 44px; }
 .log-stamp { white-space: nowrap; }
 .log-time { font-size: 0.9rem; font-weight: 600; color: var(--log-body-fg); font-variant-numeric: tabular-nums; }
 .log-item .edited { font-size: 0.75rem; font-style: italic; color: var(--log-meta-fg); }
@@ -619,29 +607,27 @@ nav a { text-decoration: none; }
 .intake-form button { min-height: 3.25rem; }
 .intake-form > button[type="submit"] { width: 100%; font-size: 1.25rem; font-weight: 700; }
 
-/* Outlined icon button; .edit-btn adds the yellow fill. */
+/* ---- buttons: the one place that sizes and colours them ----
+   An icon button (.icon-action, .edit-btn) is a small outlined square that
+   turns yellow on hover. A yellow text button is .btn-action. Layout rules may
+   place a button, never resize or recolour it. */
 .icon-action, .edit-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;
-  margin-bottom: 0;
-  padding: 0.4rem 0.75rem;
-  line-height: 0;
-  background: transparent;
-  border-color: currentColor;
-  color: inherit;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+  width: auto; min-width: 1.75rem; height: 1.75rem;
+  margin-bottom: 0; padding: 0 0.4rem; line-height: 0;
+  background: transparent; border-color: currentColor; color: inherit;
 }
-.icon-action:hover { background: transparent; border-color: currentColor; opacity: 0.75; }
-.edit-btn {
-  background: #facc15;
-  border-color: #e6b800;
-  color: #000;
+/* Outranks pico's a[role=button] { display: inline-block }, which would stop
+   the flex centring of the icon in a link button. */
+a.icon-action, a.edit-btn { display: inline-flex; }
+.icon-action.copied { color: var(--pico-ins-color); border-color: var(--pico-ins-color); }
+.btn-action {
+  width: auto; margin-bottom: 0; padding: 0.25rem 0.75rem;
+  background: #facc15; border-color: #e6b800; color: #000;
 }
-.edit-btn:hover:not(:disabled) {
-  background: #eab308;
-  border-color: #ca8a04;
-  color: #000;
+.icon-action:hover:not(:disabled), .edit-btn:hover:not(:disabled),
+.btn-action:hover:not(:disabled) {
+  background: #eab308; border-color: #ca8a04; color: #000;
 }
 /* Plain textareas everywhere except the raw index.md editor, so prose wraps and
    the browser's own spellcheck, undo and find-in-page keep working. */
@@ -709,14 +695,7 @@ nav a { text-decoration: none; }
 .log-header-text { flex: 1; }
 .log-title { margin: 0; font-size: 1.75rem; }
 .log-subtitle { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--pico-muted-color); }
-.log-new-btn {
-  margin-left: auto;
-  width: auto;
-  padding: 0.25rem 0.75rem;
-  background: #facc15;
-  border-color: #facc15;
-  color: #000;
-}
+.log-new-btn { margin-left: auto; }
 .log-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -806,8 +785,7 @@ nav a { text-decoration: none; }
 }
 .log-tail { max-height: 16rem; overflow: auto; }
 .secret { white-space: nowrap; }
-.icon-btn { width: auto; margin: 0 0 0 .3rem; padding: .15rem .4rem; line-height: 0; vertical-align: middle; }
-.icon-btn.copied { color: var(--pico-ins-color); border-color: var(--pico-ins-color); }
+.secret .icon-action { margin-left: .3rem; vertical-align: middle; }
 
 @media (max-width: 720px) {
   .case-subtitle {
@@ -860,10 +838,7 @@ nav a { text-decoration: none; }
 /* ---- locatie / kaart ---- */
 .locatie-row { display: flex; gap: 0.5rem; align-items: center; }
 .locatie-row input { margin-bottom: 0; }
-.locatie-row .edit-btn, .locatie-row .icon-action {
-    padding: var(--pico-form-element-spacing-vertical) var(--pico-form-element-spacing-horizontal);
-    flex-shrink: 0;
-}
+.locatie-row .edit-btn { flex-shrink: 0; }
 .btn-map { width: auto; white-space: nowrap; margin-bottom: 0; padding: 0 0.75rem; }
 #map-dialog { max-width: 90vw; }
 .map-dialog-card { width: 100%; max-width: 1200px; padding: 1rem; margin: 0; }

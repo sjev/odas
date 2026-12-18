@@ -75,8 +75,8 @@
             <h2 class="log-title">Logboek</h2>
             <p class="log-subtitle">laatste item boven</p>
         </div>
-        {% if not readonly %}<button type="button" id="log-new-btn" class="log-new-btn"{% if log_error %} hidden{% endif %}>Toevoegen</button>{% endif %}
-        {% if reply %}<button type="button" id="reply-new-btn" class="reply-new-btn"{% if reply_open %} hidden{% endif %}>Reageren of aanvullen</button>{% endif %}
+        {% if not readonly %}<button type="button" id="log-new-btn" class="btn-action log-new-btn"{% if log_error %} hidden{% endif %}>Toevoegen</button>{% endif %}
+        {% if reply %}<button type="button" id="reply-new-btn" class="btn-action reply-new-btn"{% if reply_open %} hidden{% endif %}>Reageren of aanvullen</button>{% endif %}
     </div>
     {% if log_error %}<p class="error" role="alert">{{ log_error }}</p>{% endif %}
 

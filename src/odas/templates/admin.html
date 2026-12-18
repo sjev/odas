@@ -73,12 +73,12 @@
                     <td>{{ (b.size / 1024) | round | int }} kB</td>
                     <td class="secret" data-secret="{{ b.password }}">
                         <code>••••••••••••</code>
-                        <button type="button" class="outline secondary icon-btn" data-action="show" title="Toon" aria-label="Toon">{{ ic.icon("eye") }}</button>
-                        <button type="button" class="outline secondary icon-btn" data-action="copy" title="Kopieer" aria-label="Kopieer">{{ ic.icon("copy") }}</button>
+                        <button type="button" class="icon-action" data-action="show" title="Toon" aria-label="Toon">{{ ic.icon("eye") }}</button>
+                        <button type="button" class="icon-action" data-action="copy" title="Kopieer" aria-label="Kopieer">{{ ic.icon("copy") }}</button>
                     </td>
                     <td class="secret">
                         <a href="/admin/backups/{{ b.name }}">Download</a>
-                        <button type="button" class="outline secondary icon-btn" title="Verwijder" aria-label="Verwijder"
+                        <button type="button" class="icon-action" title="Verwijder" aria-label="Verwijder"
                             onclick="document.getElementById('delete-{{ loop.index }}').showModal()">{{ ic.icon("trash") }}</button>
                         <dialog id="delete-{{ loop.index }}">
                             <article>
