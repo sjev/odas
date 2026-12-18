@@ -36,8 +36,6 @@
   --inzien-bg: #71c7ff;
 
   /* log: a card per entry, its direction in colour */
-  --log-card-bg:     #f8fafb;
-  --log-card-border: #dfe5ea;
   --log-head-fg:     #111;
   --log-meta-fg:     #5b6672;
   --log-body-fg:     #2b333b;
@@ -73,8 +71,6 @@
 
   --inzien-bg: #0b2b3d;
 
-  --log-card-bg:     #1c212b;
-  --log-card-border: #2a313d;
   --log-head-fg:     #f3f5f8;
   --log-meta-fg:     #9aa5b4;
   --log-body-fg:     #c7cfd9;
@@ -287,8 +283,9 @@ nav a { text-decoration: none; }
 .hide-log .log-item[data-type="log"] { display: none; }
 
 .log .log-item {  /* outranks .case-main article */
-  margin: 0 0 10px; padding: 18px 20px; box-shadow: none;
-  background: var(--log-card-bg); border: 1px solid var(--log-card-border); border-radius: 12px;
+  margin: 0 0 0.75rem; padding: 16px 20px;
+  background: var(--pico-card-background-color); box-shadow: var(--pico-card-box-shadow);
+  border: none; border-radius: var(--pico-border-radius);
 }
 .entry-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
 .entry-head .onderwerp {
@@ -708,8 +705,9 @@ nav a { text-decoration: none; }
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+.log-section { margin: 0.5rem 0 0; padding: 0; }
 .log-header-text { flex: 1; }
-.log-title { margin: 0; }
+.log-title { margin: 0; font-size: 1.75rem; }
 .log-subtitle { margin: 0.1rem 0 0; font-size: 0.8rem; color: var(--pico-muted-color); }
 .log-new-btn {
   margin-left: auto;

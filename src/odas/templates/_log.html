@@ -68,7 +68,8 @@
 {% endmacro %}
 
 {% macro log_section(entries, base_url, log_error, log_direction, log_date, log_fm, log_body, readonly, reply, token, sent, values, errors, reply_open, editable=true, documenten={}, ai=false, log_footer="", log_known="") %}
-<article>
+{# No card around the log: the items are the cards, the heading stands on the page. #}
+<section class="log-section">
     <div class="log-toolbar">
         <div class="log-header-text">
             <h2 class="log-title">Logboek</h2>
@@ -88,7 +89,7 @@
     {% endif %}
 
     {{ log_list(entries, base_url, editable=editable, documenten=documenten, ai=ai) }}
-</article>
+</section>
 {% endmacro %}
 
 {% macro log_list(entries, base_url, editable=true, documenten={}, ai=false) %}
