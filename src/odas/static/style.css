@@ -261,7 +261,7 @@ nav a { text-decoration: none; }
 .prose blockquote { border-left: 3px solid var(--pico-muted-border-color); margin: 0.5rem 0; padding-left: 1rem; color: var(--pico-muted-color); }
 
 /* ---- logboek ---- */
-/* A card per entry under a heading per day; the subject is the brightest text. */
+/* A card per entry; the subject is the brightest text. */
 /* Pico draws a role="group" as one joined bar; these chips stay apart. */
 .log-chips[role="group"] {
   display: flex; flex-wrap: wrap; gap: 0.5rem; width: auto;
@@ -286,18 +286,13 @@ nav a { text-decoration: none; }
 .hide-uit .log-item[data-type="uit"],
 .hide-log .log-item[data-type="log"] { display: none; }
 
-.log-group { margin: 0; }
-.log-day {
-  margin: 24px 4px 10px; font-size: 0.8rem; font-weight: 600; letter-spacing: .06em;
-  text-transform: uppercase; color: var(--log-meta-fg);
-}
 .log .log-item {  /* outranks .case-main article */
   margin: 0 0 10px; padding: 18px 20px; box-shadow: none;
   background: var(--log-card-bg); border: 1px solid var(--log-card-border); border-radius: 12px;
 }
 .entry-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
 .entry-head .onderwerp {
-  flex: 1 1 12rem; min-width: 0; margin: 0; overflow-wrap: anywhere;
+  flex: 1 1 100%; min-width: 0; margin: 0; overflow-wrap: anywhere;
   font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--log-head-fg);
 }
 .log-type { padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: .04em; }
@@ -306,7 +301,8 @@ nav a { text-decoration: none; }
 .log-item[data-type="log"] .log-type { background: var(--log-log-bg); color: var(--log-log-fg); }
 .entry-side { margin-left: auto; display: inline-flex; align-items: center; gap: 0.5rem; }
 .entry-side > a { margin: 0; min-width: 44px; min-height: 44px; }
-.log-time { font-size: 0.85rem; color: var(--log-meta-fg); font-variant-numeric: tabular-nums; }
+.log-stamp { white-space: nowrap; }
+.log-time { font-size: 0.9rem; font-weight: 600; color: var(--log-body-fg); font-variant-numeric: tabular-nums; }
 .log-item .edited { font-size: 0.75rem; font-style: italic; color: var(--log-meta-fg); }
 /* A mail wraps its lines at 72 to 85 characters. Such a line must fit, or the
    text breaks twice. */

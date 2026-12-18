@@ -15,7 +15,6 @@ from odas import __version__, zaak_columns
 from odas.appconfig import analytics, demo, log_fields
 from odas.config import Config
 from odas.fields import Field
-from odas.log_days import direction_counts, log_days
 from odas.log_reply import mailable
 from odas.settings import AnalyticsSettings
 from odas.wetten_read import has_wetten
@@ -121,8 +120,6 @@ templates.env.globals["has_wetten"] = has_wetten
 # A callable, not a dict: imported macros bypass context processors, and the
 # badge table now follows the configured schema rather than an import-time copy.
 templates.env.filters["dt"] = fmt_date
-templates.env.filters["log_days"] = log_days
-templates.env.globals["direction_counts"] = direction_counts
 templates.env.filters["naam"] = addr_name
 templates.env.filters["mailable"] = mailable
 # nh3 strips raw HTML that python-markdown passes through unchanged; zaak and

@@ -97,59 +97,55 @@
 {% set directions = ["IN", "UIT", "LOG"] if editable else ["IN", "UIT"] %}
 <div class="log" id="log-list">
     <div class="log-chips" role="group" aria-label="Filter op type">
-        {% for d, n in direction_counts(entries, directions) %}
+        {% for d in directions %}
+        {% set n = entries|selectattr("direction", "equalto", d)|list|length %}
         <button type="button" class="log-chip" data-type="{{ d|lower }}" aria-pressed="true">{{ d }} <span class="log-chip-count">{{ n }}</span></button>
         {% endfor %}
     </div>
     <p class="empty log-none" hidden>Geen items zichtbaar</p>
-    {% for day in entries|log_days %}
-    <section class="log-group">
-        <h3 class="log-day">{{ day.label }}</h3>
-        {% for entry in day.entries %}
-        <article class="log-item" data-type="{{ entry.direction|lower }}">
-            {# Subject first and brightest; time and actions at the card edge. #}
-            <div class="entry-head">
-                <span class="log-type">{{ entry.direction }}</span>
-                <h4 class="onderwerp">{{ entry.frontmatter.onderwerp or entry.slug }}</h4>
-                <span class="entry-side">
-                    {%- if entry.time %}<time class="log-time" datetime="{{ entry.datum }}T{{ entry.time }}">{{ entry.time }}</time>{% endif %}
-                    {%- if entry.edited %} <span class="edited" title="gewijzigd op {{ entry.edited }}">bewerkt</span>{% endif %}
-                    {%- if editable %}
-                    {%- if log_mail_fields() and entry|mailable %}<a href="{{ base_url }}?reply={{ entry.name }}"
-                        class="icon-action reply-link" role="button" title="Beantwoorden" aria-label="Beantwoorden">{{ ic.icon("reply-all") }}</a>{% endif %}
-                    <a href="{{ base_url }}/log/{{ entry.name }}/bewerken"
-                        class="edit-btn" role="button" title="Bewerken" aria-label="Bewerken">{{ ic.icon("pencil") }}</a>
-                    {%- endif %}
-                </span>
-            </div>
-            {# Headers of the message this entry was filed from, when it came by mail. #}
-            {% set aan = entry.frontmatter.get("aan") %}
-            {% if aan or entry.frontmatter.get("van") %}
-            <span class="route">
-                {% if entry.frontmatter.get("van") %}{{ entry.frontmatter.van|naam }}{% endif %}
-                {% if aan %}<b>&rarr;</b> {{ aan }}{% endif %}
-                {% if entry.frontmatter.get("cc") %}<span class="sub">cc {{ entry.frontmatter.cc }}</span>{% endif %}
-                {# The window shows the message with its kopregels: a team tool. #}
-                {% if editable and entry.frontmatter.get("message_id") %}
-                <a class="eml-link" href="{{ base_url }}/log/{{ entry.name }}/bericht"
-                    data-eml="{{ base_url }}/log/{{ entry.name }}/bijlage/bericht.eml"
-                    data-onderwerp="{{ entry.frontmatter.onderwerp or '' }}"
-                    title="Het ontvangen bericht zelf, zoals het verstuurd is">&#8615; .eml</a>
-                {% endif %}
+    {% for entry in entries|reverse %}
+    <article class="log-item" data-type="{{ entry.direction|lower }}">
+        {# Date, direction and actions on the first line; the subject below, brightest. #}
+        <div class="entry-head">
+            <span class="log-stamp"><time class="log-time" datetime="{{ entry.datum }}{% if entry.time %}T{{ entry.time }}{% endif %}">{{ entry.datum|dt }}{% if entry.time %} {{ entry.time }}{% endif %}</time>
+                {%- if entry.edited %} <span class="edited" title="gewijzigd op {{ entry.edited }}">bewerkt</span>{% endif %}</span>
+            <span class="log-type">{{ entry.direction }}</span>
+            <span class="entry-side">
+                {%- if editable %}
+                {%- if log_mail_fields() and entry|mailable %}<a href="{{ base_url }}?reply={{ entry.name }}"
+                    class="icon-action reply-link" role="button" title="Beantwoorden" aria-label="Beantwoorden">{{ ic.icon("reply-all") }}</a>{% endif %}
+                <a href="{{ base_url }}/log/{{ entry.name }}/bewerken"
+                    class="edit-btn" role="button" title="Bewerken" aria-label="Bewerken">{{ ic.icon("pencil") }}</a>
+                {%- endif %}
             </span>
+            <h4 class="onderwerp">{{ entry.frontmatter.onderwerp or entry.slug }}</h4>
+        </div>
+        {# Headers of the message this entry was filed from, when it came by mail. #}
+        {% set aan = entry.frontmatter.get("aan") %}
+        {% if aan or entry.frontmatter.get("van") %}
+        <span class="route">
+            {% if entry.frontmatter.get("van") %}{{ entry.frontmatter.van|naam }}{% endif %}
+            {% if aan %}<b>&rarr;</b> {{ aan }}{% endif %}
+            {% if entry.frontmatter.get("cc") %}<span class="sub">cc {{ entry.frontmatter.cc }}</span>{% endif %}
+            {# The window shows the message with its kopregels: a team tool. #}
+            {% if editable and entry.frontmatter.get("message_id") %}
+            <a class="eml-link" href="{{ base_url }}/log/{{ entry.name }}/bericht"
+                data-eml="{{ base_url }}/log/{{ entry.name }}/bijlage/bericht.eml"
+                data-onderwerp="{{ entry.frontmatter.onderwerp or '' }}"
+                title="Het ontvangen bericht zelf, zoals het verstuurd is">&#8615; .eml</a>
             {% endif %}
-            {% if entry.body and entry.frontmatter.markdown == "ja" %}<div class="entry-text">{{ entry.body | md }}</div>
-            {% elif entry.body %}<div class="entry-text prewrap">{{ entry.body }}</div>{% endif %}
-            {# The documents of this entry, drawn as they are in the gathered list. #}
-            {% set rows = documenten.get(entry.name, []) %}
-            {% if rows %}
-            <ul class="doc-list">
-                {% for d in rows %}{{ docs_macros.doc_row(d, base_url, ai) }}{% endfor %}
-            </ul>
-            {% endif %}
-        </article>
-        {% endfor %}
-    </section>
+        </span>
+        {% endif %}
+        {% if entry.body and entry.frontmatter.markdown == "ja" %}<div class="entry-text">{{ entry.body | md }}</div>
+        {% elif entry.body %}<div class="entry-text prewrap">{{ entry.body }}</div>{% endif %}
+        {# The documents of this entry, drawn as they are in the gathered list. #}
+        {% set rows = documenten.get(entry.name, []) %}
+        {% if rows %}
+        <ul class="doc-list">
+            {% for d in rows %}{{ docs_macros.doc_row(d, base_url, ai) }}{% endfor %}
+        </ul>
+        {% endif %}
+    </article>
     {% endfor %}
 </div>
 <dialog id="eml-dialog">

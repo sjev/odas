@@ -38,17 +38,12 @@ function initLogFilter() {
     let hidden = storedHidden(types);
 
     const apply = () => {
-        let anyShown = false;
         for (const chip of chips) {
             chip.setAttribute('aria-pressed', String(!hidden.includes(chip.dataset.type)));
         }
         for (const t of types) list.classList.toggle('hide-' + t, hidden.includes(t));
-        for (const group of list.querySelectorAll('.log-group')) {
-            const items = Array.from(group.querySelectorAll('.log-item'));
-            const shown = items.some(item => !hidden.includes(item.dataset.type));
-            group.hidden = !shown;
-            if (shown) anyShown = true;
-        }
+        const items = Array.from(list.querySelectorAll('.log-item'));
+        const anyShown = items.some(item => !hidden.includes(item.dataset.type));
         list.querySelector('.log-none').hidden = anyShown;
     };
 

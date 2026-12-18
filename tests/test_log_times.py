@@ -18,7 +18,6 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from odas import clock, log_write, mailin_store, zaak, zaak_create
-from odas.log_days import day_label
 from odas.settings import OrgProfile
 
 BASE = f"/zaken/{LEEG}"
@@ -41,14 +40,8 @@ def _here(stamp: str) -> str:
 
 
 def stamps(html: str) -> list[str]:
-    """The day heading and time of each entry, as a person reads them."""
-    found = []
-    for group in re.findall(r'<section class="log-group">(.*?)</section>', html, re.S):
-        day = re.findall(r'<h3 class="log-day">([^<]*)</h3>', group)[0]
-        for card in re.findall(r"<article class=\"log-item\".*?</article>", group, re.S):
-            time = re.findall(r'<time class="log-time"[^>]*>([^<]*)</time>', card)
-            found.append(" ".join([day, *time]))
-    return found
+    """The date and time above each entry, as a person reads them."""
+    return re.findall(r'<time class="log-time"[^>]*>([^<]*)</time>', html)
 
 
 def test_a_new_log_entry_shows_the_time_it_was_recorded(client: TestClient) -> None:
@@ -61,7 +54,7 @@ def test_a_new_log_entry_shows_the_time_it_was_recorded(client: TestClient) -> N
         datetime.fromisoformat(stamp).astimezone(ZoneInfo("Europe/Amsterdam")).date().isoformat()
         == today
     )
-    assert stamps(client.get(BASE).text) == [f"{day_label(today)} {_here(stamp)}"]
+    assert stamps(client.get(BASE).text) == [f"{today.replace('-', '.')} {_here(stamp)}"]
 
 
 def _mail(date_header: str, forwards: str = "") -> bytes:
@@ -86,7 +79,7 @@ def test_a_received_mail_shows_the_time_it_was_sent_in_amsterdam(client: TestCli
     """A message stamped in UTC reads in the clock of the org: summer time is two hours on."""
     mailin_store.file_message(_folder(), "IN", _mail("Tue, 29 Sep 2026 12:00:00 +0000"))
 
-    assert stamps(client.get(BASE).text) == ["di 29 sep 2026 14:00"]
+    assert stamps(client.get(BASE).text) == ["2026.09.29 14:00"]
 
 
 def test_a_mail_sent_just_before_midnight_utc_is_filed_on_the_next_day_here(
@@ -97,7 +90,7 @@ def test_a_mail_sent_just_before_midnight_utc_is_filed_on_the_next_day_here(
 
     (entry,) = zaak.load(_folder()).log_entries
     assert entry.datum == "2026-09-29"
-    assert stamps(client.get(BASE).text) == ["di 29 sep 2026 01:30"]
+    assert stamps(client.get(BASE).text) == ["2026.09.29 01:30"]
 
 
 def test_a_data_dir_names_its_own_timezone(
@@ -109,7 +102,7 @@ def test_a_data_dir_names_its_own_timezone(
     write_config(tmp_path, text)
     mailin_store.file_message(_folder(), "IN", _mail("Tue, 29 Sep 2026 12:00:00 +0000"))
 
-    assert stamps(client.get(BASE).text) == ["di 29 sep 2026 08:00"]
+    assert stamps(client.get(BASE).text) == ["2026.09.29 08:00"]
 
 
 def test_an_unknown_timezone_stops_the_app_at_start() -> None:
@@ -122,7 +115,7 @@ def test_a_forward_shows_the_time_of_the_letter_it_carries(client: TestClient) -
     raw = _mail("Tue, 29 Sep 2026 15:40:00 +0200", forwards="Tue, 29 Sep 2026 09:05:00 +0200")
     mailin_store.file_message(_folder(), "IN", raw)
 
-    assert stamps(client.get(BASE).text) == ["di 29 sep 2026 09:05"]
+    assert stamps(client.get(BASE).text) == ["2026.09.29 09:05"]
 
 
 def test_a_back_dated_entry_shows_its_date_and_no_time(client: TestClient) -> None:
@@ -130,7 +123,7 @@ def test_a_back_dated_entry_shows_its_date_and_no_time(client: TestClient) -> No
     post_log(client, BASE, entry_date="2025-01-03", onderwerp="notitie", body="Achteraf.")
 
     assert zaak.load(_folder()).log_entries[0].frontmatter["aangemaakt"]  # still recorded
-    assert stamps(client.get(BASE).text) == ["vr 3 jan 2025"]
+    assert stamps(client.get(BASE).text) == ["2025.01.03"]
 
 
 def test_an_entry_a_person_changed_says_so_and_when(client: TestClient) -> None:
@@ -167,7 +160,7 @@ def test_an_entry_from_before_the_stamps_shows_its_date_as_before(client: TestCl
     """The example note was typed before entries carried a time."""
     html = client.get(f"/zaken/{ZAAK}").text
 
-    assert "di 6 jan 2026" in stamps(html)
+    assert "2026.01.06" in stamps(html)
 
 
 # ── Stored in UTC, shown on the clock of the org ─────────────────────────────
