@@ -83,5 +83,4 @@ coverage.xml
 .DS_Store
 Thumbs.db
 
-# Working notes: local only, never committed.
-wip/
+
