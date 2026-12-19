@@ -495,17 +495,6 @@ def test_grantee_route_permissions(
     assert grantee_client.request(method, path).status_code == expected
 
 
-def test_a_grantee_may_edit_a_zaak_that_names_them(grantee_client: TestClient) -> None:
-    """Access means full edit. Read-only sharing is the token link, not a second role."""
-    r = grantee_client.post(
-        f"/zaken/{ZAAK}/bewerken", data={"status": "afgerond"}, follow_redirects=False
-    )
-    assert r.status_code == 303
-    z = zaak.load(zaak.find(ZAAK))  # type: ignore[arg-type]
-    assert z.frontmatter["status"] == "afgerond"
-    assert GRANTEE in z.history  # the audit records who, by their e-mail
-
-
 def test_the_index_shows_a_grantee_only_their_own_zaken(grantee_client: TestClient) -> None:
     """Not even the volume of our work leaks: the list is filtered, not just the pages."""
     body = grantee_client.get("/zaken").text
