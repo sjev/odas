@@ -293,49 +293,11 @@ def delete(zip_path: Path) -> None:
 Command-line interface for odas.
 
 ```python
-@config_app.command('show')
-def config_show() -> None:
-    """Print the configuration this data dir carries, as the app understands it."""
-
-@config_app.command('check')
-def config_check() -> None:
-    """Validate the configuration without starting the server."""
-
-@app.command()
-def init(force: bool) -> None:
-    """Give a new data dir its schema and an empty secrets file."""
-
-@app.command()
 def serve(no_auth: bool, port: int | None) -> None:
     """Run the FastAPI web server (uvicorn)."""
 
-@app.command()
 def mailin() -> None:
     """Receive mail on the zaak addresses and file it (SMTP daemon)."""
-
-@app.command()
-def upgrade(apply: bool) -> None:
-    """Take this data dir up to the layout the app needs."""
-
-@wetten_app.command('add')
-def wetten_add(bwb_id: str, slug: str) -> None:
-    """Fetch a law by its BWB-ID (e.g. BWBR0045754) and track it under this slug."""
-
-@wetten_app.command('update')
-def wetten_update(slug: str) -> None:
-    """Refetch tracked law text to its current toestand."""
-
-@wetten_app.command('list')
-def wetten_list() -> None:
-    """Show every law tracked in this data dir."""
-
-@app.command('mail')
-def mail_test(to: str) -> None:
-    """Send one test message, to prove the transport from the machine that runs it."""
-
-@app.command()
-def check() -> None:
-    """Validate the zaken database; exit non-zero if any zaak has problems."""
 ```
 
 ## odas/cli_agent.py
@@ -358,6 +320,29 @@ def info() -> None:
 ```python
 def clean_log(ref: str, write: bool, full: bool) -> None:
     """Report the quoted message in every mail entry, and cut it on --write."""
+```
+
+## odas/cli_config.py
+
+The data dir set-up verbs: `init`, `upgrade`, `config show`, `config check`, `mail`.
+
+```python
+@app.command('show')
+def config_show() -> None:
+    """Print the configuration this data dir carries, as the app understands it."""
+
+@app.command('check')
+def config_check() -> None:
+    """Validate the configuration without starting the server."""
+
+def init(force: bool) -> None:
+    """Give a new data dir its schema and an empty secrets file."""
+
+def upgrade(apply: bool) -> None:
+    """Take this data dir up to the layout the app needs."""
+
+def mail_test(to: str) -> None:
+    """Send one test message, to prove the transport from the machine that runs it."""
 ```
 
 ## odas/cli_demo.py
@@ -416,9 +401,27 @@ def summary(ref: str, name: str, set_: str) -> None:
     """Print the summary of one document, or store one a person wrote themselves."""
 ```
 
+## odas/cli_wetten.py
+
+The `wetten` verbs: add, update and list the laws a data dir tracks.
+
+```python
+@app.command('add')
+def wetten_add(bwb_id: str, slug: str) -> None:
+    """Fetch a law by its BWB-ID (e.g. BWBR0045754) and track it under this slug."""
+
+@app.command('update')
+def wetten_update(slug: str) -> None:
+    """Refetch tracked law text to its current toestand."""
+
+@app.command('list')
+def wetten_list() -> None:
+    """Show every law tracked in this data dir."""
+```
+
 ## odas/cli_zaak.py
 
-`odas list` and `odas show`: a case in a terminal.
+`odas list`, `odas show` and `odas check`: the cases in a terminal.
 
 ```python
 def show(ref: str, limit: int, since: str, direction: str, short: bool, with_log: bool) -> None:
@@ -429,6 +432,9 @@ def list_() -> None:
 
 def files(ref: str) -> None:
     """Print the path of every document of a zaak. A dossier adds those of its zaken."""
+
+def check() -> None:
+    """Validate the zaken database; exit non-zero if any zaak has problems."""
 ```
 
 ## odas/clock.py

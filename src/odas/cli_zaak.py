@@ -1,4 +1,4 @@
-"""`odas list` and `odas show`: a case in a terminal.
+"""`odas list`, `odas show` and `odas check`: the cases in a terminal.
 
 Both verbs concatenate files in name order. They compute nothing, they cache
 nothing and they reach no network, so what a reader sees here is what the folder
@@ -170,3 +170,18 @@ def files(ref: str = typer.Argument(..., help="The zaak to read")) -> None:
     for f in folders:
         for path in documents.files_of(f):
             typer.echo(path)
+
+
+def check() -> None:
+    """Validate the zaken database; exit non-zero if any zaak has problems."""
+    from . import dataversion, zaak_check
+
+    dataversion.ensure()
+    problems = zaak_check.check_all()
+    for p in problems:
+        typer.echo(f"{p.path}: {p.message}")
+    if problems:
+        refs = {p.ref for p in problems}
+        typer.echo(f"\n{len(problems)} problem(s) in {len(refs)} zaken.")
+        raise typer.Exit(code=1)
+    typer.echo("All zaken are valid.")
