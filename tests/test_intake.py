@@ -17,8 +17,8 @@ from conftest import VEENWACHT_ZAKEN, eml_files, read_msg, use_outbox, write_con
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
-from odas import naming, zaak, zaak_create
 from odas.intake_answers import TITEL_MAX
+from odas.zaken import naming, zaak, zaak_create
 
 
 @pytest.fixture
@@ -240,7 +240,7 @@ def test_a_new_ref_never_collides_with_an_existing_zaak(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     draws = iter([42817, 11111])  # the first draw collides with the example zaak zk-42817
-    monkeypatch.setattr("odas.naming.random.randint", lambda a, b: next(draws))
+    monkeypatch.setattr("odas.zaken.naming.random.randint", lambda a, b: next(draws))
     assert naming.mint_ref("zk") == "zk-11111"
 
 

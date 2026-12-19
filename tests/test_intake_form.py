@@ -14,8 +14,8 @@ import pytest
 from conftest import EXAMPLE_DATA, VEENWACHT_ZAKEN
 from fastapi.testclient import TestClient
 
-from odas import zaak
 from odas.intake_answers import TITEL_MAX, TOO_LONG
+from odas.zaken import zaak
 
 _VELDEN = {
     "contact_naam": "A. de Vries",

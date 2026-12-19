@@ -10,7 +10,7 @@ from pathlib import Path
 
 from fastapi import HTTPException, Request
 
-from odas import access, zaak
+from odas import access, zaken
 from odas.config import demo
 
 
@@ -34,15 +34,15 @@ def zaak_folder(request: Request, zaak_id: str) -> Path:
     A zaak the viewer holds no grant on answers 404, the same as one that does not
     exist: the number of zaken we hold is itself not theirs to learn.
     """
-    folder = zaak.find(zaak_id)
-    if folder is None or not access.may_access(access.of(request), zaak.load_safe(folder)):
+    folder = zaken.find(zaak_id)
+    if folder is None or not access.may_access(access.of(request), zaken.load_safe(folder)):
         raise HTTPException(status_code=404, detail="zaak niet gevonden")
     return folder
 
 
 def token_folder(token: str) -> Path:
     """Resolve a reply token to its zaak folder. Raises 404."""
-    folder = zaak.find_by_token(token)
+    folder = zaken.find_by_token(token)
     if folder is None:
         raise HTTPException(status_code=404, detail="pagina niet gevonden")
     return folder

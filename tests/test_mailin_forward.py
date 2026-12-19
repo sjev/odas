@@ -13,8 +13,9 @@ from pathlib import Path
 import pytest
 from conftest import LEEG, fake_users, use_example_data, use_mailin
 
-from odas import log_reply, mailin_store, zaak
-from odas.zaak import LogEntry
+from odas import log_reply, mailin_store
+from odas.zaken import zaak
+from odas.zaken.zaak import LogEntry
 
 TEAMLID = "m.dekker@veenwacht.example.nl"
 ORG = "noreply@hulpvraag.veenwacht.example.nl"  # smtp.sender of the veenwacht example data

@@ -12,7 +12,6 @@ from pathlib import Path
 
 import yaml
 
-from odas import audit, schema, zaak
 from odas.config import (
     FlagField,
     StatusField,
@@ -21,7 +20,8 @@ from odas.config import (
     field_for_key,
     type_fields,
 )
-from odas.zaak_create import write_index
+from odas.zaken import audit, schema, zaak
+from odas.zaken.zaak_create import write_index
 
 log = logging.getLogger(__name__)
 

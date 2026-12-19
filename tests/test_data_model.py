@@ -23,9 +23,9 @@ from conftest import (
 )
 from fastapi.testclient import TestClient
 
-from odas import index_write, log_write, schema, zaak, zaak_check, zaak_create
 from odas.config.appconfig import field_for_key, type_fields
 from odas.config.fields import StatusField
+from odas.zaken import index_write, log_write, schema, zaak, zaak_check, zaak_create
 
 # ── The example data itself ─────────────────────────────────────────────────────────
 

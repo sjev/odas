@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import audit, autoreply, backup, mail
+from odas import autoreply, mail, zaken
 from odas.config import Config, smtp
 from odas.templating import templates
 from odas.web_helpers import require_admin
@@ -40,11 +40,11 @@ async def admin_page(request: Request, sent: str = "", bewaard: str = "") -> Res
             "autoreply_shown": bool(smtp().host),  # no host means no mail goes out at all
             "intake_confirmed": mail.INTAKE_BEVESTIGING in smtp().templates,
             "bewaard": bewaard,  # "" before a save, "ok" after one, else the reason it was refused
-            "events": audit.recent(EVENT_LIMIT),
+            "events": zaken.recent(EVENT_LIMIT),
             "app_log": _tail("app"),
             "mail_log": _tail("mail"),
-            "backups": backup.list_backups(),
-            "backup_running": backup.RUNNING.locked(),
+            "backups": zaken.list_backups(),
+            "backup_running": zaken.RUNNING.locked(),
         },
     )
 
@@ -87,15 +87,15 @@ async def save_autoreply(
 @router.post("/admin/backup", tags=["ui"])
 async def make_backup(request: Request, tasks: BackgroundTasks) -> RedirectResponse:
     require_admin(request)
-    if backup.start():  # a sync task runs in a worker thread, after the redirect is sent
-        tasks.add_task(backup.run)
+    if zaken.start():  # a sync task runs in a worker thread, after the redirect is sent
+        tasks.add_task(zaken.run)
     return RedirectResponse("/admin", status_code=303)
 
 
 @router.get("/admin/backups/{name}", tags=["ui"])
 async def download_backup(request: Request, name: str) -> Response:
     require_admin(request)
-    path = backup.find_backup(name)
+    path = zaken.find_backup(name)
     if path is None:
         raise HTTPException(status_code=404, detail="back-up niet gevonden")
     return FileResponse(path, media_type="application/zip", filename=name)
@@ -104,8 +104,8 @@ async def download_backup(request: Request, name: str) -> Response:
 @router.post("/admin/backups/{name}/verwijderen", tags=["ui"])
 async def delete_backup(request: Request, name: str) -> RedirectResponse:
     require_admin(request)
-    path = backup.find_backup(name)
+    path = zaken.find_backup(name)
     if path is None:
         raise HTTPException(status_code=404, detail="back-up niet gevonden")
-    backup.delete(path)
+    zaken.delete(path)
     return RedirectResponse("/admin", status_code=303)

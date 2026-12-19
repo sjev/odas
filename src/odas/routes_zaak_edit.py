@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 
-from odas import access, edit_handlers, index_write, zaak
+from odas import access, edit_handlers, zaken
 from odas.config import ZakenField
 from odas.templating import templates
 from odas.web_helpers import get_by, zaak_folder
@@ -34,7 +34,7 @@ async def zaak_edit_submit(request: Request, zaak_id: str) -> Response:
 @router.post("/zaken/{zaak_id}/flag", tags=["ui"])
 async def zaak_flag(request: Request, zaak_id: str, flag: str = Form("")) -> Response:
     """The tick box on the zaak page. An unticked box posts nothing, so empty clears."""
-    index_write.set_flag(zaak_folder(request, zaak_id), flag == "ja", get_by(request))
+    zaken.set_flag(zaak_folder(request, zaak_id), flag == "ja", get_by(request))
     return RedirectResponse(f"/zaken/{zaak_id}", status_code=303)
 
 
@@ -44,7 +44,7 @@ async def zaak_relatie(
 ) -> Response:
     """Add or remove a member of a `zaken` field. The picker is the only writer."""
     folder = zaak_folder(request, zaak_id)
-    z = zaak.load(folder)
+    z = zaken.load(folder)
     field = z.fields.get(key)
     if not isinstance(field, ZakenField):
         raise HTTPException(status_code=404, detail="Onbekende relatie.")
@@ -59,7 +59,7 @@ async def zaak_relatie(
             if not access.may_open(access.of(request), ref):
                 raise ValueError(f"Onbekende zaak: {ref}.")  # ungranted reads as absent
             updated = field.add(current, ref)
-        index_write.set_field(folder, key, updated, by=get_by(request))
+        zaken.set_field(folder, key, updated, by=get_by(request))
     except ValueError as e:
         error = str(e)
 

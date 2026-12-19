@@ -66,10 +66,10 @@ def _layout_line() -> str:
 
 def _zaken_count() -> str:
     """Folders under zaken/, which needs no schema: it still counts a stale volume."""
-    from odas import zaak
+    from odas import zaken
 
     try:
-        return str(len(zaak.list_ids()))
+        return str(len(zaken.list_ids()))
     except OSError:
         return "-"
 

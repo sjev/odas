@@ -51,14 +51,14 @@ def _replace(source: Path, target: Path) -> None:
 
 def _refresh_termijnen() -> None:
     """Move every deadline the seed carries to `demo_seed.TERMIJN_DAYS` from today."""
-    from odas import index_write, zaak
+    from odas import zaken
 
     due = (date.today() + timedelta(days=demo_seed.TERMIJN_DAYS)).isoformat()
-    for z in zaak.list_all():
+    for z in zaken.list_all():
         if z.frontmatter.get("termijn_datum"):
-            folder = zaak.find(z.ref)
+            folder = zaken.find(z.ref)
             if folder is not None:
-                index_write.set_field(folder, "termijn_datum", due, by="demo")
+                zaken.set_field(folder, "termijn_datum", due, by="demo")
 
 
 def _rebuild_zaken(target: Path) -> None:

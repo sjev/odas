@@ -6,7 +6,7 @@ import logging
 from email.utils import getaddresses
 
 from odas import users
-from odas.zaak import LogEntry, Zaak
+from odas.zaken import LogEntry, Zaak
 
 log = logging.getLogger(__name__)
 

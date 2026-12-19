@@ -309,7 +309,7 @@ def grantee_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[
 
 def token_of(ref: str) -> str:
     """The capability minted for an example zaak; read from disk, never hard-coded."""
-    from odas import zaak
+    from odas.zaken import zaak
 
     folder = zaak.find(ref)
     assert folder is not None, ref
@@ -335,7 +335,7 @@ def leave_behind(ref: str, key: str, value: str) -> Path:
     The raw editor writes the whole file, so the text restates the soort the
     record already carries.
     """
-    from odas import index_write, zaak
+    from odas.zaken import index_write, zaak
 
     folder = zaak.find(ref)
     assert folder is not None, ref

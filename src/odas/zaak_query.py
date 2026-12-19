@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from odas import access, zaak
+from odas import access, zaken
 
 
-def visible(v: access.Viewer) -> list[zaak.Zaak]:
+def visible(v: access.Viewer) -> list[zaken.Zaak]:
     """The zaken this viewer may open.
 
     Access comes first, always: the overview narrows this list, so a term can
     never widen what a person sees.
     """
-    return [z for z in zaak.list_all() if access.may_access(v, z)]
+    return [z for z in zaken.list_all() if access.may_access(v, z)]

@@ -23,8 +23,9 @@ from conftest import (
 from fastapi.testclient import TestClient
 from test_overzicht import rows
 
-from odas import index_write, web_helpers, zaak
+from odas import web_helpers
 from odas.zaak_view import relation_zaken
+from odas.zaken import index_write, zaak
 
 
 def test_a_dossier_is_created_through_the_same_form_and_store(

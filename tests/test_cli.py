@@ -348,7 +348,7 @@ def test_a_sidecar_that_names_other_bytes_is_reported_as_stale(
     """The text beside a document that was replaced describes the document that went."""
     from conftest import ZAAK, ZAAK_FOLDER, use_example_data
 
-    from odas import index
+    from odas.zaken import index
 
     data = use_example_data("veenwacht", tmp_path, monkeypatch)
     doc = (
@@ -390,7 +390,7 @@ def test_the_listing_reads_the_status_field_whatever_it_is_called(
     """Status is a kind, not a key: a data dir may name the field in its own words."""
     from conftest import ZAAK, rename_field, use_example_data
 
-    from odas import index_write, zaak
+    from odas.zaken import index_write, zaak
 
     use_example_data("veenwacht", tmp_path, monkeypatch)
     rename_field(tmp_path, "hulpvraag", "status", "voortgang")
@@ -411,7 +411,7 @@ def test_the_listing_names_every_zaak_with_its_status_and_its_termijn(
     """The first thing a reader wants is which cases there are and what is due."""
     from conftest import ZAAK, ZAAK_TITEL, use_example_data
 
-    from odas import zaak
+    from odas.zaken import zaak
 
     data = use_example_data("veenwacht", tmp_path, monkeypatch)
 
@@ -544,7 +544,7 @@ Mag ik vandaag van u vernemen?
 
 def _quoted_entry() -> str:
     """The entry as a writer would put it on disk: frontmatter dumped, never typed."""
-    from odas import schema
+    from odas.zaken import schema
 
     fields = schema.log_fields()
     fm = {"onderwerp": "RE: Antwoord op het verzoek", "van": "m.dekker@veenwacht.example.nl"}
@@ -555,7 +555,7 @@ def _quoted_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, original: b
     """A zaak holding one mail entry that repeats the message it answers."""
     from conftest import LEEG, use_example_data
 
-    from odas import log_write, zaak
+    from odas.zaken import log_write, zaak
 
     use_example_data("veenwacht", tmp_path, monkeypatch)
     folder = zaak.find(LEEG)
@@ -578,7 +578,7 @@ def test_clean_log_reports_what_it_would_remove_and_changes_nothing(
     """The verb shows the damage before it does any, so a reader can judge it first."""
     from conftest import LEEG
 
-    from odas import zaak
+    from odas.zaken import zaak
 
     folder = _quoted_case(tmp_path, monkeypatch, original=True)
 
@@ -599,7 +599,7 @@ def test_clean_log_shortens_an_entry_when_asked_to_write(
     """With --write the entry keeps its own words and drops the message it quotes."""
     from conftest import LEEG
 
-    from odas import zaak
+    from odas.zaken import zaak
 
     folder = _quoted_case(tmp_path, monkeypatch, original=True)
 
@@ -617,7 +617,7 @@ def test_clean_log_leaves_an_entry_that_has_no_original_message(
     """A note typed by hand has no second copy, so its words are never cut."""
     from conftest import LEEG
 
-    from odas import zaak
+    from odas.zaken import zaak
 
     folder = _quoted_case(tmp_path, monkeypatch, original=False)
 
@@ -644,7 +644,7 @@ def test_clean_log_without_a_zaak_walks_every_zaak(
     """One command reports the whole data dir, so a backfill needs no list of refs."""
     from conftest import LEEG, ZAAK
 
-    from odas import log_write, zaak
+    from odas.zaken import log_write, zaak
 
     _quoted_case(tmp_path, monkeypatch, original=True)
     other = zaak.find(ZAAK)

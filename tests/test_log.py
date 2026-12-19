@@ -31,7 +31,8 @@ from conftest import (
 )
 from fastapi.testclient import TestClient
 
-from odas import log_write, mail, mailin_store, zaak
+from odas import mail, mailin_store
+from odas.zaken import log_write, zaak
 
 BASE = f"/zaken/{LEEG}"  # an example zaak with no log yet
 

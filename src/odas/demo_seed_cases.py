@@ -14,21 +14,21 @@ from pathlib import Path
 
 def set_body(folder: Path, body: str) -> None:
     """Replace the body, keeping the frontmatter the writers already canonicalised."""
-    from odas import zaak, zaak_create
+    from odas import zaken
     from odas.config import type_fields
 
-    z = zaak.load(folder)
-    zaak_create.write_index(folder, z.frontmatter, body, type_fields(z.soort))
+    z = zaken.load(folder)
+    zaken.write_index(folder, z.frontmatter, body, type_fields(z.soort))
 
 
 def bezwaar_kapvergunning(today: date, termijn_days: int) -> str:
     """The bezwaar: a permit granted with no boomeffectanalyse attached."""
-    from odas import index_write, log_write, zaak_create
+    from odas import zaken
     from odas.config import Config
 
-    bezwaar = zaak_create.create_minimal("Bezwaar kapvergunning Molenstraat", "procedure")
+    bezwaar = zaken.create_minimal("Bezwaar kapvergunning Molenstraat", "procedure")
     folder = Config().zaken_dir / f"{bezwaar.ref}-bezwaar-kapvergunning-molenstraat"
-    index_write.update_fields(
+    zaken.update_fields(
         folder,
         {
             "status": "in_behandeling",
@@ -40,7 +40,7 @@ def bezwaar_kapvergunning(today: date, termijn_days: int) -> str:
         },
         by="demo",
     )
-    log_write.write_log_entry(
+    zaken.write_log_entry(
         folder,
         "IN",
         "Kapvergunning verleend",
@@ -48,7 +48,7 @@ def bezwaar_kapvergunning(today: date, termijn_days: int) -> str:
         "aan de Molenstraat. De boomeffectanalyse ontbreekt bij het besluit.\n",
         datum=(today - timedelta(days=30)).isoformat(),
     )
-    log_write.write_log_entry(
+    zaken.write_log_entry(
         folder,
         "UIT",
         "Bezwaarschrift ingediend",
@@ -76,12 +76,12 @@ gepland.
 
 def dossier_groenbeheer(woo_ref: str, bezwaar_ref: str) -> None:
     """The dossier grouping both cases: same municipality, same street."""
-    from odas import index_write, zaak_create
+    from odas import zaken
     from odas.config import Config
 
-    groen = zaak_create.create_minimal("Dossier groenbeheer Middelvoort", "dossier")
+    groen = zaken.create_minimal("Dossier groenbeheer Middelvoort", "dossier")
     folder = Config().zaken_dir / f"{groen.ref}-dossier-groenbeheer-middelvoort"
-    index_write.update_fields(folder, {"zaken": f"{woo_ref}, {bezwaar_ref}"}, by="demo")
+    zaken.update_fields(folder, {"zaken": f"{woo_ref}, {bezwaar_ref}"}, by="demo")
     set_body(
         folder,
         """## Samenvatting
@@ -95,12 +95,12 @@ de kapvergunning. Beide gaan over dezelfde straat.
 
 def overleg_werkverdeling() -> None:
     """The internal discussion: a type with no indiener and no deadline."""
-    from odas import index_write, zaak_create
+    from odas import zaken
     from odas.config import Config
 
-    overleg = zaak_create.create_minimal("Werkverdeling Middelvoort", "overleg")
+    overleg = zaken.create_minimal("Werkverdeling Middelvoort", "overleg")
     folder = Config().zaken_dir / f"{overleg.ref}-werkverdeling-middelvoort"
-    index_write.update_fields(
+    zaken.update_fields(
         folder,
         {"status": "in_behandeling", "eigenaar": "ilse@demo.dasopen.nl"},
         by="demo",

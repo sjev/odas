@@ -17,7 +17,7 @@ from odas.config import ToegangField, TokenField
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from odas.zaak import LogEntry, Zaak
+    from odas.zaken import LogEntry, Zaak
 
 # What a reader may pipe into a mail, and so what never enters this output.
 CAPABILITIES = (TokenField, ToegangField)
@@ -37,33 +37,33 @@ def _hidden_keys(z: Zaak) -> frozenset[str]:
 def _tekst_state(path: Path, key: str) -> str:
     """What lies beside this document, for these bytes. A sidecar that names other
     bytes describes the document that was replaced, so it is named, never read."""
-    from odas import documents, index
+    from odas import zaken
 
-    text = index.text_of(path, key)
+    text = zaken.text_of(path, key)
     if text is None:
-        return "verouderd" if index.text_path(path).is_file() else "nee"
-    return documents.NO_TEXT if not text else f"{index.pages_of(path, key)} blz"
+        return "verouderd" if zaken.text_path(path).is_file() else "nee"
+    return zaken.NO_TEXT if not text else f"{zaken.pages_of(path, key)} blz"
 
 
 def _samenvatting_state(path: Path, key: str) -> str:
-    from odas import index
+    from odas import zaken
 
-    if index.summary_of(path, key):
+    if zaken.summary_of(path, key):
         return "ja"
-    return "verouderd" if index.summary_path(path).is_file() else "nee"
+    return "verouderd" if zaken.summary_path(path).is_file() else "nee"
 
 
 def _attachment_lines(folder: Path, entry: LogEntry) -> list[str]:
     """One line per document: named, never described. The words themselves are a
     separate ask, because one case can hold hundreds of pages."""
-    from odas import documents, index
+    from odas import zaken
 
     lines = []
     for rel in entry.attachments:
         path = folder / rel
-        if path.name in documents.SKIP or not path.is_file():
+        if path.name in zaken.SKIP or not path.is_file():
             continue
-        key = index.digest(path)
+        key = zaken.digest(path)
         lines.append(
             f"- {path.name} (tekst: {_tekst_state(path, key)}, "
             f"samenvatting: {_samenvatting_state(path, key)})"
@@ -114,12 +114,12 @@ def show(
     with_log: bool = typer.Option(True, "--log/--no-log", help="Include the log entries."),
 ) -> None:
     """Print the state of a zaak, then its log entries in the order their names carry."""
-    from odas import zaak
+    from odas import zaken
 
-    folder = zaak.find(ref)
+    folder = zaken.find(ref)
     if folder is None:
         raise typer.BadParameter(f"unknown zaak: {ref}")
-    z = zaak.load(folder)
+    z = zaken.load(folder)
     lines = [f"# {folder.name}", *_values(z.frontmatter, _hidden_keys(z)), "", z.body.strip()]
     entries = z.log_entries if with_log else []
     positions = _positions(entries)  # the day is counted whole, before any filter
@@ -134,10 +134,10 @@ def show(
 
 def list_() -> None:
     """Print one row per zaak: what it is, where it stands, and what is due."""
-    from odas import zaak
+    from odas import zaken
 
     typer.echo(f"{'ref':<10}{'soort':<12}{'status':<16}{'termijn':<12}{'log':>4}  titel")
-    for z in zaak.list_all():
+    for z in zaken.list_all():
         termijn = z.termijn.due if z.termijn else "-"
         typer.echo(
             f"{z.ref:<10}{z.soort:<12}{(z.status or '-'):<16}"
@@ -147,13 +147,13 @@ def list_() -> None:
 
 def files(ref: str = typer.Argument(..., help="The zaak to read")) -> None:
     """Print the path of every document of a zaak. A dossier adds those of its zaken."""
-    from odas import documents, zaak
+    from odas import zaken
     from odas.config import ZakenField
 
-    folder = zaak.find(ref)
+    folder = zaken.find(ref)
     if folder is None:
         raise typer.BadParameter(f"unknown zaak: {ref}")
-    z = zaak.load(folder)
+    z = zaken.load(folder)
     members = [
         r
         for key, f in z.fields.items()
@@ -162,22 +162,22 @@ def files(ref: str = typer.Argument(..., help="The zaak to read")) -> None:
     ]
     folders = [folder]
     for r in members:
-        member = zaak.find(r)
+        member = zaken.find(r)
         if member is None:
             typer.echo(f"unknown zaak in dossier: {r}", err=True)
         else:
             folders.append(member)
     for f in folders:
-        for path in documents.files_of(f):
+        for path in zaken.files_of(f):
             typer.echo(path)
 
 
 def check() -> None:
     """Validate the zaken database; exit non-zero if any zaak has problems."""
-    from odas import config, zaak_check
+    from odas import config, zaken
 
     config.ensure()
-    problems = zaak_check.check_all()
+    problems = zaken.check_all()
     for p in problems:
         typer.echo(f"{p.path}: {p.message}")
     if problems:

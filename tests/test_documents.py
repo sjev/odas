@@ -20,7 +20,8 @@ from conftest import LEEG, TEAMLID, ZAAK, token_of
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from odas import cli, documents, index, log_write, schema, zaak
+from odas import cli
+from odas.zaken import documents, index, log_write, schema, zaak
 
 PDF = "log/2026-02-10-A-IN-hulpvraag/ecologisch-onderzoek.pdf"
 ENTRY = "2026-02-10-A-IN-hulpvraag"

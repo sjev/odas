@@ -17,9 +17,9 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
-from odas import index
+from odas import zaken
 from odas.ai import ai
-from odas.documents import Document
+from odas.zaken import Document
 
 log = logging.getLogger(__name__)
 
@@ -66,8 +66,8 @@ def write_one(document: Path, key: str, by: str) -> str:
 
     The command line runs this in its own process; the pool below runs it here.
     """
-    written = ai.summarize(index.text_of(document, key) or "", document.name)
-    index.write_summary(document, key, written, by)
+    written = ai.summarize(zaken.text_of(document, key) or "", document.name)
+    zaken.write_summary(document, key, written, by)
     return written
 
 

@@ -14,7 +14,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from odas import mailin, naming, zaak
+from odas import mailin, zaken
 from odas.config import Config, MailinSettings, startup_banner
 from odas.config import mailin as mailin_config
 
@@ -95,12 +95,12 @@ class Handler:
     ) -> str:
         """Refuse an address we do not serve now, before the body is transmitted."""
         ref = mailin.parse_recipient(address)
-        if ref is not None and zaak.find(ref) is not None:
+        if ref is not None and zaken.find(ref) is not None:
             envelope.rcpt_tos.append(address)
             return "250 OK"
         reply = f"550 5.1.1 Onbekende zaak: {ref}" if ref else "550 5.1.1 Onbekende ontvanger"
         # A mistyped ref is a person waiting on their mail. Anything else is scan traffic.
-        record = log.warning if ref and naming.looks_like_ref(ref) else log.info
+        record = log.warning if ref and zaken.looks_like_ref(ref) else log.info
         record(f"Address refused: {_who(session, envelope)} rcpt={address!r} reply={reply!r}")
         return reply
 

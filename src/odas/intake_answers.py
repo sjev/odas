@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 
-from odas import schema
+from odas import zaken
 from odas.config import EmailField, Field
 
 TITEL = "titel"
@@ -58,7 +58,7 @@ def check(values: dict[str, str], fields: dict[str, Field]) -> dict[str, str]:
     if errors:
         return errors
     try:  # the field kinds own their checks, so the form cannot disagree with disk
-        schema.validate({k: v for k, v in values.items() if k != OMSCHRIJVING}, fields)
+        zaken.validate({k: v for k, v in values.items() if k != OMSCHRIJVING}, fields)
     except ValueError as e:
         return {"_": str(e)}
     return {}

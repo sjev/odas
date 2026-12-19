@@ -32,8 +32,8 @@ from conftest import (
 )
 from fastapi.testclient import TestClient
 
-from odas import index_write, zaak
 from odas.config.config import Config
+from odas.zaken import index_write, zaak
 
 UNGRANTED = "zk-93810"  # an example zaak GRANTEE is not named in
 

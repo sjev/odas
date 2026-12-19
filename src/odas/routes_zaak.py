@@ -11,17 +11,13 @@ from fastapi.responses import RedirectResponse, Response, StreamingResponse
 
 from odas import (
     access,
-    audit,
-    folder_store,
     handleiding,
     log_reply,
     overview,
-    trash,
-    zaak,
     zaak_columns,
-    zaak_create,
     zaak_query,
     zaak_text,
+    zaken,
 )
 from odas.config import all_types, default_type_name, type_label
 from odas.templating import templates
@@ -92,7 +88,7 @@ async def create_zaak_intern(
     require_team(request)
     by = get_by(request)
     try:
-        new_zaak = zaak_create.create_minimal(titel, soort or default_type_name(), by=by)
+        new_zaak = zaken.create_minimal(titel, soort or default_type_name(), by=by)
     except ValueError:
         return RedirectResponse("/zaken", status_code=303)
     return RedirectResponse(f"/zaken/{new_zaak.ref}", status_code=303)
@@ -113,7 +109,7 @@ async def dossiers_redirect(path: str) -> Response:
 async def zaak_delete_form(request: Request, zaak_id: str) -> Response:
     """The one confirm step: the title, the attachment count, and where it lands."""
     folder = zaak_folder(request, zaak_id)
-    z = zaak.load(folder)
+    z = zaken.load(folder)
     return templates.TemplateResponse(
         request=request,
         name="verwijderen.html",
@@ -133,8 +129,8 @@ async def zaak_delete(request: Request, zaak_id: str) -> Response:
     folder = zaak_folder(request, zaak_id)
     # The line goes in before the move: what happened travels with the thing it
     # happened to, so the prullenbak holds case files and not loose folders.
-    audit.write(folder, f"zaak verwijderd: {zaak.load(folder).titel}", by=get_by(request))
-    trash.trash_zaak(folder)
+    zaken.write(folder, f"zaak verwijderd: {zaken.load(folder).titel}", by=get_by(request))
+    zaken.trash_zaak(folder)
     return RedirectResponse("/zaken", status_code=303)
 
 
@@ -147,7 +143,7 @@ async def zaak_export_zip(request: Request, zaak_id: str) -> StreamingResponse:
             rel = file.relative_to(folder).parts
             # An export is the case as it stands, never what was taken out of it,
             # and never the capability that opens it: an export leaves the building.
-            if file.is_file() and trash.TRASH not in rel and folder_store.TOKEN_FILE not in rel:
+            if file.is_file() and zaken.TRASH not in rel and zaken.TOKEN_FILE not in rel:
                 zf.write(file, file.relative_to(folder.parent))
     buf.seek(0)
     filename = f"{folder.name}.zip"
@@ -173,7 +169,7 @@ async def zaak_view(request: Request, zaak_id: str) -> Response:
     folder = zaak_folder(request, zaak_id)
     context = zaak_context(request, folder)
     name = request.query_params.get("reply")
-    entry = next((e for e in zaak.scan_log(folder) if e.name == name), None)
+    entry = next((e for e in zaken.scan_log(folder) if e.name == name), None)
     if entry:
         # An answer goes out, but an answer to a note stays internal.
         direction = "LOG" if entry.direction == "LOG" else "UIT"

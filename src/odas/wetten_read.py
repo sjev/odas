@@ -12,9 +12,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from odas import schema, wetten
+from odas import wetten, zaken
 from odas.config import Config
-from odas.search import terms
+from odas.zaken import terms
 
 _HOOFDSTUK = re.compile(r"^## (Hoofdstuk .+)$")
 _SECTIE = re.compile(r"^### (.+)$")
@@ -95,7 +95,7 @@ def toc(slug: str) -> list[Heading]:
     folder = _folder(slug)
     if folder is None:
         return []
-    _, body = schema.parse((folder / "_wet.md").read_text(encoding="utf8"))
+    _, body = zaken.parse((folder / "_wet.md").read_text(encoding="utf8"))
     headings: list[Heading] = []
     for line in body.splitlines():
         if hoofdstuk := _HOOFDSTUK.match(line):
@@ -119,7 +119,7 @@ def article(slug: str, name: str) -> tuple[dict[str, str], str] | None:
     if folder is None or not _NAME.fullmatch(name):
         return None
     path = folder / f"{name}.md"
-    return schema.parse(path.read_text(encoding="utf8")) if path.is_file() else None
+    return zaken.parse(path.read_text(encoding="utf8")) if path.is_file() else None
 
 
 def _body(path: Path) -> str:

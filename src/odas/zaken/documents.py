@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from odas import index, zaak
+from odas.zaken import index, zaak
 
 log = logging.getLogger(__name__)
 

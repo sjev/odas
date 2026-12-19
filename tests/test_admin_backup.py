@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from test_admin import PAGE, backup_rows
 
-from odas import backup
+from odas.zaken import backup
 
 
 @pytest.fixture

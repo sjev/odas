@@ -10,12 +10,12 @@ from odas.demo_seed_pdf import BESLUIT, SAMENVATTING
 
 def woo_verzoek(today: date, termijn_days: int) -> str:
     """The Woo-verzoek: a partial disclosure, one attachment, its own summary."""
-    from odas import index, index_write, log_write, zaak_create
+    from odas import zaken
     from odas.config import Config
 
-    woo = zaak_create.create_minimal("Woo-verzoek verkeersbesluit Molenstraat", "procedure")
+    woo = zaken.create_minimal("Woo-verzoek verkeersbesluit Molenstraat", "procedure")
     folder = Config().zaken_dir / f"{woo.ref}-woo-verzoek-verkeersbesluit-molenstraat"
-    index_write.update_fields(
+    zaken.update_fields(
         folder,
         {
             "status": "in_behandeling",
@@ -27,7 +27,7 @@ def woo_verzoek(today: date, termijn_days: int) -> str:
         },
         by="demo",
     )
-    log_write.write_log_entry(
+    zaken.write_log_entry(
         folder,
         "UIT",
         "Woo-verzoek ingediend",
@@ -37,14 +37,14 @@ def woo_verzoek(today: date, termijn_days: int) -> str:
         aan="info@middelvoort.example.nl",
         datum=(today - timedelta(days=95)).isoformat(),
     )
-    log_write.write_log_entry(
+    zaken.write_log_entry(
         folder,
         "IN",
         "Ontvangstbevestiging",
         "De gemeente bevestigt de ontvangst en verdaagt de beslistermijn met\nvier weken.\n",
         datum=(today - timedelta(days=88)).isoformat(),
     )
-    entry = log_write.write_log_entry(
+    entry = zaken.write_log_entry(
         folder,
         "IN",
         "Besluit gedeeltelijke openbaarmaking",
@@ -56,7 +56,7 @@ def woo_verzoek(today: date, termijn_days: int) -> str:
     # Written through the app's own summary writer, so the hash beside the file
     # is the one the page checks before it shows the text.
     pdf = entry / "besluit-woo-0143.pdf"
-    index.write_summary(pdf, index.digest(pdf), SAMENVATTING, by="demo")
+    zaken.write_summary(pdf, zaken.digest(pdf), SAMENVATTING, by="demo")
     set_body(
         folder,
         """## Samenvatting
@@ -73,7 +73,7 @@ geweigerd op grond van artikel 5.2 lid 1 Woo.
 waarom een geanonimiseerde versie niet kan.
 """,
     )
-    log_write.write_log_entry(
+    zaken.write_log_entry(
         folder,
         "LOG",
         "Weigering onvoldoende gemotiveerd",

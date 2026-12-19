@@ -14,7 +14,7 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
-from odas import zaak, zaak_columns
+from odas import zaak_columns
 from odas.config import (
     RefField,
     RefListField,
@@ -23,7 +23,7 @@ from odas.config import (
     type_fields,
     type_label,
 )
-from odas.search import terms
+from odas.zaken import Zaak, terms
 
 
 def _newest_first(when: datetime | None) -> tuple[int, float]:
@@ -34,7 +34,7 @@ def _newest_first(when: datetime | None) -> tuple[int, float]:
 # The orders every soort offers, whatever it declares. Every other order is a
 # field a person may show as a column. Each key leads with 0 for a value, 1 or
 # more for none, so a turned-round order can keep the empty ones last.
-BASE_SORTS: dict[str, Callable[[zaak.Zaak], Any]] = {
+BASE_SORTS: dict[str, Callable[[Zaak], Any]] = {
     "aangemaakt": lambda z: _newest_first(z.created),
     "gewijzigd": lambda z: _newest_first(z.modified),
     "ref": lambda z: (0, z.ref),
@@ -47,7 +47,7 @@ OVERIG = "overig"  # the entry for a soort the config no longer declares
 STATUS = "status"  # the kind whose values the search help lists
 
 
-def _matches(z: zaak.Zaak, term: str) -> bool:
+def _matches(z: Zaak, term: str) -> bool:
     """One term against one zaak. A `sleutel:waarde` term names a key on disk."""
     key, _, value = term.partition(":")
     key, value = key.casefold(), value.casefold()
@@ -59,7 +59,7 @@ def _matches(z: zaak.Zaak, term: str) -> bool:
     return any(needle in h.casefold() for h in (z.ref, z.titel, z.id, *_values(z)))
 
 
-def _values(z: zaak.Zaak) -> list[str]:
+def _values(z: Zaak) -> list[str]:
     """What a plain word also searches: a person knows the value, not its key.
 
     Not a secret or an access list, which the overview never shows. Not a ref
@@ -85,7 +85,7 @@ def status_options() -> list[tuple[str, str]]:
     return list(found.items())
 
 
-def _order(sort: str) -> Callable[[zaak.Zaak], Any]:
+def _order(sort: str) -> Callable[[Zaak], Any]:
     """What the list is ordered on. Anything else falls back to the last change: a
     hand-typed address must never produce an error page."""
     if sort in BASE_SORTS:
@@ -96,7 +96,7 @@ def _order(sort: str) -> Callable[[zaak.Zaak], Any]:
     return lambda z: f.sort_key(sort, z.frontmatter)
 
 
-def narrow(zaken: list[zaak.Zaak], q: str = "", sort: str = "") -> list[zaak.Zaak]:
+def narrow(zaken: list[Zaak], q: str = "", sort: str = "") -> list[Zaak]:
     """Cut an already-scanned, access-filtered list by the box and the order.
 
     Split out of `visible` so one page can narrow the same scan twice: once for
@@ -111,7 +111,7 @@ def narrow(zaken: list[zaak.Zaak], q: str = "", sort: str = "") -> list[zaak.Zaa
     return zaken
 
 
-def of_soort(zaken: list[zaak.Zaak], soort: str) -> list[zaak.Zaak]:
+def of_soort(zaken: list[Zaak], soort: str) -> list[Zaak]:
     """One page's rows. Empty is every soort; `overig` is every retired one."""
     if not soort:
         return zaken
@@ -120,7 +120,7 @@ def of_soort(zaken: list[zaak.Zaak], soort: str) -> list[zaak.Zaak]:
     return [z for z in zaken if z.soort == soort]
 
 
-def soort_counts(zaken: list[zaak.Zaak], chosen: str = "") -> list[tuple[str, str, int]]:
+def soort_counts(zaken: list[Zaak], chosen: str = "") -> list[tuple[str, str, int]]:
     """(soort, label, count) per soort that has zaken: the entries on offer.
 
     Takes an already-narrowed list, so the counts follow the box and one folder
@@ -137,7 +137,7 @@ def soort_counts(zaken: list[zaak.Zaak], chosen: str = "") -> list[tuple[str, st
 
 
 def tab_counts(
-    zaken: list[zaak.Zaak], found: list[zaak.Zaak], chosen: str = ""
+    zaken: list[Zaak], found: list[Zaak], chosen: str = ""
 ) -> list[tuple[str, str, int]]:
     """(soort, label, count) per tab. The unnarrowed list decides which tabs stand;
     the narrowed one only counts.
@@ -150,7 +150,7 @@ def tab_counts(
     ]
 
 
-def open_soort(zaken: list[zaak.Zaak], picked: str) -> str:
+def open_soort(zaken: list[Zaak], picked: str) -> str:
     """The tab the page opens on: the one a person picked, else the first with zaken.
 
     There is no tab for every soort at once, so a search that finds only dossiers

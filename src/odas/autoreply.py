@@ -16,9 +16,9 @@ from pathlib import Path
 
 import yaml
 
-from odas import audit, config, folder_store, mail, schema, zaak
+from odas import config, mail, zaken
 from odas.config import Config, mailin_address
-from odas.folder_store import write_text_atomic
+from odas.zaken import write_text_atomic
 
 log = logging.getLogger(__name__)
 
@@ -43,7 +43,7 @@ def load() -> Autoreply:
     if not target.is_file():
         return Autoreply(aan=False, onderwerp="", tekst="")
     try:
-        fm, body = schema.parse(target.read_text(encoding="utf8"))
+        fm, body = zaken.parse(target.read_text(encoding="utf8"))
     except yaml.YAMLError as e:
         log.warning(f"Autoreply file unreadable, read as off: {e}")
         return Autoreply(aan=False, onderwerp="", tekst="")
@@ -54,7 +54,7 @@ def save(reply: Autoreply) -> None:
     """Write the file. Raises `ValueError` when the words ask for an unknown placeholder."""
     _check_placeholders(reply.onderwerp)
     _check_placeholders(reply.tekst)
-    text = schema.frontmatter({"aan": reply.aan, "onderwerp": reply.onderwerp}, reply.tekst)
+    text = zaken.frontmatter({"aan": reply.aan, "onderwerp": reply.onderwerp}, reply.tekst)
     write_text_atomic(Config().autoreply_file, text)
 
 
@@ -80,7 +80,7 @@ def answer(folder: Path, to: str) -> None:
     line = f"automatisch antwoord verstuurd naar {to}"
     if _sent_today(folder, line):
         return
-    ref = folder_store.ref_from_folder(folder)
+    ref = zaken.ref_from_folder(folder)
     address = mailin_address(ref)
     filled = {"ref": ref, "zaak_adres": address}
     try:
@@ -90,17 +90,17 @@ def answer(folder: Path, to: str) -> None:
     except (KeyError, IndexError, ValueError, mail.MailError) as e:
         log.warning(f"Autoreply not sent: ref={ref!r} to={to!r} error={e}")
         return
-    audit.write(folder, line, by="systeem")
+    zaken.write(folder, line, by="systeem")
 
 
 def _sent_today(folder: Path, line: str) -> bool:
     """True when the audit trail already holds this line by `systeem` today."""
-    trail = folder / zaak.AUDIT_FILE
+    trail = folder / zaken.AUDIT_FILE
     if not trail.is_file():
         return False
     today = f"{config.now():%Y-%m-%d}"
     for raw in trail.read_text(encoding="utf8").splitlines():
-        match = audit.LINE.match(raw)
+        match = zaken.LINE.match(raw)
         if match is None:
             continue
         at, by, text = match.groups()

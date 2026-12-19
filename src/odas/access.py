@@ -16,9 +16,9 @@ from pathlib import Path
 
 from fastapi import Request
 
-from odas import zaak
+from odas import zaken
 from odas.config import ZakenField
-from odas.zaak import Zaak
+from odas.zaken import Zaak
 
 
 @dataclass(frozen=True)
@@ -44,8 +44,8 @@ def may_access(v: Viewer, z: Zaak) -> bool:
 
 def may_open(v: Viewer, ref: str) -> bool:
     """Whether this ref names a zaak this viewer may open. Absent and ungranted read alike."""
-    folder = zaak.find(ref)
-    return folder is not None and may_access(v, zaak.load_safe(folder))
+    folder = zaken.find(ref)
+    return folder is not None and may_access(v, zaken.load_safe(folder))
 
 
 def unopenable_member(v: Viewer, before: Zaak, after: dict[str, str]) -> str:
@@ -80,7 +80,7 @@ def create_refusal(v: Viewer) -> str:
     from odas.config import demo
 
     declared = demo()
-    if declared is not None and len(zaak.list_ids()) >= declared.max_zaken:
+    if declared is not None and len(zaken.list_ids()) >= declared.max_zaken:
         return "Deze demonstratie zit vol. Na de volgende reset is er weer ruimte."
     return "" if v.is_team else "Alleen teamleden hebben toegang."
 
@@ -94,10 +94,10 @@ def open_zaak(v: Viewer, ref: str) -> tuple[Path, Zaak]:
     """The zaak this viewer may read, and the folder it lies in. A zaak without a
     grant is as absent as one that does not exist: the number of zaken we hold is
     not theirs to learn."""
-    folder = zaak.find(ref)
-    if folder is None or not may_access(v, zaak.load_safe(folder)):
+    folder = zaken.find(ref)
+    if folder is None or not may_access(v, zaken.load_safe(folder)):
         raise LookupError(f"Zaak niet gevonden: {ref}")
-    return folder, zaak.load(folder)
+    return folder, zaken.load(folder)
 
 
 def actor(v: Viewer) -> str:

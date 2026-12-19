@@ -50,12 +50,12 @@ def summary(
     set_: str = typer.Option("", "--set", help="Store a summary: '-' reads stdin, else a path"),
 ) -> None:
     """Print the summary of one document, or store one a person wrote themselves."""
-    from odas import index
+    from odas import zaken
 
     d = _one(ref, name)
     if not set_:
-        typer.echo(index.summary_of(d.path, d.key) or "")
+        typer.echo(zaken.summary_of(d.path, d.key) or "")
         return
     written = sys.stdin.read() if set_ == "-" else Path(set_).read_text(encoding="utf8")
-    index.write_summary(d.path, d.key, written, by="agent")
+    zaken.write_summary(d.path, d.key, written, by="agent")
     typer.echo(f"summary stored: {name}")

@@ -15,7 +15,7 @@ import logging
 from email.message import EmailMessage
 from pathlib import Path
 
-from odas import audit, log_write, mailin_store, schema, users
+from odas import mailin_store, users, zaken
 
 log = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ def message_fields(msg: EmailMessage) -> dict[str, str]:
         "cc": str(msg["Cc"] or ""),
         "message_id": str(msg["Message-ID"] or ""),
     }
-    declared = schema.log_fields()
+    declared = zaken.log_fields()
     return {k: v for k, v in values.items() if k in declared}
 
 
@@ -39,7 +39,7 @@ def proof(msg: EmailMessage) -> tuple[str, bytes]:
 
 def audit_sent(folder: Path, values: dict[str, str], direction: str, by: str) -> None:
     """One audit line per message that left, beside the line the log entry writes."""
-    audit.write(folder, f"e-mail verstuurd ({direction}): {values.get('onderwerp', '')}", by=by)
+    zaken.write(folder, f"e-mail verstuurd ({direction}): {values.get('onderwerp', '')}", by=by)
 
 
 def file_sent(
@@ -54,8 +54,8 @@ def file_sent(
 ) -> Path:
     """Write the sent message as one log entry, with `bericht.eml` beside it."""
     values = message_fields(msg)
-    content = schema.dump(values, body, schema.log_fields())
-    entry = log_write.create_log_entry(
+    content = zaken.dump(values, body, zaken.log_fields())
+    entry = zaken.create_log_entry(
         folder,
         direction,
         entry_date,

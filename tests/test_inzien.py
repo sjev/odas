@@ -16,7 +16,8 @@ import pytest
 from conftest import LEEG, ZAAK, leave_behind, token_of, use_example_data
 from fastapi.testclient import TestClient
 
-from odas import log_write, mailin_store, zaak
+from odas import mailin_store
+from odas.zaken import log_write, zaak
 
 
 def test_the_page_shows_the_zaak_and_a_reply_form(client: TestClient) -> None:

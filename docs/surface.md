@@ -85,27 +85,6 @@ def create_app() -> FastAPI:
     """Build the app for the data dir's config; intake/inzien are opt-in per org."""
 ```
 
-## odas/audit.py
-
-Audit log: append timestamped action lines to each zaak's audit.log, and read every zaak's back as one list.
-
-```python
-@dataclass(frozen=True)
-class Event:
-    """One recorded action, and the zaak it happened to."""
-    at: datetime
-    by: str
-    ref: str
-    text: str
-    deleted: bool
-
-def write(folder: Path, text: str, by: str) -> None:
-    """Append one timestamped, human-readable line to audit.log (best-effort)."""
-
-def recent(limit: int) -> list[Event]:
-    """Every zaak's trail, joined and newest first, cut to `limit` lines."""
-```
-
 ## odas/auth.py
 
 The session and its cookies, signed with the data dir's secret key.
@@ -152,39 +131,6 @@ def save(reply: Autoreply) -> None:
 
 def answer(folder: Path, to: str) -> None:
     """Send the autoreply to `to`, for a mail filed on the case in `folder`."""
-```
-
-## odas/backup.py
-
-One encrypted zip of the whole data dir, made on request from the Extra page.
-
-```python
-@dataclass(frozen=True)
-class Backup:
-    name: str
-    password: str
-    size: int
-    made_at: datetime
-
-def backups_dir() -> Path: ...
-
-def start() -> bool:
-    """Claim the one backup slot. False while a backup runs."""
-
-def run() -> None:
-    """Make a backup in the slot that `start` claimed, and free the slot after."""
-
-def create() -> Backup:
-    """Zip the data dir under a fresh password; return what the page shows."""
-
-def list_backups() -> list[Backup]:
-    """Every backup on disk, newest first."""
-
-def find_backup(name: str) -> Path | None:
-    """The zip with this exact name, or None. A name is never a path."""
-
-def delete(zip_path: Path) -> None:
-    """Remove a backup and its password. Real removal: nothing else holds a copy."""
 ```
 
 ## odas/cli.py
@@ -1073,50 +1019,6 @@ def woo_verzoek(today: date, termijn_days: int) -> str:
     """The Woo-verzoek: a partial disclosure, one attachment, its own summary."""
 ```
 
-## odas/documents.py
-
-What is inside the documents of a zaak.
-
-```python
-@dataclass(frozen=True)
-class Document:
-    """One attachment, as the zaak page shows it."""
-    name: str
-    entry: str
-    datum: str
-    key: str
-    path: Path
-    pages: int
-    summary: str
-    warn: bool
-    bezig: bool
-    fout: str
-
-def extract(path: Path) -> list[str]:
-    """The text of a PDF, one string per page. Anything else has no pages yet."""
-
-def extract_one(path: Path, force: bool) -> str | None:
-    """Read one document and write its text beside it. Returns a warning, or None. `force` reads a document again even if the text beside it is already true."""
-
-def extract_one_safe(path: Path, force: bool) -> tuple[Path, str | None, str | None]:
-    """(path, no-text-layer warning, read error). Never raises: safe for a process pool."""
-
-def files_of(folder: Path) -> list[Path]:
-    """Every document under a zaak folder, in the order extraction visits them."""
-
-def extract_dir(entry_dir: Path, on_file: Callable[[Path], None] | None, force: bool) -> list[str]:
-    """Extract the documents of one log entry, as a write does when it files them."""
-
-def extract_folder(folder: Path, on_file: Callable[[Path], None] | None, force: bool) -> list[str]:
-    """Read every document of one zaak folder that does not carry its text yet."""
-
-def documents_of(folder: Path, z: zaak.Zaak) -> list[Document]:
-    """Every attachment of the zaak as one list, whatever entry it arrived in."""
-
-def by_entry(docs: list[Document]) -> dict[str, list[Document]]:
-    """The same documents, keyed by the log entry they arrived in."""
-```
-
 ## odas/edit_handlers.py
 
 The index.md editor: the context its page needs, and the POST that saves it.
@@ -1130,42 +1032,6 @@ def form_context(folder: Path, ref: str, v: access.Viewer) -> dict[str, object]:
 
 async def handle_edit_submit(request: Request, folder: Path, ref: str, by: str) -> Response:
     """Handle the POST for both raw-text and form-field edit modes."""
-```
-
-## odas/folder_store.py
-
-Folder-scan helpers over a store of records.
-
-```python
-def ref_from_folder(folder: Path) -> str:
-    """Strip the slug: zk-34765-x -> zk-34765, ds-2041-x -> ds-2041."""
-
-def find(root: Path, entity_id: str) -> Path | None:
-    """Prefix-route a reference number (e.g. zk-NNNNN) to its folder under root."""
-
-def read_token(folder: Path) -> str:
-    """This record's capability token, or "" for a record that carries none."""
-
-def write_token(folder: Path, token: str) -> None:
-    """Mint the capability into its own file, readable by the owner only."""
-
-def find_by_token(root: Path, token: str) -> Path | None:
-    """Find a folder by its capability token. Empty token never matches."""
-
-def list_folders(root: Path, prefix: str) -> list[Path]:
-    """The record folders under root, name-sorted; `prefix` narrows to one ref prefix."""
-
-def list_ids(root: Path, prefix: str) -> list[str]:
-    """Folder names under root, sorted; `prefix` narrows to one ref prefix."""
-
-def load_safe(folder: Path, load: Callable[[Path], T], make_error: Callable[[str, str, str, str], T]) -> T:
-    """Like load(folder), but never raises: parse/OS errors produce an error record."""
-
-def parse_created(ts: str | None) -> datetime | None:
-    """Parse an ISO timestamp field ('aangemaakt', 'gewijzigd'); None if missing/malformed."""
-
-def write_text_atomic(target: Path, text: str) -> None:
-    """Write via a sibling .tmp + os.replace, so a reader never sees a half file."""
 ```
 
 ## odas/forms.py
@@ -1210,65 +1076,6 @@ def to_text(html: str) -> str:
 
 def part_text(content: str, content_type: str) -> str:
     """The text of a mail part: an HTML part is stripped, a plain one is kept as it is."""
-```
-
-## odas/index.py
-
-The store behind `odas index`.
-
-```python
-def digest_of(data: bytes) -> str:
-    """The key a document is stored under: what is in it, never where it sits."""
-
-def digest(path: Path) -> str:
-    """The same key for a file on disk, read in blocks so a bundle fits in memory."""
-
-def text_path(document: Path) -> Path:
-    """Beside the document, carrying its whole name: `stuk.pdf.tekst.md`. The full name, not the stem, so `a.pdf` and `a.docx` never collide."""
-
-def has_text(document: Path, key: str) -> bool: ...
-
-def text_of(document: Path, key: str) -> str | None:
-    """The page text of these bytes. None means extraction never ran on them; an empty string means it ran and found no text layer."""
-
-def pages_of(document: Path, key: str) -> int:
-    """How many pages lie beside this document. Nothing read is nought pages, not an error."""
-
-def pages_text(document: Path, key: str) -> list[str]:
-    """The text, one string per page, in the order the document holds them. Nothing read and no text layer both read back as no pages at all."""
-
-def write_text(document: Path, key: str, pages: list[str]) -> None:
-    """Store the text of one document beside it, one section per page."""
-
-def summary_path(document: Path) -> Path:
-    """Beside the document, carrying its whole name: `stuk.pdf.samenvatting.md`. The full name, not the stem, so `a.pdf` and `a.docx` never collide."""
-
-def summary_of(document: Path, key: str) -> str | None:
-    """The stored summary, but only for the bytes it was written from. A replaced document reads back None: no summary is better than the wrong one."""
-
-def write_summary(document: Path, key: str, text: str, by: str) -> None:
-    """Store what was made of a document, whoever asked for it."""
-```
-
-## odas/index_write.py
-
-Edit an existing zaak's index.md: raw-text parsing, single/bulk field updates.
-
-```python
-def parse_raw(raw_text: str) -> tuple[dict[str, str], str]:
-    """Split editor text into (frontmatter, body). Raises ValueError (Dutch) on bad input."""
-
-def set_field(folder: Path, key: str, value: str, by: str) -> None:
-    """Set one frontmatter field, re-serialize canonically, append an audit line."""
-
-def set_flag(folder: Path, on: bool, by: str) -> None:
-    """Set or clear the flag field. A type that declares none has nothing to set."""
-
-def update_fields(folder: Path, updates: dict[str, str], by: str) -> None:
-    """Update a subset of frontmatter fields in one write; other fields untouched."""
-
-def update_index(folder: Path, raw_text: str, by: str) -> None:
-    """Overwrite index.md with validated raw text and log the edit. Raises `ValueError` on bad input."""
 ```
 
 ## odas/intake_answers.py
@@ -1320,7 +1127,7 @@ def serve(folder: Path, entry_name: str, filename: str) -> FileResponse:
 Log-entry CRUD: the flow behind the routes in `routes_log`.
 
 ```python
-def find_entry(folder: Path, entry_name: str) -> zaak.LogEntry | None:
+def find_entry(folder: Path, entry_name: str) -> zaken.LogEntry | None:
     """Look an entry up by name. A trailing `.md` is tolerated: identity is the stem."""
 
 def audit_entry(folder: Path, by: str, verb: str, direction: str, label: str) -> None:
@@ -1332,7 +1139,7 @@ def locked_keys(frontmatter: dict[str, str]) -> list[str]:
 def log_edit_context(folder: Path, ref: str, entry_name: str, raw: str, error: str | None) -> dict[str, object]:
     """Context for the log-entry editor form."""
 
-def kept_attachments(folder: Path, entry: zaak.LogEntry, remove: list[str]) -> list[tuple[str, bytes]]:
+def kept_attachments(folder: Path, entry: zaken.LogEntry, remove: list[str]) -> list[tuple[str, bytes]]:
     """The files an entry still holds, as bytes, so a later send can carry them."""
 
 async def send_entry(ref: str, velden: dict[str, str], body: str, by: str, attachments: list[tuple[str, bytes]] | None) -> EmailMessage:
@@ -1358,27 +1165,6 @@ def reply_form(entry: LogEntry) -> dict[str, str]:
 
 def known_addresses(z: Zaak) -> str:
     """The addresses the send check does not mark: the zaak's own and the team's."""
-```
-
-## odas/log_write.py
-
-Write log/ entries: dated documents in/out or internal notes on a zaak or dossier.
-
-```python
-def write_log_entry(folder: Path, direction: str, onderwerp: str, body: str, aan: str, attachments: list[tuple[str, bytes]] | None, by: str, datum: str | None, author: str) -> Path:
-    """Write a log/ entry from explicit fields (used by intake's indiening entry)."""
-
-def create_log_entry(folder: Path, direction: str, datum: str, raw_text: str, attachments: list[tuple[str, bytes]] | None, by: str, at: datetime | None, author: str) -> Path:
-    """Write a log/ entry from a raw frontmatter+body editor (inline add form)."""
-
-def entry_path(folder: Path, name: str) -> Path | None:
-    """Resolve an entry name to the file or folder that *is* the entry. None if unsafe."""
-
-def read_log_entry_raw(folder: Path, name: str) -> str | None:
-    """Raw index.md text of one log entry, for the editor. None if not found."""
-
-def update_log_entry(folder: Path, name: str, raw_text: str, attachments: list[tuple[str, bytes]] | None, remove: list[str] | None, direction: str) -> None:
-    """Re-write an existing log entry's text and optionally add/remove attachments."""
 ```
 
 ## odas/mail.py
@@ -1548,27 +1334,6 @@ class AuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response: ...
 ```
 
-## odas/naming.py
-
-Naming helpers shared by the zaak and log writers: ids, slugs, filenames, dates.
-
-```python
-def next_letter(taken: set[str]) -> str:
-    """First unused ordering letter A..Z. Falls back to Z; the caller de-dups the slug."""
-
-def mint(prefix: str, digits: int, exists: Callable[[str], object | None]) -> str:
-    """Random {prefix}{digits digits}, collision-checked via `exists`."""
-
-def mint_ref(prefix: str) -> str:
-    """Random {prefix}-NNNNN, collision-checked against existing folders."""
-
-def looks_like_ref(text: str) -> bool:
-    """Whether a string has the shape `mint` gives, so a typo is told from a port scan."""
-
-def slugify(text: str) -> str:
-    """ascii, lowercased, hyphenated, cut to MAX_NAME; '' if nothing usable."""
-```
-
 ## odas/oidc.py
 
 The OIDC login with pocket-id: discovery, PKCE, code exchange and token checks.
@@ -1601,19 +1366,19 @@ The case list: narrowing by the search box, the order, and the tab counts.
 def status_options() -> list[tuple[str, str]]:
     """(value, label) per status declared; empty when none is."""
 
-def narrow(zaken: list[zaak.Zaak], q: str, sort: str) -> list[zaak.Zaak]:
+def narrow(zaken: list[Zaak], q: str, sort: str) -> list[Zaak]:
     """Cut an already-scanned, access-filtered list by the box and the order."""
 
-def of_soort(zaken: list[zaak.Zaak], soort: str) -> list[zaak.Zaak]:
+def of_soort(zaken: list[Zaak], soort: str) -> list[Zaak]:
     """One page's rows. Empty is every soort; `overig` is every retired one."""
 
-def soort_counts(zaken: list[zaak.Zaak], chosen: str) -> list[tuple[str, str, int]]:
+def soort_counts(zaken: list[Zaak], chosen: str) -> list[tuple[str, str, int]]:
     """(soort, label, count) per soort that has zaken: the entries on offer."""
 
-def tab_counts(zaken: list[zaak.Zaak], found: list[zaak.Zaak], chosen: str) -> list[tuple[str, str, int]]:
+def tab_counts(zaken: list[Zaak], found: list[Zaak], chosen: str) -> list[tuple[str, str, int]]:
     """(soort, label, count) per tab. The unnarrowed list decides which tabs stand; the narrowed one only counts."""
 
-def open_soort(zaken: list[zaak.Zaak], picked: str) -> str:
+def open_soort(zaken: list[Zaak], picked: str) -> str:
     """The tab the page opens on: the one a person picked, else the first with zaken."""
 ```
 
@@ -1909,39 +1674,6 @@ async def zaak_relatie(request: Request, zaak_id: str, key: str, ref: str, actie
     """Add or remove a member of a `zaken` field. The picker is the only writer."""
 ```
 
-## odas/schema.py
-
-Canonical frontmatter serialization and validation.
-
-```python
-def parse(text: str) -> tuple[dict[str, str], str]:
-    """Split an index.md / log entry into (frontmatter, body). Raises yaml.YAMLError on bad frontmatter."""
-
-def parse_or_raw(raw: str) -> tuple[dict[str, str], str, bool]:
-    """Parse raw text; on bad frontmatter fall back to (empty fm, raw as body, True)."""
-
-def frontmatter(values: dict[str, Any], body: str) -> str:
-    """Frontmatter + body for a file that owns no schema: a law, a cache file."""
-
-def dump(values: dict[str, str], body: str, fields: dict[str, Field]) -> str:
-    """Serialize canonical frontmatter (all fields, in order, documented) + body."""
-
-def undeclared(fm: dict[str, str], fields: dict[str, Field]) -> dict[str, str]:
-    """The on-disk keys this schema does not declare, in file order."""
-
-def validate(fm: dict[str, str], fields: dict[str, Field]) -> None:
-    """Raise ValueError (Dutch) if a required field is empty or an enum value is unknown."""
-```
-
-## odas/search.py
-
-The search box grammar: terms, and quoted phrases that hold together.
-
-```python
-def terms(q: str) -> list[str]:
-    """Split the box into terms. Quotes hold a phrase together."""
-```
-
 ## odas/server.py
 
 Entry point: run the FastAPI app with uvicorn.
@@ -1960,21 +1692,6 @@ def addr_name(value: str) -> str:
 
 def fmt_date(value: Any) -> str:
     """Format an ISO date/datetime (or string) as 'YYYY.MM.DD'."""
-```
-
-## odas/trash.py
-
-The prullenbak: where a deleted thing goes.
-
-```python
-def move(source: Path, trash_dir: Path) -> Path:
-    """Move one file or folder into `trash_dir`, keeping its name. Returns where it went."""
-
-def trash_log_entry(folder: Path, name: str) -> Path:
-    """Move one log entry into its own zaak's prullenbak. Raises FileNotFoundError."""
-
-def trash_zaak(folder: Path) -> Path:
-    """Move a whole zaak folder, audit trail and all, into the data dir's prullenbak."""
 ```
 
 ## odas/upload_log.py
@@ -2130,7 +1847,363 @@ def search(q: str, slug: str) -> list[tuple[dict[str, str], list[Hit]]]:
     """The articles that carry every term, grouped by their law."""
 ```
 
-## odas/zaak.py
+## odas/zaak_columns.py
+
+The overview columns: which a person may pick, which they picked, how a header orders.
+
+```python
+def defaults() -> dict[str, Field]:
+    """The table before a person picks: what `org.columns` names, in that order."""
+
+def candidates() -> dict[str, Field]:
+    """Every field on offer, the default columns first: one order rules the page."""
+
+def chosen(cookie: str) -> dict[str, Field]:
+    """The picked columns in the order on offer. A key the config dropped falls out, and a choice with nothing left shows the defaults: the table never goes blank."""
+
+def headers(params: dict[str, str], sort: str) -> dict[str, tuple[str, str]]:
+    """Sort key -> (the address its header opens, the arrow it shows)."""
+
+def same_site(back: str) -> str:
+    """A return address: a path on this site, never another host."""
+
+def remember(response: Response, columns: list[str], secure: bool) -> None: ...
+```
+
+## odas/zaak_query.py
+
+The read scope: which cases a viewer may see. One folder scan per request.
+
+```python
+def visible(v: access.Viewer) -> list[zaken.Zaak]:
+    """The zaken this viewer may open."""
+```
+
+## odas/zaak_text.py
+
+A zaak as one Markdown text, for a person to paste into an AI tool.
+
+```python
+def render(folder: Path) -> str:
+    """The case text: reading key, then Gegevens, Samenvatting and Logboek."""
+```
+
+## odas/zaak_view.py
+
+Template context for the zaak page: the read view, the public view, the editor.
+
+```python
+def public_view(z: zaken.Zaak) -> zaken.Zaak:
+    """Indiener-safe copy: no internal notes, no audit history."""
+
+def edit_context(z: zaken.Zaak) -> dict[str, object]:
+    """Behandelaar/toegang dropdown data, for the editor."""
+
+def relation_key(z: zaken.Zaak) -> str:
+    """The declared key of this zaak's ZakenField, or "" when it has none."""
+
+def relation_zaken(z: zaken.Zaak) -> list[zaken.Zaak]:
+    """The zaken this one groups, loaded; an unresolvable ref becomes an error row."""
+
+def relation_opties(z: zaken.Zaak, members: list[zaken.Zaak], v: access.Viewer) -> list[str]:
+    """Each zaak this viewer could still add, as "ref · titel · status", newest first."""
+
+def chosen_ref(text: str) -> str:
+    """The ref at the start of a picked option, or the ref typed alone."""
+
+def zaak_label(z: zaken.Zaak) -> str: ...
+
+def mail_footer(ref: str, inzien_url: str, gebruiker: str) -> str:
+    """The closing line this data dir offers under a typed message, or "" for none."""
+
+def zaak_context(request: Request, folder: Path, public: bool, **extra: object) -> dict[str, object]:
+    """Build zaak template context; the indiener gets a filtered view + reply form."""
+```
+
+## odas/zaken/audit.py
+
+Audit log: append timestamped action lines to each zaak's audit.log, and read every zaak's back as one list.
+
+```python
+@dataclass(frozen=True)
+class Event:
+    """One recorded action, and the zaak it happened to."""
+    at: datetime
+    by: str
+    ref: str
+    text: str
+    deleted: bool
+
+def write(folder: Path, text: str, by: str) -> None:
+    """Append one timestamped, human-readable line to audit.log (best-effort)."""
+
+def recent(limit: int) -> list[Event]:
+    """Every zaak's trail, joined and newest first, cut to `limit` lines."""
+```
+
+## odas/zaken/backup.py
+
+One encrypted zip of the whole data dir, made on request from the Extra page.
+
+```python
+@dataclass(frozen=True)
+class Backup:
+    name: str
+    password: str
+    size: int
+    made_at: datetime
+
+def backups_dir() -> Path: ...
+
+def start() -> bool:
+    """Claim the one backup slot. False while a backup runs."""
+
+def run() -> None:
+    """Make a backup in the slot that `start` claimed, and free the slot after."""
+
+def create() -> Backup:
+    """Zip the data dir under a fresh password; return what the page shows."""
+
+def list_backups() -> list[Backup]:
+    """Every backup on disk, newest first."""
+
+def find_backup(name: str) -> Path | None:
+    """The zip with this exact name, or None. A name is never a path."""
+
+def delete(zip_path: Path) -> None:
+    """Remove a backup and its password. Real removal: nothing else holds a copy."""
+```
+
+## odas/zaken/documents.py
+
+What is inside the documents of a zaak.
+
+```python
+@dataclass(frozen=True)
+class Document:
+    """One attachment, as the zaak page shows it."""
+    name: str
+    entry: str
+    datum: str
+    key: str
+    path: Path
+    pages: int
+    summary: str
+    warn: bool
+    bezig: bool
+    fout: str
+
+def extract(path: Path) -> list[str]:
+    """The text of a PDF, one string per page. Anything else has no pages yet."""
+
+def extract_one(path: Path, force: bool) -> str | None:
+    """Read one document and write its text beside it. Returns a warning, or None. `force` reads a document again even if the text beside it is already true."""
+
+def extract_one_safe(path: Path, force: bool) -> tuple[Path, str | None, str | None]:
+    """(path, no-text-layer warning, read error). Never raises: safe for a process pool."""
+
+def files_of(folder: Path) -> list[Path]:
+    """Every document under a zaak folder, in the order extraction visits them."""
+
+def extract_dir(entry_dir: Path, on_file: Callable[[Path], None] | None, force: bool) -> list[str]:
+    """Extract the documents of one log entry, as a write does when it files them."""
+
+def extract_folder(folder: Path, on_file: Callable[[Path], None] | None, force: bool) -> list[str]:
+    """Read every document of one zaak folder that does not carry its text yet."""
+
+def documents_of(folder: Path, z: zaak.Zaak) -> list[Document]:
+    """Every attachment of the zaak as one list, whatever entry it arrived in."""
+
+def by_entry(docs: list[Document]) -> dict[str, list[Document]]:
+    """The same documents, keyed by the log entry they arrived in."""
+```
+
+## odas/zaken/folder_store.py
+
+Folder-scan helpers over a store of records.
+
+```python
+def ref_from_folder(folder: Path) -> str:
+    """Strip the slug: zk-34765-x -> zk-34765, ds-2041-x -> ds-2041."""
+
+def find(root: Path, entity_id: str) -> Path | None:
+    """Prefix-route a reference number (e.g. zk-NNNNN) to its folder under root."""
+
+def read_token(folder: Path) -> str:
+    """This record's capability token, or "" for a record that carries none."""
+
+def write_token(folder: Path, token: str) -> None:
+    """Mint the capability into its own file, readable by the owner only."""
+
+def find_by_token(root: Path, token: str) -> Path | None:
+    """Find a folder by its capability token. Empty token never matches."""
+
+def list_folders(root: Path, prefix: str) -> list[Path]:
+    """The record folders under root, name-sorted; `prefix` narrows to one ref prefix."""
+
+def list_ids(root: Path, prefix: str) -> list[str]:
+    """Folder names under root, sorted; `prefix` narrows to one ref prefix."""
+
+def load_safe(folder: Path, load: Callable[[Path], T], make_error: Callable[[str, str, str, str], T]) -> T:
+    """Like load(folder), but never raises: parse/OS errors produce an error record."""
+
+def parse_created(ts: str | None) -> datetime | None:
+    """Parse an ISO timestamp field ('aangemaakt', 'gewijzigd'); None if missing/malformed."""
+
+def write_text_atomic(target: Path, text: str) -> None:
+    """Write via a sibling .tmp + os.replace, so a reader never sees a half file."""
+```
+
+## odas/zaken/index.py
+
+The store behind `odas index`.
+
+```python
+def digest_of(data: bytes) -> str:
+    """The key a document is stored under: what is in it, never where it sits."""
+
+def digest(path: Path) -> str:
+    """The same key for a file on disk, read in blocks so a bundle fits in memory."""
+
+def text_path(document: Path) -> Path:
+    """Beside the document, carrying its whole name: `stuk.pdf.tekst.md`. The full name, not the stem, so `a.pdf` and `a.docx` never collide."""
+
+def has_text(document: Path, key: str) -> bool: ...
+
+def text_of(document: Path, key: str) -> str | None:
+    """The page text of these bytes. None means extraction never ran on them; an empty string means it ran and found no text layer."""
+
+def pages_of(document: Path, key: str) -> int:
+    """How many pages lie beside this document. Nothing read is nought pages, not an error."""
+
+def pages_text(document: Path, key: str) -> list[str]:
+    """The text, one string per page, in the order the document holds them. Nothing read and no text layer both read back as no pages at all."""
+
+def write_text(document: Path, key: str, pages: list[str]) -> None:
+    """Store the text of one document beside it, one section per page."""
+
+def summary_path(document: Path) -> Path:
+    """Beside the document, carrying its whole name: `stuk.pdf.samenvatting.md`. The full name, not the stem, so `a.pdf` and `a.docx` never collide."""
+
+def summary_of(document: Path, key: str) -> str | None:
+    """The stored summary, but only for the bytes it was written from. A replaced document reads back None: no summary is better than the wrong one."""
+
+def write_summary(document: Path, key: str, text: str, by: str) -> None:
+    """Store what was made of a document, whoever asked for it."""
+```
+
+## odas/zaken/index_write.py
+
+Edit an existing zaak's index.md: raw-text parsing, single/bulk field updates.
+
+```python
+def parse_raw(raw_text: str) -> tuple[dict[str, str], str]:
+    """Split editor text into (frontmatter, body). Raises ValueError (Dutch) on bad input."""
+
+def set_field(folder: Path, key: str, value: str, by: str) -> None:
+    """Set one frontmatter field, re-serialize canonically, append an audit line."""
+
+def set_flag(folder: Path, on: bool, by: str) -> None:
+    """Set or clear the flag field. A type that declares none has nothing to set."""
+
+def update_fields(folder: Path, updates: dict[str, str], by: str) -> None:
+    """Update a subset of frontmatter fields in one write; other fields untouched."""
+
+def update_index(folder: Path, raw_text: str, by: str) -> None:
+    """Overwrite index.md with validated raw text and log the edit. Raises `ValueError` on bad input."""
+```
+
+## odas/zaken/log_write.py
+
+Write log/ entries: dated documents in/out or internal notes on a zaak or dossier.
+
+```python
+def write_log_entry(folder: Path, direction: str, onderwerp: str, body: str, aan: str, attachments: list[tuple[str, bytes]] | None, by: str, datum: str | None, author: str) -> Path:
+    """Write a log/ entry from explicit fields (used by intake's indiening entry)."""
+
+def create_log_entry(folder: Path, direction: str, datum: str, raw_text: str, attachments: list[tuple[str, bytes]] | None, by: str, at: datetime | None, author: str) -> Path:
+    """Write a log/ entry from a raw frontmatter+body editor (inline add form)."""
+
+def entry_path(folder: Path, name: str) -> Path | None:
+    """Resolve an entry name to the file or folder that *is* the entry. None if unsafe."""
+
+def read_log_entry_raw(folder: Path, name: str) -> str | None:
+    """Raw index.md text of one log entry, for the editor. None if not found."""
+
+def update_log_entry(folder: Path, name: str, raw_text: str, attachments: list[tuple[str, bytes]] | None, remove: list[str] | None, direction: str) -> None:
+    """Re-write an existing log entry's text and optionally add/remove attachments."""
+```
+
+## odas/zaken/naming.py
+
+Naming helpers shared by the zaak and log writers: ids, slugs, filenames, dates.
+
+```python
+def next_letter(taken: set[str]) -> str:
+    """First unused ordering letter A..Z. Falls back to Z; the caller de-dups the slug."""
+
+def mint(prefix: str, digits: int, exists: Callable[[str], object | None]) -> str:
+    """Random {prefix}{digits digits}, collision-checked via `exists`."""
+
+def mint_ref(prefix: str) -> str:
+    """Random {prefix}-NNNNN, collision-checked against existing folders."""
+
+def looks_like_ref(text: str) -> bool:
+    """Whether a string has the shape `mint` gives, so a typo is told from a port scan."""
+
+def slugify(text: str) -> str:
+    """ascii, lowercased, hyphenated, cut to MAX_NAME; '' if nothing usable."""
+```
+
+## odas/zaken/schema.py
+
+Canonical frontmatter serialization and validation.
+
+```python
+def parse(text: str) -> tuple[dict[str, str], str]:
+    """Split an index.md / log entry into (frontmatter, body). Raises yaml.YAMLError on bad frontmatter."""
+
+def parse_or_raw(raw: str) -> tuple[dict[str, str], str, bool]:
+    """Parse raw text; on bad frontmatter fall back to (empty fm, raw as body, True)."""
+
+def frontmatter(values: dict[str, Any], body: str) -> str:
+    """Frontmatter + body for a file that owns no schema: a law, a cache file."""
+
+def dump(values: dict[str, str], body: str, fields: dict[str, Field]) -> str:
+    """Serialize canonical frontmatter (all fields, in order, documented) + body."""
+
+def undeclared(fm: dict[str, str], fields: dict[str, Field]) -> dict[str, str]:
+    """The on-disk keys this schema does not declare, in file order."""
+
+def validate(fm: dict[str, str], fields: dict[str, Field]) -> None:
+    """Raise ValueError (Dutch) if a required field is empty or an enum value is unknown."""
+```
+
+## odas/zaken/search.py
+
+The search box grammar: terms, and quoted phrases that hold together.
+
+```python
+def terms(q: str) -> list[str]:
+    """Split the box into terms. Quotes hold a phrase together."""
+```
+
+## odas/zaken/trash.py
+
+The prullenbak: where a deleted thing goes.
+
+```python
+def move(source: Path, trash_dir: Path) -> Path:
+    """Move one file or folder into `trash_dir`, keeping its name. Returns where it went."""
+
+def trash_log_entry(folder: Path, name: str) -> Path:
+    """Move one log entry into its own zaak's prullenbak. Raises FileNotFoundError."""
+
+def trash_zaak(folder: Path) -> Path:
+    """Move a whole zaak folder, audit trail and all, into the data dir's prullenbak."""
+```
+
+## odas/zaken/zaak.py
 
 Zaak model: read-only view of index.md, audit.log, and log/ entries.
 
@@ -2230,7 +2303,7 @@ def list_all() -> list[Zaak]:
     """All zaken, loaded and id-sorted; unreadable ones become an error record."""
 ```
 
-## odas/zaak_check.py
+## odas/zaken/zaak_check.py
 
 Validate every case on disk: its index.md, the names and frontmatter of its log entries.
 
@@ -2245,30 +2318,7 @@ def check_all() -> list[ZaakProblem]:
     """Scan every zaak folder for parse/schema problems in index.md and log entries."""
 ```
 
-## odas/zaak_columns.py
-
-The overview columns: which a person may pick, which they picked, how a header orders.
-
-```python
-def defaults() -> dict[str, Field]:
-    """The table before a person picks: what `org.columns` names, in that order."""
-
-def candidates() -> dict[str, Field]:
-    """Every field on offer, the default columns first: one order rules the page."""
-
-def chosen(cookie: str) -> dict[str, Field]:
-    """The picked columns in the order on offer. A key the config dropped falls out, and a choice with nothing left shows the defaults: the table never goes blank."""
-
-def headers(params: dict[str, str], sort: str) -> dict[str, tuple[str, str]]:
-    """Sort key -> (the address its header opens, the arrow it shows)."""
-
-def same_site(back: str) -> str:
-    """A return address: a path on this site, never another host."""
-
-def remember(response: Response, columns: list[str], secure: bool) -> None: ...
-```
-
-## odas/zaak_create.py
+## odas/zaken/zaak_create.py
 
 Zaak creation: new folders (full intake or minimal) and index.md writes.
 
@@ -2287,54 +2337,4 @@ def create_zaak(values: dict[str, str], titel: str, body: str, documents: list[t
 
 def create_minimal(titel: str, soort: str, by: str) -> zaak.Zaak:
     """Create a near-empty zaak of the given soort. Raises `ValueError` if titel is empty."""
-```
-
-## odas/zaak_query.py
-
-The read scope: which cases a viewer may see. One folder scan per request.
-
-```python
-def visible(v: access.Viewer) -> list[zaak.Zaak]:
-    """The zaken this viewer may open."""
-```
-
-## odas/zaak_text.py
-
-A zaak as one Markdown text, for a person to paste into an AI tool.
-
-```python
-def render(folder: Path) -> str:
-    """The case text: reading key, then Gegevens, Samenvatting and Logboek."""
-```
-
-## odas/zaak_view.py
-
-Template context for the zaak page: the read view, the public view, the editor.
-
-```python
-def public_view(z: zaak.Zaak) -> zaak.Zaak:
-    """Indiener-safe copy: no internal notes, no audit history."""
-
-def edit_context(z: zaak.Zaak) -> dict[str, object]:
-    """Behandelaar/toegang dropdown data, for the editor."""
-
-def relation_key(z: zaak.Zaak) -> str:
-    """The declared key of this zaak's ZakenField, or "" when it has none."""
-
-def relation_zaken(z: zaak.Zaak) -> list[zaak.Zaak]:
-    """The zaken this one groups, loaded; an unresolvable ref becomes an error row."""
-
-def relation_opties(z: zaak.Zaak, members: list[zaak.Zaak], v: access.Viewer) -> list[str]:
-    """Each zaak this viewer could still add, as "ref · titel · status", newest first."""
-
-def chosen_ref(text: str) -> str:
-    """The ref at the start of a picked option, or the ref typed alone."""
-
-def zaak_label(z: zaak.Zaak) -> str: ...
-
-def mail_footer(ref: str, inzien_url: str, gebruiker: str) -> str:
-    """The closing line this data dir offers under a typed message, or "" for none."""
-
-def zaak_context(request: Request, folder: Path, public: bool, **extra: object) -> dict[str, object]:
-    """Build zaak template context; the indiener gets a filtered view + reply form."""
 ```

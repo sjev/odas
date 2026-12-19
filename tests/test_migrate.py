@@ -15,7 +15,6 @@ from types import ModuleType
 
 import pytest
 
-from odas import schema
 from odas.config import dataversion, migrations
 from odas.config.migrations import (
     migrate_columns_to_org,
@@ -24,6 +23,7 @@ from odas.config.migrations import (
     migrate_stamp_log_times,
     migrate_token_to_file,
 )
+from odas.zaken import schema
 
 ROOT = Path(__file__).resolve().parents[1]
 

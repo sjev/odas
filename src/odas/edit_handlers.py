@@ -11,7 +11,7 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import RedirectResponse, Response
 
-from odas import access, index_write, schema, zaak
+from odas import access, zaken
 from odas.config import ToegangField, declared_key
 from odas.templating import templates
 from odas.zaak_view import edit_context
@@ -34,7 +34,7 @@ def context(
     The values are put on the zaak first, so the dropdowns show what was just
     submitted rather than what is still on disk.
     """
-    z = zaak.load_safe(folder)
+    z = zaken.load_safe(folder)
     z.frontmatter.update(fm)
     return {
         "ref": ref,
@@ -51,7 +51,7 @@ def context(
 def form_context(folder: Path, ref: str, v: access.Viewer) -> dict[str, object]:
     """Context for the GET editor form, read from the file as it stands."""
     raw = (folder / "index.md").read_text(encoding="utf8")
-    fm, body, reopen_raw = schema.parse_or_raw(raw)
+    fm, body, reopen_raw = zaken.parse_or_raw(raw)
     error = "Ongeldige frontmatter." if reopen_raw else None
     return context(folder, ref, fm, body, raw, reopen_raw, error, v)
 
@@ -60,7 +60,7 @@ async def handle_edit_submit(request: Request, folder: Path, ref: str, by: str) 
     """Handle the POST for both raw-text and form-field edit modes."""
     form = await request.form()
     viewer = access.of(request)
-    before = zaak.load_safe(folder)
+    before = zaken.load_safe(folder)
 
     def refused(fm: dict[str, str], body: str, raw: str, reopen_raw: bool, error: str) -> Response:
         return templates.TemplateResponse(
@@ -73,12 +73,12 @@ async def handle_edit_submit(request: Request, folder: Path, ref: str, by: str) 
     if str(form.get("mode", "")) == "raw":
         raw_content = str(form.get("raw_content", ""))
         try:
-            _refuse_unopenable(viewer, before, schema.parse_or_raw(raw_content)[0])
-            index_write.update_index(folder, raw_content, by)
+            _refuse_unopenable(viewer, before, zaken.parse_or_raw(raw_content)[0])
+            zaken.update_index(folder, raw_content, by)
         except ValueError as e:
             # parse_or_raw, never parse: the text is refused *because* it may be
             # unreadable, so reading it again is what turned an error into a 500.
-            fm, body, _ = schema.parse_or_raw(raw_content)
+            fm, body, _ = zaken.parse_or_raw(raw_content)
             return refused(fm, body, raw_content, True, str(e))
         return RedirectResponse(f"/zaken/{ref}", status_code=303)
 
@@ -86,7 +86,7 @@ async def handle_edit_submit(request: Request, folder: Path, ref: str, by: str) 
     # a tampered or missing hidden input can never change it.
     z = before
     fields = z.fields
-    fm = schema.undeclared(z.frontmatter, fields)  # a key a schema change left behind stays
+    fm = zaken.undeclared(z.frontmatter, fields)  # a key a schema change left behind stays
     fm.update(
         {
             k: str(form.get(k, "")) if "team" in f.editable else z.frontmatter.get(k, "")
@@ -101,14 +101,14 @@ async def handle_edit_submit(request: Request, folder: Path, ref: str, by: str) 
     body = str(form.get("body", ""))
     try:
         _refuse_unopenable(viewer, before, fm)
-        index_write.update_index(folder, schema.dump(fm, body, fields), by)
+        zaken.update_index(folder, zaken.dump(fm, body, fields), by)
     except ValueError as e:
         raw = (folder / "index.md").read_text(encoding="utf8")
         return refused(fm, body, raw, False, str(e))
     return RedirectResponse(f"/zaken/{ref}", status_code=303)
 
 
-def _refuse_unopenable(v: access.Viewer, before: zaak.Zaak, after: dict[str, str]) -> None:
+def _refuse_unopenable(v: access.Viewer, before: zaken.Zaak, after: dict[str, str]) -> None:
     """Refuse a new member the viewer may not open, in the words for an absent one."""
     if ref := access.unopenable_member(v, before, after):
         raise ValueError(f"Onbekende zaak: {ref}.")

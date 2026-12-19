@@ -16,8 +16,8 @@ from conftest import GRANTEE, LEEG, ZAAK, leave_behind, rename_field, write_conf
 from fastapi.testclient import TestClient
 from markupsafe import escape
 
-from odas import index_write, zaak
 from odas.config import clock
+from odas.zaken import index_write, zaak
 
 
 def retype(tmp_path: Path, **fields: object) -> None:
@@ -341,7 +341,7 @@ def test_the_delete_is_recorded_inside_the_deleted_folder(client: TestClient) ->
 
 def test_a_deleted_zaak_carries_its_own_prullenbak_along(client: TestClient) -> None:
     """The entry deleted yesterday is still recoverable after the case goes."""
-    from odas import log_write
+    from odas.zaken import log_write
 
     folder = zaak.find(LEEG)
     assert folder is not None
@@ -381,7 +381,7 @@ def test_the_export_leaves_the_prullenbak_out(client: TestClient) -> None:
     import io
     import zipfile
 
-    from odas import log_write
+    from odas.zaken import log_write
 
     folder = zaak.find(LEEG)
     assert folder is not None

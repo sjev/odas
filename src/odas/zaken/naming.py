@@ -9,7 +9,8 @@ import unicodedata
 from collections.abc import Callable
 from datetime import datetime
 
-from odas import config, zaak
+from odas import config
+from odas.zaken import zaak
 
 # A volume that encrypts its filenames allows no more than 143 characters per name.
 # 100 leaves room for the `.samenvatting.md` a document grows beside it, and for the

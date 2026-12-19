@@ -9,7 +9,7 @@ from __future__ import annotations
 from conftest import DOSSIER, LEEG, ZAAK, ZAAK_FOLDER, ZAAK_TITEL, token_of
 from fastapi.testclient import TestClient
 
-from odas import index, log_write, zaak
+from odas.zaken import index, log_write, zaak
 
 
 def test_the_text_opens_with_a_reading_key_then_gegevens_samenvatting_and_logboek(

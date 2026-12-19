@@ -17,9 +17,10 @@ from conftest import LEEG, TEAMLID, ZAAK, post_log, write_config
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from odas import config, log_write, mailin_store, zaak, zaak_create
+from odas import config, mailin_store
 from odas.config import clock
 from odas.config.settings import OrgProfile
+from odas.zaken import log_write, zaak, zaak_create
 
 BASE = f"/zaken/{LEEG}"
 

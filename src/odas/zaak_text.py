@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from odas import config, documents, zaak
+from odas import config, zaken
 from odas.config import Field, FlagField, LatLonField, ToegangField
 
 # The heading names the case, and the rest is for the app, not about the case.
@@ -32,7 +32,7 @@ def _shown(f: Field, key: str, fm: dict[str, str]) -> str:
     return " ".join(labels.get(v, v) for v in values if v)
 
 
-def _gegevens(z: zaak.Zaak) -> str:
+def _gegevens(z: zaken.Zaak) -> str:
     rows = [f"- Soort: {config.type_label(z.soort)}"]
     for key, f in z.fields.items():
         if key in SKIP_KEYS or key == "soort" or isinstance(f, SKIP_KINDS):
@@ -43,7 +43,7 @@ def _gegevens(z: zaak.Zaak) -> str:
     return "\n".join(rows)
 
 
-def _entry(entry: zaak.LogEntry, docs: list[documents.Document]) -> str:
+def _entry(entry: zaken.LogEntry, docs: list[zaken.Document]) -> str:
     title = entry.frontmatter.get("onderwerp") or entry.slug.replace("-", " ")
     moment = f"{entry.datum} {entry.time}".strip()
     lines = [f"### {moment} · {entry.direction} · {title}", ""]
@@ -66,9 +66,9 @@ def _entry(entry: zaak.LogEntry, docs: list[documents.Document]) -> str:
 
 def render(folder: Path) -> str:
     """The case text: reading key, then Gegevens, Samenvatting and Logboek."""
-    z = zaak.load(folder)
+    z = zaken.load(folder)
     org = config.org().display_name
-    by_entry = documents.by_entry(documents.documents_of(folder, z))
+    by_entry = zaken.by_entry(zaken.documents_of(folder, z))
     entries = [_entry(e, by_entry.get(e.name, [])) for e in z.log_entries]
     return (
         "\n".join(

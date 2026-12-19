@@ -9,7 +9,7 @@ import pytest
 from conftest import LEEG
 from fastapi.testclient import TestClient
 
-from odas import log_write, naming, zaak
+from odas.zaken import log_write, naming, zaak
 
 
 def test_two_entries_made_at_once_both_stay_on_disk(

@@ -18,19 +18,7 @@ from fastapi import HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import (
-    audit,
-    config,
-    forms,
-    log_reply,
-    log_write,
-    mail,
-    mail_sent,
-    mailin_store,
-    schema,
-    users,
-    zaak,
-)
+from odas import config, forms, log_reply, mail, mail_sent, mailin_store, users, zaken
 from odas.config import mailin_address
 from odas.forms import read_uploads
 from odas.templating import templates
@@ -39,15 +27,15 @@ from odas.zaak_view import zaak_context
 TEMPLATE = "log_bewerken.html"
 
 
-def find_entry(folder: Path, entry_name: str) -> zaak.LogEntry | None:
+def find_entry(folder: Path, entry_name: str) -> zaken.LogEntry | None:
     """Look an entry up by name. A trailing `.md` is tolerated: identity is the stem."""
     stem = entry_name.removesuffix(".md")
-    return next((e for e in zaak.scan_log(folder) if e.name == stem), None)
+    return next((e for e in zaken.scan_log(folder) if e.name == stem), None)
 
 
 def audit_entry(folder: Path, by: str, verb: str, direction: str, label: str) -> None:
     """One audit line per log entry made, changed or removed."""
-    audit.write(folder, f"log-item {verb} ({direction}): {label}", by=by)
+    zaken.write(folder, f"log-item {verb} ({direction}): {label}", by=by)
 
 
 def locked_keys(frontmatter: dict[str, str]) -> list[str]:
@@ -64,7 +52,7 @@ def log_edit_context(
 ) -> dict[str, object]:
     """Context for the log-entry editor form."""
     entry = find_entry(folder, entry_name)
-    fm, body, _ = schema.parse_or_raw(raw)
+    fm, body, _ = zaken.parse_or_raw(raw)
     return {
         "ref": ref,
         "base_url": f"/zaken/{ref}",
@@ -75,13 +63,13 @@ def log_edit_context(
         "can_attach": True,  # a flat entry is promoted to a folder on its first attachment
         "direction": entry.direction if entry else "",
         "locked": locked_keys(fm),
-        "known": log_reply.known_addresses(zaak.load(folder)),
+        "known": log_reply.known_addresses(zaken.load(folder)),
         "error": error,
     }
 
 
 def kept_attachments(
-    folder: Path, entry: zaak.LogEntry, remove: list[str]
+    folder: Path, entry: zaken.LogEntry, remove: list[str]
 ) -> list[tuple[str, bytes]]:
     """The files an entry still holds, as bytes, so a later send can carry them.
 
@@ -138,7 +126,7 @@ async def handle_log_create(
     send: bool = False,
 ) -> Response:
     """Make one log entry. A refused save comes back on the zaak page it was typed on."""
-    content = schema.dump(velden, body, fields=schema.log_fields())
+    content = zaken.dump(velden, body, fields=zaken.log_fields())
     docs, error = await read_uploads([f for f in documenten if f.filename])
 
     # The wire first: an entry that claims it went out when it did not is the one
@@ -170,7 +158,7 @@ async def handle_log_create(
                 )
             else:
                 entry_path = await run_in_threadpool(
-                    log_write.create_log_entry,
+                    zaken.create_log_entry,
                     folder,
                     direction,
                     entry_date,
@@ -252,11 +240,11 @@ async def handle_log_edit(
         fm = {**fm, **mail_sent.message_fields(msg)}
         docs = [mail_sent.proof(msg), *docs]
 
-    content = schema.dump(fm, body, fields=schema.log_fields())
+    content = zaken.dump(fm, body, fields=zaken.log_fields())
     if not error:
         try:
             await run_in_threadpool(
-                log_write.update_log_entry,
+                zaken.update_log_entry,
                 folder,
                 entry_name,
                 content,

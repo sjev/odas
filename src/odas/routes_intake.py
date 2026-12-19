@@ -20,7 +20,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile  # what request.form() actually yields
 
-from odas import audit, autoreply, intake_guard, log_write, mail, zaak, zaak_create
+from odas import autoreply, intake_guard, mail, zaken
 from odas.config import Config, Field, intake_type, mailin_address, public_fields
 from odas.forms import read_uploads
 from odas.intake_answers import OMSCHRIJVING, TITEL, TITEL_MAX, check, email_key, from_json
@@ -93,7 +93,7 @@ async def intake_submit(request: Request) -> Response:
 
     # A worker thread: reading the PDFs takes seconds, and the loop serves everyone.
     new_zaak = await run_in_threadpool(
-        zaak_create.create_zaak,
+        zaken.create_zaak,
         {k: v for k, v in values.items() if k not in (TITEL, OMSCHRIJVING)},
         titel=values[TITEL],
         body=values[OMSCHRIJVING],
@@ -112,14 +112,14 @@ async def intake_submit(request: Request) -> Response:
     return templates.TemplateResponse(request=request, name="confirmation.html", context=done)
 
 
-async def _confirm(new_zaak: zaak.Zaak, to: str, inzien_url: str) -> bool:
+async def _confirm(new_zaak: zaken.Zaak, to: str, inzien_url: str) -> bool:
     """Mail the indiener their inzien link, and note the outcome on the indiening.
 
     That link is the only way they reach their zaak, so a confirmation that
     stayed is noted with its reason. The team then sends the link by hand. The
     note goes on the IN entry, so the indiening shows the whole outcome.
     """
-    folder = zaak.find(new_zaak.ref)
+    folder = zaken.find(new_zaak.ref)
     if folder is None:  # the zaak was just written; only a disk fault gets here
         return True
     if not intake_guard.may_mail(to):
@@ -142,13 +142,13 @@ async def _confirm(new_zaak: zaak.Zaak, to: str, inzien_url: str) -> bool:
     if msg is not None:
         # The audit line too, not a UIT entry: a message the app sends by itself
         # must not look like the team's answer to the indiener.
-        audit.write(folder, f"bevestiging verstuurd naar {to}", by="systeem")
+        zaken.write(folder, f"bevestiging verstuurd naar {to}", by="systeem")
         _note(folder, f"Bevestiging verstuurd naar {to}.")
     return True
 
 
 def _note(folder: Path, line: str) -> None:
     """Append one line to the body of the indiening, the zaak's first entry."""
-    name = zaak.load(folder).log_entries[0].name
-    raw = log_write.read_log_entry_raw(folder, name) or ""
-    log_write.update_log_entry(folder, name, f"{raw.rstrip()}\n\n{line}\n")
+    name = zaken.load(folder).log_entries[0].name
+    raw = zaken.read_log_entry_raw(folder, name) or ""
+    zaken.update_log_entry(folder, name, f"{raw.rstrip()}\n\n{line}\n")

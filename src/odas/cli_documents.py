@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 import typer
 
 if TYPE_CHECKING:
-    from odas.documents import Document
+    from odas.zaken import Document
 
 app = typer.Typer(
     help="The documents of the zaken: their extracted text, and their summaries.",
@@ -24,24 +24,24 @@ app = typer.Typer(
 
 def _folders(ref: str | None) -> list[tuple[str, Path]]:
     """The zaken to work on: the one named, or the whole data dir."""
-    from odas import zaak
+    from odas import zaken
 
     if ref:
-        folder = zaak.find(ref)
+        folder = zaken.find(ref)
         if folder is None:
             raise typer.BadParameter(f"unknown zaak: {ref}")
         return [(ref, folder)]
-    return [(zaak.load_safe(f).ref, f) for f in zaak.list_folders()]
+    return [(zaken.load_safe(f).ref, f) for f in zaken.list_folders()]
 
 
 def _documents(ref: str | None) -> list[tuple[str, Document]]:
     """Every document of the zaken named, each with the ref it belongs to."""
-    from odas import documents, zaak
+    from odas import zaken
 
     return [
         (name, d)
         for name, folder in _folders(ref)
-        for d in documents.documents_of(folder, zaak.load(folder))
+        for d in zaken.documents_of(folder, zaken.load(folder))
     ]
 
 
@@ -57,12 +57,12 @@ def sync(
     import multiprocessing
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
-    from odas import documents
+    from odas import zaken
     from odas.progress import Progress
 
     folders = _folders(ref)
-    jobs = [(name, path) for name, folder in folders for path in documents.files_of(folder)]
-    doc_log = logging.getLogger("odas.documents")
+    jobs = [(name, path) for name, folder in folders for path in zaken.files_of(folder)]
+    doc_log = logging.getLogger("odas.zaken.documents")
     null_handler = logging.NullHandler()  # a log.warning here must not also print raw
     doc_log.addHandler(null_handler)
 
@@ -72,7 +72,7 @@ def sync(
     try:
         with Progress(total=len(jobs)) as progress, ProcessPoolExecutor(mp_context=ctx) as pool:
             futures = {
-                pool.submit(documents.extract_one_safe, path, force): (name, path)
+                pool.submit(zaken.extract_one_safe, path, force): (name, path)
                 for name, path in jobs
             }
             for future in as_completed(futures):
@@ -96,11 +96,11 @@ def sync(
 @app.command("list")
 def list_(ref: str | None = typer.Argument(None, help="One zaak; omit to list them all")) -> None:
     """Print what the store holds: one row per document, with its pages and its summary."""
-    from odas import documents
+    from odas import zaken
 
     typer.echo(f"{'zaak':<10}{'document':<36}{'pages':>6}  {'summary':<8}state")
     for name, d in _documents(ref):
-        state = documents.NO_TEXT if d.warn else ""
+        state = zaken.NO_TEXT if d.warn else ""
         pages = "-" if d.warn or not d.pages else str(d.pages)
         typer.echo(f"{name:<10}{d.name:<36}{pages:>6}  {'yes' if d.summary else '-':<8}{state}")
 
@@ -119,9 +119,9 @@ def text(
     name: str = typer.Argument("", help="One document; omit for all that need a summary"),
 ) -> None:
     """Print the extracted text. This reads; it never writes and never calls a model."""
-    from odas import documents, index
+    from odas import zaken
 
     rows = [_one(ref, name)] if name else [d for _, d in _documents(ref) if not d.summary]
     for d in rows:
         typer.echo(f"\n# {d.name} ({d.entry})")
-        typer.echo(index.text_of(d.path, d.key) or f"({documents.NO_TEXT})")
+        typer.echo(zaken.text_of(d.path, d.key) or f"({zaken.NO_TEXT})")

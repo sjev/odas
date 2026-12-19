@@ -25,7 +25,7 @@ from conftest import (
 )
 from fastapi.testclient import TestClient
 
-from odas import index_write, zaak, zaak_create
+from odas.zaken import index_write, zaak, zaak_create
 
 SOLO_OTHER = "zk-48426"  # the solo zaak whose ext_ref starts with a letter
 MARK = 'class="zaak-flag"'  # the flag the Opvolgen column draws

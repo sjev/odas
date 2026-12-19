@@ -288,7 +288,7 @@ def test_the_audit_log_is_collapsible(client: TestClient) -> None:
 
 def test_the_newest_audit_action_is_at_the_bottom(client: TestClient, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """A case worker changes two zaken and reads the later change last, like the other logs."""
-    monkeypatch.setattr("odas.audit.datetime", Clock())
+    monkeypatch.setattr("odas.zaken.audit.datetime", Clock())
     client.post(f"/zaken/{LEEG}/bewerken", data={"titel": "Eerste"}, follow_redirects=False)
     client.post(f"/zaken/{ZAAK}/bewerken", data={"titel": "Tweede"}, follow_redirects=False)
 

@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from odas import intake_guard, zaak
+from odas import intake_guard
+from odas.zaken import zaak
 
 _FORM = {
     "titel": "Kap in het park",

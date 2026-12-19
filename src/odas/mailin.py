@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 
-from odas import autoreply, mailin_store, zaak
+from odas import autoreply, mailin_store, zaken
 from odas.config import mailin
 
 log = logging.getLogger(__name__)
@@ -77,7 +77,7 @@ def _decide(rcpt: str, raw: bytes) -> str:
     ref = parse_recipient(rcpt)
     if ref is None:
         return "550 5.1.1 Onbekende ontvanger"
-    folder = zaak.find(ref)
+    folder = zaken.find(ref)
     if folder is None:
         return f"550 5.1.1 Onbekende zaak: {ref}"
     if len(raw) > mailin().max_bytes:

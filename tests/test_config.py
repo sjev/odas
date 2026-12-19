@@ -381,7 +381,7 @@ def test_saving_ignores_fields_outside_the_schema(vms_client: TestClient) -> Non
         follow_redirects=False,
     )
     assert r.status_code == 303
-    from odas import zaak
+    from odas.zaken import zaak
 
     folder = zaak.find(VMS_ZAAK)
     assert folder is not None
@@ -426,7 +426,7 @@ def test_every_registered_field_type_is_declarable_and_round_trips(name: str) ->
     A type nobody can write in a YAML file is not a feature, it is dead code --
     and one that is usable but undocumented is a trap. This is the whole list.
     """
-    from odas import schema
+    from odas.zaken import schema
 
     spec: object = ["a", "b"] if name == "enum" else name
     field = _one(spec)

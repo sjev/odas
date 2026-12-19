@@ -26,17 +26,17 @@ def add(
     """File a log entry, and print the name it was filed under."""
     from datetime import date
 
-    from odas import log_write, users, zaak
-    from odas.index_write import parse_raw
+    from odas import users, zaken
     from odas.log_handlers import audit_entry
+    from odas.zaken import parse_raw
 
-    folder = zaak.find(ref)
+    folder = zaken.find(ref)
     if folder is None:
         raise typer.BadParameter(f"unknown zaak: {ref}")
     raw = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf8")
     direction = direction.upper()
     try:
-        entry = log_write.create_log_entry(
+        entry = zaken.create_log_entry(
             folder,
             direction,
             datum or date.today().isoformat(),

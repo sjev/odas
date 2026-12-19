@@ -7,7 +7,7 @@ from pathlib import Path
 from conftest import LEEG, post_log
 from fastapi.testclient import TestClient
 
-from odas import log_write, zaak
+from odas.zaken import log_write, zaak
 
 BASE = f"/zaken/{LEEG}"  # an example zaak with no log yet
 

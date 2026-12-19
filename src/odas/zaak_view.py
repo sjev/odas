@@ -11,7 +11,7 @@ from pathlib import Path
 
 from fastapi import Request
 
-from odas import access, ai, config, documents, handleiding, log_reply, schema, users, zaak
+from odas import access, ai, config, handleiding, log_reply, users, zaken
 from odas.config import ToegangField, ZakenField, declared_key
 
 __all__ = [
@@ -24,9 +24,9 @@ __all__ = [
 ]
 
 
-def public_view(z: zaak.Zaak) -> zaak.Zaak:
+def public_view(z: zaken.Zaak) -> zaken.Zaak:
     """Indiener-safe copy: no internal notes, no audit history."""
-    return zaak.Zaak(
+    return zaken.Zaak(
         id=z.id,
         ref=z.ref,
         frontmatter=z.frontmatter,
@@ -38,7 +38,7 @@ def public_view(z: zaak.Zaak) -> zaak.Zaak:
     )
 
 
-def edit_context(z: zaak.Zaak) -> dict[str, object]:
+def edit_context(z: zaken.Zaak) -> dict[str, object]:
     """Behandelaar/toegang dropdown data, for the editor."""
     all_users = users.load_users()
     selected = z.toegang
@@ -53,29 +53,31 @@ def edit_context(z: zaak.Zaak) -> dict[str, object]:
     }
 
 
-def relation_key(z: zaak.Zaak) -> str:
+def relation_key(z: zaken.Zaak) -> str:
     """The declared key of this zaak's ZakenField, or "" when it has none."""
     return next((key for key, f in z.fields.items() if isinstance(f, ZakenField)), "")
 
 
-def relation_zaken(z: zaak.Zaak) -> list[zaak.Zaak]:
+def relation_zaken(z: zaken.Zaak) -> list[zaken.Zaak]:
     """The zaken this one groups, loaded; an unresolvable ref becomes an error row."""
     key = relation_key(z)
     if not key:
         return []
     field = z.fields[key]
     assert isinstance(field, ZakenField)
-    out: list[zaak.Zaak] = []
+    out: list[zaken.Zaak] = []
     for ref in field.refs(z.frontmatter.get(key, "")):
-        folder = zaak.find(ref)
+        folder = zaken.find(ref)
         if folder is None:
-            out.append(zaak.Zaak(id=ref, ref=ref, frontmatter={}, body="", error="Onbekende zaak."))
+            out.append(
+                zaken.Zaak(id=ref, ref=ref, frontmatter={}, body="", error="Onbekende zaak.")
+            )
         else:
-            out.append(zaak.load_safe(folder))
+            out.append(zaken.load_safe(folder))
     return out
 
 
-def relation_opties(z: zaak.Zaak, members: list[zaak.Zaak], v: access.Viewer) -> list[str]:
+def relation_opties(z: zaken.Zaak, members: list[zaken.Zaak], v: access.Viewer) -> list[str]:
     """Each zaak this viewer could still add, as "ref · titel · status", newest first.
 
     The ref leads, so the posted text starts with it: see `chosen_ref`.
@@ -85,7 +87,7 @@ def relation_opties(z: zaak.Zaak, members: list[zaak.Zaak], v: access.Viewer) ->
     linked = {m.ref for m in members} | {z.ref}
     others = [
         o
-        for o in zaak.list_all()
+        for o in zaken.list_all()
         if o.ref not in linked and not relation_key(o) and access.may_access(v, o)
     ]
     others.sort(key=lambda o: o.created or datetime.min.replace(tzinfo=UTC), reverse=True)
@@ -97,7 +99,7 @@ def chosen_ref(text: str) -> str:
     return next(iter(text.split()), "")
 
 
-def zaak_label(z: zaak.Zaak) -> str:
+def zaak_label(z: zaken.Zaak) -> str:
     badge = z.badge
     return f"{z.titel} · {badge[0]}" if badge else z.titel
 
@@ -123,13 +125,13 @@ def zaak_context(
 ) -> dict[str, object]:
     """Build zaak template context; the indiener gets a filtered view + reply form."""
     base = str(request.base_url).rstrip("/")
-    z = zaak.load(folder)
+    z = zaken.load(folder)
     token = z.token
     members = relation_zaken(z)
     if public:
         z = public_view(z)
     # Read off the view, so the indiener never gets a document of an internal note.
-    docs = ai.with_state(documents.documents_of(folder, z))
+    docs = ai.with_state(zaken.documents_of(folder, z))
     ctx: dict[str, object] = {
         "zaak": z,
         "token": token,
@@ -144,7 +146,7 @@ def zaak_context(
         "readonly": public,
         # The gathered list is the team's page; the indiener reads the logboek.
         "documenten": [] if public else docs,
-        "log_documenten": documents.by_entry(docs),
+        "log_documenten": zaken.by_entry(docs),
         # The indiener reads a summary, and never pays for one.
         "ai": not public and ai.configured(),
         "reply": public,
@@ -163,7 +165,7 @@ def zaak_context(
         "log_known": "" if public else log_reply.known_addresses(z),
         "fields": z.fields,
         # The indiener sees declared public fields only; the team sees the file.
-        "extra_fm": {} if public else schema.undeclared(z.frontmatter, z.fields),
+        "extra_fm": {} if public else zaken.undeclared(z.frontmatter, z.fields),
         "relation_key": relation_key(z),
         "relation_zaken": members,
         "relation_opties": [] if public else relation_opties(z, members, access.of(request)),

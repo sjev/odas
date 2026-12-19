@@ -6,9 +6,9 @@ from dataclasses import dataclass
 
 import yaml
 
-from odas import schema
 from odas.config import default_type_name, type_fields
-from odas.zaak import ENTRY_GRAMMAR, list_folders, parse_entry_name
+from odas.zaken import schema
+from odas.zaken.zaak import ENTRY_GRAMMAR, list_folders, parse_entry_name
 
 
 @dataclass

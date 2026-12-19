@@ -15,7 +15,8 @@ import pytest
 from conftest import LEEG, use_outbox
 from fastapi.testclient import TestClient
 
-from odas import intake_guard, log_write, mail, zaak
+from odas import intake_guard, mail
+from odas.zaken import log_write, zaak
 
 BASE = f"/zaken/{LEEG}"
 REASON = "relay.example.nl nam het bericht niet aan."

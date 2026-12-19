@@ -16,9 +16,9 @@ from pathlib import Path
 
 import typer
 
-from odas import audit, log_write, quotes, schema, zaak
-from odas.index_write import parse_raw
+from odas import quotes, zaken
 from odas.mailin_store import RAW_NAME
+from odas.zaken import parse_raw
 
 PREVIEW = 12  # lines of the cut shown per entry; --full shows every one
 
@@ -36,8 +36,8 @@ def _preview(index: Path, body: str, cut: int, full: bool) -> list[str]:
 def _folders(ref: str) -> list[Path]:
     """The zaken in scope. No ref names them all, the way `odas list` does."""
     if not ref:
-        return zaak.list_folders()
-    folder = zaak.find(ref)
+        return zaken.list_folders()
+    folder = zaken.find(ref)
     if folder is None:
         raise typer.BadParameter(f"unknown zaak: {ref}")
     return [folder]
@@ -51,8 +51,8 @@ def clean_log(
     """Report the quoted message in every mail entry, and cut it on --write."""
     total = entries = 0
     for folder in _folders(ref):
-        for entry in zaak.scan_log(folder):
-            raw = log_write.read_log_entry_raw(folder, entry.name)
+        for entry in zaken.scan_log(folder):
+            raw = zaken.read_log_entry_raw(folder, entry.name)
             if raw is None:
                 continue
             fm, body = parse_raw(raw)
@@ -60,7 +60,7 @@ def clean_log(
             if cut < 0:
                 continue
             index = folder / "log" / entry.name / "index.md"
-            here = zaak.load(folder).ref
+            here = zaken.load(folder).ref
             if not (index.parent / RAW_NAME).is_file():
                 typer.echo(f"skipped, no {RAW_NAME}: {here}  log/{entry.name}")
                 continue
@@ -69,9 +69,9 @@ def clean_log(
             typer.echo(f"\n{here}  log/{entry.name}  ({removed} lines)")
             if write:
                 new_body = quotes.strip_quote(body)[0]
-                content = schema.dump(fm, new_body, schema.log_fields())
-                log_write.update_log_entry(folder, entry.name, content)
-                audit.write(folder, f"citaat ingekort: {entry.name}", by="clean-log")
+                content = zaken.dump(fm, new_body, zaken.log_fields())
+                zaken.update_log_entry(folder, entry.name, content)
+                zaken.write(folder, f"citaat ingekort: {entry.name}", by="clean-log")
             else:
                 typer.echo("\n".join(_preview(index, body, cut, full)))
 

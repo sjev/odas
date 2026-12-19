@@ -16,9 +16,10 @@ from pathlib import Path
 
 import yaml
 
-from odas import config, folder_store, schema, zaak
+from odas import config
 from odas.config import Config
-from odas.folder_store import write_text_atomic
+from odas.zaken import folder_store, schema, zaak
+from odas.zaken.folder_store import write_text_atomic
 
 # What `write` puts on disk: a date, a time to the minute, an actor, a sentence.
 LINE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \[([^\]]*)\] (.*)$")

@@ -13,7 +13,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from odas import log_write, zaak, zaak_create
+from odas import zaken
 from odas.config import Config
 
 
@@ -46,16 +46,14 @@ class LogEntryIn(BaseModel):
 @router.post("/zaken", status_code=201)
 def create_zaak(payload: ZaakIn) -> dict[str, str]:
     """Create a new zaak from intake data."""
-    z = zaak_create.create_zaak(
-        payload.velden, titel=payload.titel, body=payload.omschrijving, by="api"
-    )
+    z = zaken.create_zaak(payload.velden, titel=payload.titel, body=payload.omschrijving, by="api")
     return {"id": z.ref, "folder": z.id}
 
 
 @router.post("/zaken/{ref}/log", status_code=201)
 def create_log_entry(ref: str, payload: LogEntryIn) -> dict[str, str]:
     """Add a log entry (optionally with base64 attachments) to an existing zaak."""
-    folder = zaak.find(ref)
+    folder = zaken.find(ref)
     if not folder:
         raise HTTPException(status_code=404, detail=f"Zaak niet gevonden: {ref}")
 
@@ -66,7 +64,7 @@ def create_log_entry(ref: str, payload: LogEntryIn) -> dict[str, str]:
         except Exception as e:
             raise HTTPException(status_code=400, detail=f"Ongeldige bijlage {fname}: {e}") from e
 
-    entry = log_write.write_log_entry(
+    entry = zaken.write_log_entry(
         folder,
         payload.direction,
         payload.onderwerp,

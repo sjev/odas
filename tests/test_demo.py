@@ -20,7 +20,7 @@ import yaml
 from conftest import fake_fetch_wetten, use_demo_seed, write_config
 from fastapi.testclient import TestClient
 
-from odas import zaak
+from odas.zaken import zaak
 
 STRANGER = "willem@onbekend.example.org"
 WOO = "Woo-verzoek verkeersbesluit Molenstraat"
@@ -235,7 +235,7 @@ def test_the_generated_seed_carries_a_document_with_a_text_layer(
     entry = next(e for e in zaak.load(folder).log_entries if e.attachments)
     document = folder / entry.attachments[0]
 
-    from odas import index
+    from odas.zaken import index
 
     assert document.suffix == ".pdf"
     assert "GEMEENTE MIDDELVOORT" in (index.text_of(document, index.digest(document)) or "")
@@ -302,7 +302,7 @@ def test_a_reset_moves_the_deadline_to_a_live_one(
     ref = _seeded_ref(WOO)
     folder = zaak.find(ref)
     assert folder is not None
-    from odas import index_write
+    from odas.zaken import index_write
 
     index_write.set_field(folder, "termijn_datum", "2019-01-01", by="demo")
 

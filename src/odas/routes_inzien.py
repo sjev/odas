@@ -8,7 +8,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import audit, documents, index_write, log_files, log_write, schema, users, zaak
+from odas import log_files, users, zaken
 from odas.config import public_fields
 from odas.forms import read_uploads
 from odas.templating import templates
@@ -18,9 +18,9 @@ from odas.zaak_view import public_view, zaak_context
 router = APIRouter()
 
 
-def _indiener_fields(folder: Path) -> dict[str, schema.Field]:
+def _indiener_fields(folder: Path) -> dict[str, zaken.Field]:
     """The fields the indiener may edit. One rule, shared with the intake form."""
-    return public_fields(zaak.load_safe(folder).soort)
+    return public_fields(zaken.load_safe(folder).soort)
 
 
 @router.get("/inzien-{token}", tags=["public"])
@@ -56,7 +56,7 @@ async def reply_submit(
 
     by = values["naam"] or "indiener"
     await run_in_threadpool(  # reading the PDFs takes seconds; the loop serves everyone
-        log_write.write_log_entry,
+        zaken.write_log_entry,
         folder,
         "IN",
         values["onderwerp"],
@@ -65,7 +65,7 @@ async def reply_submit(
         by=by,
         author=users.sender(by),
     )
-    audit.write(folder, f"reactie ontvangen: {values['onderwerp']}", by=by)
+    zaken.write(folder, f"reactie ontvangen: {values['onderwerp']}", by=by)
     return RedirectResponse(f"/inzien-{token}?sent=1#success-banner", status_code=303)
 
 
@@ -79,8 +79,8 @@ async def inzien_attachment(token: str, entry_name: str, filename: str) -> Respo
     """
     folder = token_folder(token)
     stem = entry_name.removesuffix(".md")
-    entries = public_view(zaak.load(folder)).log_entries
-    if filename in documents.SKIP or not any(e.name == stem for e in entries):
+    entries = public_view(zaken.load(folder)).log_entries
+    if filename in zaken.SKIP or not any(e.name == stem for e in entries):
         raise HTTPException(status_code=404, detail="bijlage niet gevonden")
     return log_files.serve(folder, stem, filename)
 
@@ -91,7 +91,7 @@ async def inzien_edit_form(request: Request, token: str) -> Response:
     fields = _indiener_fields(folder)
     if not fields:
         raise HTTPException(status_code=404, detail="pagina niet gevonden")
-    ctx = {"zaak": zaak.load(folder), "token": token, "error": None, "fields": fields}
+    ctx = {"zaak": zaken.load(folder), "token": token, "error": None, "fields": fields}
     return templates.TemplateResponse(request=request, name="inzien_bewerken.html", context=ctx)
 
 
@@ -107,9 +107,9 @@ async def inzien_edit(request: Request, token: str) -> Response:
     # key is never read. A field owning several disk keys contributes all of them.
     updates = {k: str(form.get(k, "")) for key, f in fields.items() for k in f.disk_keys(key)}
     try:
-        index_write.update_fields(folder, updates, by="indiener")
+        zaken.update_fields(folder, updates, by="indiener")
     except ValueError as e:
-        z = zaak.load(folder)
+        z = zaken.load(folder)
         z.frontmatter.update(updates)  # keep the indiener's submitted values on the form
         ctx = {"zaak": z, "token": token, "error": str(e), "fields": fields}
         return templates.TemplateResponse(

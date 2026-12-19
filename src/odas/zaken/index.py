@@ -19,7 +19,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from odas import audit, folder_store, schema, zaak
+from odas.zaken import audit, folder_store, schema, zaak
 
 
 def _now() -> str:

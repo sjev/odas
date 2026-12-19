@@ -14,7 +14,7 @@ from email.policy import default as email_policy
 from email.utils import getaddresses, parseaddr
 from pathlib import Path
 
-from odas import audit, config, htmltext, log_write, mailin_forward, quotes, schema, users, zaak
+from odas import config, htmltext, mailin_forward, quotes, users, zaken
 from odas.config import smtp
 
 log = logging.getLogger(__name__)
@@ -72,7 +72,7 @@ def _attachments(msg: EmailMessage, raw: bytes) -> list[tuple[str, bytes]]:
 
 
 def _held_ids(folder: Path) -> set[str]:
-    return {e.frontmatter.get("message_id") or "" for e in zaak.scan_log(folder)} - {""}
+    return {e.frontmatter.get("message_id") or "" for e in zaken.scan_log(folder)} - {""}
 
 
 def already_filed(folder: Path, message_id: str) -> bool:
@@ -85,7 +85,7 @@ def _answers_note(folder: Path, msg: EmailMessage) -> bool:
     answered = set(" ".join(msg.get_all("In-Reply-To", [])).split())
     return any(
         e.direction == "LOG" and e.frontmatter.get("message_id") in answered
-        for e in zaak.scan_log(folder)
+        for e in zaken.scan_log(folder)
     )
 
 
@@ -159,18 +159,18 @@ def file_message(folder: Path, direction: str, raw: bytes) -> Path | None:
     if already_filed(folder, values["message_id"]):
         log.info(f"Message already filed: ref={folder.name!r} message_id={values['message_id']!r}")
         # The copy did arrive, so the zaak says so even though it gains no entry.
-        audit.write(folder, f"e-mail al eerder ontvangen: {values['onderwerp']}", by=sender)
+        zaken.write(folder, f"e-mail al eerder ontvangen: {values['onderwerp']}", by=sender)
         return None
 
     # Only what this data dir declares: writing more would put keys on disk that
     # its own schema calls unknown.
-    declared = schema.log_fields()
+    declared = zaken.log_fields()
     fm = {k: v for k, v in values.items() if k in declared}
-    content = schema.dump(fm, body, declared)
+    content = zaken.dump(fm, body, declared)
     # The forwarder is the one who delivered it, so the trail names them, not the
     # correspondent the entry now carries.
     by = sender or "e-mail"
-    entry = log_write.create_log_entry(
+    entry = zaken.create_log_entry(
         folder,
         direction,
         datum or _day(at),
@@ -180,5 +180,5 @@ def file_message(folder: Path, direction: str, raw: bytes) -> Path | None:
         at=at,
         author=users.sender(by),
     )
-    audit.write(folder, f"e-mail vastgelegd ({direction}): {values['onderwerp']}", by=by)
+    zaken.write(folder, f"e-mail vastgelegd ({direction}): {values['onderwerp']}", by=by)
     return entry

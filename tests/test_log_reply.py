@@ -10,7 +10,8 @@ from pathlib import Path
 from conftest import GRANTEE, LEEG, TEAMLID, ZAAK, post_log
 from fastapi.testclient import TestClient
 
-from odas import mailin_store, zaak
+from odas import mailin_store
+from odas.zaken import zaak
 
 BASE = f"/zaken/{LEEG}"
 

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from odas import config, folder_store, schema
+from odas import config
 from odas.config import (
     Config,
     FlagField,
@@ -21,6 +21,7 @@ from odas.config import (
     default_type_name,
     type_fields,
 )
+from odas.zaken import folder_store, schema
 
 log = logging.getLogger(__name__)
 

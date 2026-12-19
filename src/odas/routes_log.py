@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 
-from odas import log_files, log_handlers, log_write, mail_source, mailin_store, trash, zaak
+from odas import log_files, log_handlers, mail_source, mailin_store, zaken
 from odas.forms import log_values
 from odas.templating import templates
 from odas.web_helpers import get_by, zaak_folder
@@ -15,7 +15,7 @@ from odas.web_helpers import get_by, zaak_folder
 router = APIRouter()
 
 
-def _entry_or_404(folder: Path, entry_name: str) -> zaak.LogEntry:
+def _entry_or_404(folder: Path, entry_name: str) -> zaken.LogEntry:
     entry = log_handlers.find_entry(folder, entry_name)
     if entry is None:
         raise HTTPException(status_code=404, detail="log-item niet gevonden")
@@ -50,7 +50,7 @@ async def log_create(
 @router.get("/zaken/{ref}/log/{entry_name}/bewerken", tags=["ui"])
 async def log_edit_form(request: Request, ref: str, entry_name: str) -> Response:
     folder = zaak_folder(request, ref)
-    raw = log_write.read_log_entry_raw(folder, entry_name)
+    raw = zaken.read_log_entry_raw(folder, entry_name)
     if raw is None:
         raise HTTPException(status_code=404, detail="log-item niet gevonden")
     return templates.TemplateResponse(
@@ -86,7 +86,7 @@ async def log_delete(request: Request, ref: str, entry_name: str) -> Response:
     entry = _entry_or_404(folder, entry_name)
     label = entry.frontmatter.get("onderwerp") or entry.name
 
-    trash.trash_log_entry(folder, entry_name)
+    zaken.trash_log_entry(folder, entry_name)
     log_handlers.audit_entry(folder, by, "verwijderd", entry.direction, label)
     return RedirectResponse(f"/zaken/{ref}", status_code=303)
 

@@ -12,8 +12,8 @@ import logging
 import os
 from pathlib import Path
 
-from odas import log_write
 from odas.config import Config
+from odas.zaken import log_write
 
 log = logging.getLogger(__name__)
 

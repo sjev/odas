@@ -7,8 +7,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from odas import schema, wetten, wetten_fetch
+from odas import wetten, wetten_fetch
 from odas.cli import app
+from odas.zaken import schema
 
 FIXTURES = Path(__file__).parent / "data" / "wetten_fixtures"
 SRU_RESPONSE = (FIXTURES / "sru_response.xml").read_text(encoding="utf8")

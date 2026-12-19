@@ -5,10 +5,11 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from odas import audit, config, folder_store, schema, zaak
+from odas import config
 from odas.config import Config, ReplyTokenField, all_types, intake_type, type_fields, type_prefix
-from odas.folder_store import write_text_atomic
-from odas.naming import mint_ref, slugify
+from odas.zaken import audit, folder_store, schema, zaak
+from odas.zaken.folder_store import write_text_atomic
+from odas.zaken.naming import mint_ref, slugify
 
 log = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ def create_zaak(
     by: str = "indiener",
 ) -> zaak.Zaak:
     """Create a zaak of the public-intake type. `values` are its declared disk keys."""
-    from odas import log_write
+    from odas.zaken import log_write
 
     soort = intake_type()
     ref = mint_ref(type_prefix(soort))

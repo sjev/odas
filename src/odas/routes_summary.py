@@ -12,7 +12,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 
-from odas import ai, documents, zaak
+from odas import ai, zaken
 from odas.web_helpers import get_by, require_team, zaak_folder
 
 router = APIRouter()
@@ -20,10 +20,10 @@ router = APIRouter()
 ADDRESS = "/zaken/{ref}/log/{entry_name}/bijlage/{filename}/samenvatting"
 
 
-def _one_document(folder: Path, entry_name: str, filename: str) -> documents.Document:
+def _one_document(folder: Path, entry_name: str, filename: str) -> zaken.Document:
     """The row this address names. The entry is part of it, so a repeated
     filename in another entry is a different document, never this one."""
-    for row in ai.with_state(documents.documents_of(folder, zaak.load(folder))):
+    for row in ai.with_state(zaken.documents_of(folder, zaken.load(folder))):
         if row.entry == entry_name and row.name == filename:
             return row
     raise HTTPException(status_code=404, detail="document niet gevonden")

@@ -15,8 +15,8 @@ from conftest import LEEG, ZAAK, post_log, token_of, write_config
 from fastapi.testclient import TestClient
 from test_overzicht import MARK, row_of
 
-from odas import zaak
 from odas.config.config import Config
+from odas.zaken import zaak
 
 LATER = "2026-07-01"  # after every log entry in the example data
 

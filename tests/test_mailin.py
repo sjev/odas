@@ -30,7 +30,7 @@ import pytest
 from conftest import LEEG, fake_users, use_example_data, use_mailin
 from fastapi.testclient import TestClient
 
-from odas import zaak
+from odas.zaken import zaak
 
 JURIST = "m.dekker@veenwacht.example.nl"
 
