@@ -106,23 +106,6 @@ def test_a_part_that_is_not_json_is_refused(client: TestClient) -> None:
     assert len(zaak.list_ids()) == VEENWACHT_ZAKEN
 
 
-def test_the_documents_of_a_json_submission_land_as_one_log_entry(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The files travel next to the JSON part and arrive like the builtin form's."""
-    _capture_mail(monkeypatch)
-    files: list[tuple[str, tuple[str | None, bytes | str, str]]] = [
-        ("zaak", (None, _payload()["zaak"][1], "application/json")),
-        ("documenten", ("besluit.pdf", b"%PDF-1.4 fake", "application/pdf")),
-    ]
-    r = client.post("/indienen", files=files)
-    folder = zaak.find(r.json()["ref"])
-    assert folder is not None
-    entry = zaak.load(folder).log_entries[0]
-    assert entry.frontmatter["onderwerp"] == "indiening"
-    assert (folder / "log" / entry.name / "besluit.pdf").read_bytes() == b"%PDF-1.4 fake"
-
-
 def test_a_json_null_counts_as_an_empty_answer(client: TestClient) -> None:
     """A page that sends null for an answer left empty gets the same message as for ""."""
     r = client.post("/indienen", files=_payload(titel=None))

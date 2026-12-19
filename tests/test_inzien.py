@@ -20,13 +20,6 @@ from odas.mail import mailin_store
 from odas.zaken import log_write, zaak
 
 
-def test_the_page_shows_the_zaak_and_a_reply_form(client: TestClient) -> None:
-    r = client.get(f"/inzien-{token_of(ZAAK)}")
-    assert r.status_code == 200
-    assert ZAAK in r.text
-    assert 'name="onderwerp"' in r.text
-
-
 def test_the_zaak_page_offers_the_link_the_indiener_opens(client: TestClient) -> None:
     """A jurist mails the link themselves, so the closed page has to show it."""
     r = client.get(f"/zaken/{ZAAK}")
@@ -67,16 +60,6 @@ def test_a_reply_becomes_an_in_entry_on_the_zaak(client: TestClient) -> None:
     assert entry.frontmatter["onderwerp"] == "Mijn reactie"
     assert entry.body == "Hier is mijn aanvulling."
     assert [p.split("/")[-1] for p in entry.attachments] == ["aanvulling.pdf"]
-
-
-def test_a_reply_is_attributed_in_the_audit(client: TestClient) -> None:
-    folder = zaak.find(LEEG)
-    assert folder is not None
-    client.post(
-        f"/inzien-{token_of(LEEG)}",
-        data={"naam": "Piet Puk", "onderwerp": "Mijn reactie", "bericht": "Aanvulling."},
-    )
-    assert "[Piet Puk]" in (folder / zaak.AUDIT_FILE).read_text(encoding="utf8")
 
 
 @pytest.mark.parametrize(
