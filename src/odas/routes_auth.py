@@ -10,27 +10,25 @@ from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse, Response
 
 from odas import config
-from odas.auth import (
+from odas.access import (
     COOKIE_NAME,
     NEXT_COOKIE_NAME,
     PROFILE_COOKIE_NAME,
     STATE_COOKIE_NAME,
     STATE_MAX_AGE,
-    create_state_cookie,
-    set_session_cookies,
-    verify_state_cookie,
-)
-from odas.config import Config, demo
-from odas.config import oidc as oidc_settings
-from odas.oidc import (
     build_auth_url,
+    create_state_cookie,
     exchange_code,
     get_jwks,
     get_oidc_config,
     is_team_member,
     pkce_pair,
+    set_session_cookies,
     verify_id_token,
+    verify_state_cookie,
 )
+from odas.config import Config, demo
+from odas.config import oidc as oidc_settings
 from odas.templating import templates
 
 log = logging.getLogger(__name__)

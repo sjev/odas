@@ -18,7 +18,7 @@ from fastapi import HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import config, forms, log_reply, mail, mail_sent, mailin_store, users, zaken
+from odas import access, config, forms, log_reply, mail, mail_sent, mailin_store, zaken
 from odas.config import mailin_address
 from odas.forms import read_uploads
 from odas.templating import templates
@@ -106,7 +106,7 @@ async def send_entry(
             attachments,
             reply_to=mailin_address(ref),
             cc=cc,
-            from_name=users.display_name(by),
+            from_name=access.display_name(by),
         )
     except mail.MailError as e:
         raise mail.MailError(f"Versturen is niet gelukt: {e} De tekst staat er nog.") from e
@@ -165,7 +165,7 @@ async def handle_log_create(
                     content,
                     attachments=docs,
                     by=by,
-                    author=users.sender(by),
+                    author=access.sender(by),
                 )
         except ValueError as e:
             error = str(e)

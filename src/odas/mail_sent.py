@@ -15,7 +15,7 @@ import logging
 from email.message import EmailMessage
 from pathlib import Path
 
-from odas import mailin_store, users, zaken
+from odas import access, mailin_store, zaken
 
 log = logging.getLogger(__name__)
 
@@ -62,7 +62,7 @@ def file_sent(
         content,
         attachments=[proof(msg), *(attachments or [])],
         by=by,
-        author=users.sender(by),
+        author=access.sender(by),
     )
     audit_sent(folder, values, direction, by)
     log.info(f"Mail filed: ref={folder.name!r} entry={entry.name!r} to={values.get('aan', '')!r}")

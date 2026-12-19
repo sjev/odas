@@ -10,7 +10,7 @@ import yaml
 from conftest import use_config, write_config
 from fastapi import FastAPI
 
-from odas.middleware import AuthMiddleware
+from odas.access.middleware import AuthMiddleware
 
 
 def _paths(app: FastAPI) -> set[str]:

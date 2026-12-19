@@ -26,6 +26,7 @@ from conftest import (
     ZAAK_FOLDER,
     fake_directory,
     fake_users,
+    set_load_users,
     token_of,
     use_example_data,
     write_config,
@@ -47,7 +48,7 @@ def test_the_session_token_round_trips_the_email_and_nothing_else(
     """The cookie proves one thing: which account this browser holds. Access is a
     separate question, asked of the directory on every request."""
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
-    from odas.auth import create_session_token, verify_session_token
+    from odas.access.auth import create_session_token, verify_session_token
 
     result = verify_session_token(create_session_token("jan@example.org"))
     assert result == {"email": "jan@example.org"}
@@ -58,14 +59,14 @@ def test_an_unsigned_token_is_no_session(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bad: str
 ) -> None:
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
-    from odas.auth import verify_session_token
+    from odas.access.auth import verify_session_token
 
     assert verify_session_token(bad) is None
 
 
 def test_team_membership_derives_from_the_configured_oidc_group() -> None:
     """One group decides one boolean. Everyone else gets in through a zaak's toegang."""
-    from odas.oidc import is_team_member
+    from odas.access.oidc import is_team_member
 
     team = "veenwacht_team"
     assert is_team_member([team], team)
@@ -163,8 +164,8 @@ def test_a_signed_in_user_with_no_grant_sees_an_empty_list(
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     fake_users(monkeypatch, others=("nobody@example.org",))
+    from odas.access.auth import COOKIE_NAME, create_session_token
     from odas.app import create_app
-    from odas.auth import COOKIE_NAME, create_session_token
 
     with TestClient(create_app()) as c:
         c.cookies.set(COOKIE_NAME, create_session_token("nobody@example.org"))
@@ -198,8 +199,8 @@ def test_an_unreachable_directory_never_serves_the_previous_user_list(
 ) -> None:
     """When pocket-id cannot be reached the app says so, instead of showing who
     held access the last time it answered."""
-    from odas import pocketid
-    from odas.users import User
+    from odas.access import pocketid
+    from odas.access.users import User
 
     first = [User(first_name="Tess", last_name="Berg", email="tess@example.org", is_team=True)]
     answered = [first]
@@ -223,13 +224,13 @@ def test_leaving_the_team_group_takes_effect_on_the_very_next_request(
     The session they already hold carries no answer, so there is nothing to wait out."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
+    from odas.access.auth import COOKIE_NAME, create_session_token
+    from odas.access.users import User
     from odas.app import create_app
-    from odas.auth import COOKIE_NAME, create_session_token
-    from odas.users import User
 
     email = "tess@example.org"
     directory = [User(first_name="Tess", last_name="Berg", email=email, is_team=True)]
-    monkeypatch.setattr("odas.users.load_users", lambda: list(directory))
+    set_load_users(monkeypatch, lambda: list(directory))
 
     with TestClient(create_app()) as c:
         c.cookies.set(COOKIE_NAME, create_session_token(email))
@@ -246,13 +247,13 @@ def test_an_unreachable_directory_answers_503_rather_than_an_empty_desk(
     emptying the list would read as data loss, which is the worse lie."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
+    from odas.access.auth import COOKIE_NAME, create_session_token
     from odas.app import create_app
-    from odas.auth import COOKIE_NAME, create_session_token
 
     def unreachable() -> list[object]:
         raise ConnectionError("pocket-id unreachable")
 
-    monkeypatch.setattr("odas.users.load_users", unreachable)
+    set_load_users(monkeypatch, unreachable)
 
     with TestClient(create_app()) as c:
         c.cookies.set(COOKIE_NAME, create_session_token("tess@example.org"))
@@ -275,7 +276,7 @@ def test_a_token_link_still_opens_while_the_directory_is_down(
     def unreachable() -> list[object]:
         raise ConnectionError("pocket-id unreachable")
 
-    monkeypatch.setattr("odas.users.load_users", unreachable)
+    set_load_users(monkeypatch, unreachable)
 
     with TestClient(create_app()) as c:
         r = c.get(f"/inzien-{token}")
@@ -289,7 +290,7 @@ def test_a_data_dir_that_declares_no_directory_simply_lists_nobody(
     """Not configured and not reachable are different answers. A deployment that
     never had a user directory is not having an outage."""
     use_example_data("veenwacht", tmp_path, monkeypatch)  # declares an oidc issuer, carries no key
-    from odas import pocketid
+    from odas.access import pocketid
 
     assert pocketid.list_users() == []
 
@@ -301,8 +302,8 @@ def test_a_local_run_without_sign_in_never_asks_the_directory(
     directory refuses this machine. The dev user is the only person offered."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.setenv("ODAS_TEST_MODE", "1")
-    from odas import pocketid
-    from odas.users import User
+    from odas.access import pocketid
+    from odas.access.users import User
 
     def refused() -> list[User]:
         raise RuntimeError("403 Forbidden")
@@ -321,7 +322,7 @@ def test_the_editor_opens_when_the_directory_holds_an_account_without_an_email(
 ) -> None:
     """One address-less account in pocket-id must not close the edit form for
     everybody. The colleagues who do have an address are still offered."""
-    from odas import pocketid
+    from odas.access import pocketid
 
     fake_directory(
         tmp_path,
@@ -334,7 +335,7 @@ def test_the_editor_opens_when_the_directory_holds_an_account_without_an_email(
         },
         {"firstName": "Kiosk", "lastName": None, "email": None, "userGroups": []},
     )
-    monkeypatch.setattr("odas.users.load_users", pocketid.list_users)  # read the wire, not a stub
+    set_load_users(monkeypatch, pocketid.list_users)  # read the wire, not a stub
 
     r = client.get(f"/zaken/{ZAAK}/bewerken")
     assert r.status_code == 200
@@ -346,8 +347,8 @@ def test_a_directory_change_shows_up_on_the_very_next_read(
 ) -> None:
     """Nothing is remembered between calls, so a colleague added in pocket-id is
     there immediately and one removed is gone immediately."""
-    from odas import pocketid
-    from odas.users import User
+    from odas.access import pocketid
+    from odas.access.users import User
 
     directory = [User(first_name="Tess", last_name="Berg", email="tess@example.org")]
     monkeypatch.setattr(pocketid, "_fetch_users", lambda: list(directory))
@@ -372,8 +373,8 @@ def test_a_directory_change_shows_up_on_the_very_next_read(
 def test_team_membership_is_answered_from_the_directory(
     monkeypatch: pytest.MonkeyPatch, email: str, expected: bool
 ) -> None:
-    from odas import pocketid, users
-    from odas.users import User
+    from odas.access import pocketid, users
+    from odas.access.users import User
 
     # Faked at the pocket-id call itself, so the question travels the real path:
     # is_team -> load_users -> pocketid.list_users.
@@ -393,12 +394,12 @@ def test_an_unreachable_directory_makes_team_membership_unanswerable(
 ) -> None:
     """The question is not answered "no". A removed grant and an outage must not
     look the same to the caller."""
-    from odas import users
+    from odas.access import users
 
     def unreachable() -> list[users.User]:
         raise ConnectionError("pocket-id unreachable")
 
-    monkeypatch.setattr("odas.users.load_users", unreachable)
+    set_load_users(monkeypatch, unreachable)
     with pytest.raises(ConnectionError):
         users.is_team("tess@example.org")
 
@@ -412,7 +413,7 @@ def test_an_unreachable_directory_makes_team_membership_unanswerable(
 
 def test_a_team_member_may_view_any_zaak(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     use_example_data("veenwacht", tmp_path, monkeypatch)
-    from odas import access
+    from odas.access import access
 
     folder = zaak.find(UNGRANTED)
     assert folder is not None
@@ -425,7 +426,7 @@ def test_a_grantee_may_view_only_a_zaak_that_names_them(
 ) -> None:
     """The `toegang:` field is the grant, so one viewer gets opposite answers."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
-    from odas import access
+    from odas.access import access
 
     granted, ungranted = zaak.find(ZAAK), zaak.find(UNGRANTED)
     assert granted is not None and ungranted is not None
@@ -438,7 +439,7 @@ def test_a_signed_in_user_with_no_grant_may_view_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     use_example_data("veenwacht", tmp_path, monkeypatch)
-    from odas import access
+    from odas.access import access
 
     folder = zaak.find(ZAAK)
     assert folder is not None
@@ -450,7 +451,7 @@ def test_an_anonymous_viewer_may_view_nothing(
 ) -> None:
     """An empty toegang list and an empty email must never meet and match."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
-    from odas import access
+    from odas.access import access
 
     folder = zaak.find(UNGRANTED)  # its toegang: field is empty
     assert folder is not None
@@ -460,14 +461,14 @@ def test_an_anonymous_viewer_may_view_nothing(
 
 @pytest.mark.parametrize("is_team", [True, False])
 def test_only_a_team_member_may_create_a_zaak(is_team: bool) -> None:
-    from odas import access
+    from odas.access import access
 
     assert access.may_create(access.Viewer(email="x@example.org", is_team=is_team)) is is_team
 
 
 def test_an_edit_is_attributed_to_the_signed_in_email() -> None:
     """The audit line names one identity, the same one the access rule reads."""
-    from odas import access
+    from odas.access import access
 
     assert access.actor(access.Viewer(email=GRANTEE)) == GRANTEE
     assert access.actor(access.Viewer(email="j.jansen@example.org", is_team=True)) == (

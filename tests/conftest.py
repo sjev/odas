@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import email
 import shutil
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from email.message import EmailMessage
 from email.policy import default as email_policy
 from pathlib import Path
@@ -128,6 +128,12 @@ def use_analytics(
     write_config(tmp_path, config)
 
 
+def set_load_users(monkeypatch: pytest.MonkeyPatch, load: Callable[[], list[Any]]) -> None:
+    """Replace the directory lookup. `users` reads it in its module, pages off `odas.access`."""
+    monkeypatch.setattr("odas.access.users.load_users", load)
+    monkeypatch.setattr("odas.access.load_users", load)
+
+
 def fake_users(monkeypatch: pytest.MonkeyPatch, *emails: str, others: tuple[str, ...] = ()) -> None:
     """Stand in for pocket-id: these addresses are the accounts that exist.
 
@@ -137,13 +143,13 @@ def fake_users(monkeypatch: pytest.MonkeyPatch, *emails: str, others: tuple[str,
     Every deployment has a directory, so the client fixtures install one by
     default: without it the pages that list people cannot be rendered at all.
     """
-    from odas.users import User
+    from odas.access.users import User
 
     def person(email: str, is_team: bool) -> User:
         return User(first_name="T", last_name=email.split("@")[0], email=email, is_team=is_team)
 
     people = [person(e, True) for e in emails] + [person(e, False) for e in others]
-    monkeypatch.setattr("odas.users.load_users", lambda: people)
+    set_load_users(monkeypatch, lambda: people)
 
 
 class _FakeResp:
@@ -181,7 +187,9 @@ def fake_directory(
     declare an `oidc.issuer`; the key is written here.
     """
     write_secrets(tmp_path, {"pocket_id_api_key": "k"})
-    monkeypatch.setattr("odas.pocketid.httpx.Client", lambda **kw: _FakeClient({"data": accounts}))
+    monkeypatch.setattr(
+        "odas.access.pocketid.httpx.Client", lambda **kw: _FakeClient({"data": accounts})
+    )
 
 
 def use_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **org: Any) -> Path:
@@ -299,8 +307,8 @@ def grantee_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     fake_users(monkeypatch, TEAMLID, others=(GRANTEE,))
 
+    from odas.access.auth import COOKIE_NAME, create_session_token
     from odas.app import create_app
-    from odas.auth import COOKIE_NAME, create_session_token
 
     with TestClient(create_app()) as c:
         c.cookies.set(COOKIE_NAME, create_session_token(GRANTEE))

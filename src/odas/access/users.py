@@ -34,7 +34,7 @@ def load_users() -> list[User]:
         # directory refuses a caller it does not know. The dev user is the team.
         return [User(first_name="Test", last_name="User", email="test@example.com", is_team=True)]
 
-    from odas import pocketid  # lazy: avoids import cycle with pocketid
+    from odas.access import pocketid  # lazy: avoids import cycle with pocketid
 
     return pocketid.list_users()
 

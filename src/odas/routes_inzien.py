@@ -8,7 +8,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import log_files, users, zaken
+from odas import access, log_files, zaken
 from odas.config import public_fields
 from odas.forms import read_uploads
 from odas.templating import templates
@@ -63,7 +63,7 @@ async def reply_submit(
         values["bericht"],
         attachments=docs,
         by=by,
-        author=users.sender(by),
+        author=access.sender(by),
     )
     zaken.write(folder, f"reactie ontvangen: {values['onderwerp']}", by=by)
     return RedirectResponse(f"/inzien-{token}?sent=1#success-banner", status_code=303)

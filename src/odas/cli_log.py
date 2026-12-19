@@ -26,7 +26,7 @@ def add(
     """File a log entry, and print the name it was filed under."""
     from datetime import date
 
-    from odas import users, zaken
+    from odas import access, zaken
     from odas.log_handlers import audit_entry
     from odas.zaken import parse_raw
 
@@ -42,7 +42,7 @@ def add(
             datum or date.today().isoformat(),
             raw,
             by=by,
-            author=users.sender(by),
+            author=access.sender(by),
         )
     except ValueError as e:
         raise typer.BadParameter(str(e)) from e

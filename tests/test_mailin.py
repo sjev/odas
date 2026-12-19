@@ -27,7 +27,7 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 import pytest
-from conftest import LEEG, fake_users, use_example_data, use_mailin
+from conftest import LEEG, fake_users, set_load_users, use_example_data, use_mailin
 from fastapi.testclient import TestClient
 
 from odas.zaken import zaak
@@ -229,7 +229,7 @@ def test_mail_is_filed_while_the_account_list_is_down(
     def unreachable() -> list[object]:
         raise ConnectionError("pocket-id unreachable")
 
-    monkeypatch.setattr("odas.users.load_users", unreachable)
+    set_load_users(monkeypatch, unreachable)
 
     assert capture.deliver(f"{LEEG}@odas.example.nl", _sent_message()).startswith("250")
 

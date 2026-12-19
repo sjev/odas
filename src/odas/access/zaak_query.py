@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from odas import access, zaken
+from odas import zaken
+from odas.access import access
 
 
 def visible(v: access.Viewer) -> list[zaken.Zaak]:

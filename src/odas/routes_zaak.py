@@ -9,16 +9,7 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import RedirectResponse, Response, StreamingResponse
 
-from odas import (
-    access,
-    handleiding,
-    log_reply,
-    overview,
-    zaak_columns,
-    zaak_query,
-    zaak_text,
-    zaken,
-)
+from odas import access, handleiding, log_reply, overview, zaak_columns, zaak_text, zaken
 from odas.config import all_types, default_type_name, type_label
 from odas.templating import templates
 from odas.web_helpers import get_by, require_team, zaak_folder
@@ -39,7 +30,7 @@ async def index(request: Request) -> Response:
     q = request.query_params.get("q", "")
     sort = request.query_params.get("sort", "")
     # One folder scan feeds both the rows and the counts, so the counts follow the box.
-    accessible = zaak_query.visible(access.of(request))
+    accessible = access.visible(access.of(request))
     found = overview.narrow(accessible, q=q, sort=sort)
     soort = overview.open_soort(found, picked)
     fixed = {k: v for k, v in {"soort": picked, "sort": sort}.items() if v}

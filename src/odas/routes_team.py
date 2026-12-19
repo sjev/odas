@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 from fastapi.responses import Response
 
-from odas import users
+from odas import access
 from odas.config import Config
 from odas.templating import templates
 from odas.web_helpers import require_admin, require_team
@@ -41,5 +41,5 @@ async def team_page(request: Request) -> Response:
     return templates.TemplateResponse(
         request=request,
         name="team.html",
-        context={"users": users.load_users()},
+        context={"users": access.load_users()},
     )

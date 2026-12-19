@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from odas import PACKAGE_DIR
+from odas.access import AuthMiddleware
 from odas.config import (
     Config,
     FlagField,
@@ -20,7 +21,6 @@ from odas.config import (
     setup_logging,
     startup_banner,
 )
-from odas.middleware import AuthMiddleware
 from odas.routes_admin import router as admin_router
 from odas.routes_api import router as api_router
 from odas.routes_auth import router as auth_router

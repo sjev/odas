@@ -11,7 +11,7 @@ from pathlib import Path
 
 from fastapi import Request
 
-from odas import access, ai, config, handleiding, log_reply, users, zaken
+from odas import access, ai, config, handleiding, log_reply, zaken
 from odas.config import ToegangField, ZakenField, declared_key
 
 __all__ = [
@@ -40,7 +40,7 @@ def public_view(z: zaken.Zaak) -> zaken.Zaak:
 
 def edit_context(z: zaken.Zaak) -> dict[str, object]:
     """Behandelaar/toegang dropdown data, for the editor."""
-    all_users = users.load_users()
+    all_users = access.load_users()
     selected = z.toegang
     known = {u.email.lower() for u in all_users}
     return {
@@ -160,7 +160,7 @@ def zaak_context(
         else mail_footer(
             z.ref,
             f"{base}/inzien-{token}" if token else "",
-            users.display_name(access.actor(access.of(request))),
+            access.display_name(access.actor(access.of(request))),
         ),
         "log_known": "" if public else log_reply.known_addresses(z),
         "fields": z.fields,

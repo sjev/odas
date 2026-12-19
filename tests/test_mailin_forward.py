@@ -11,7 +11,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 import pytest
-from conftest import LEEG, fake_users, use_example_data, use_mailin
+from conftest import LEEG, fake_users, set_load_users, use_example_data, use_mailin
 
 from odas import log_reply, mailin_store
 from odas.zaken import zaak
@@ -142,7 +142,7 @@ def test_a_forward_from_a_colleague_keeps_its_own_headers_while_the_directory_is
     def unreachable() -> list[object]:
         raise ConnectionError("pocket-id unreachable")
 
-    monkeypatch.setattr("odas.users.load_users", unreachable)
+    set_load_users(monkeypatch, unreachable)
 
     entry = _filed(folder, _attached(TEAMLID))
 

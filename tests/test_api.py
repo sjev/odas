@@ -4,9 +4,10 @@ import base64
 from pathlib import Path
 
 import pytest
+from conftest import set_load_users
 from fastapi.testclient import TestClient
 
-from odas.users import User
+from odas.access.users import User
 
 
 def test_team_page_lists_pocketid_users(
@@ -16,7 +17,7 @@ def test_team_page_lists_pocketid_users(
         User("Anna", "Bakker", "anna@example.nl", is_team=True),
         User("Marie", "Smit", "marie@example.nl", is_team=False),
     ]
-    monkeypatch.setattr("odas.users.load_users", lambda: fake)
+    set_load_users(monkeypatch, lambda: fake)
     r = client.get("/team")
     assert r.status_code == 200
     assert "Anna" in r.text
@@ -30,7 +31,7 @@ def test_list_users_flags_the_team_group_and_keeps_everyone_else(
     from conftest import fake_directory, use_example_data
 
     use_example_data("veenwacht", tmp_path, monkeypatch)  # payload uses the Veenwacht group names
-    import odas.pocketid as pocketid
+    from odas.access import pocketid
 
     fake_directory(
         tmp_path,
@@ -66,7 +67,7 @@ def test_an_account_without_an_email_address_is_not_in_the_directory(
     from conftest import fake_directory, use_example_data
 
     use_example_data("veenwacht", tmp_path, monkeypatch)
-    import odas.pocketid as pocketid
+    from odas.access import pocketid
 
     fake_directory(
         tmp_path,

@@ -7,8 +7,8 @@ import logging
 import httpx2 as httpx
 
 from odas import config
+from odas.access.users import User
 from odas.config import oidc
-from odas.users import User
 
 log = logging.getLogger(__name__)
 

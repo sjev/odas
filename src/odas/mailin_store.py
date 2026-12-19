@@ -14,7 +14,7 @@ from email.policy import default as email_policy
 from email.utils import getaddresses, parseaddr
 from pathlib import Path
 
-from odas import config, htmltext, mailin_forward, quotes, users, zaken
+from odas import access, config, htmltext, mailin_forward, quotes, zaken
 from odas.config import smtp
 
 log = logging.getLogger(__name__)
@@ -101,7 +101,7 @@ def ours(sender: str) -> bool:
     if sender == parseaddr(smtp().sender)[1].lower():
         return True
     try:
-        return users.is_team(sender)
+        return access.is_team(sender)
     except Exception:
         log.warning(f"Directory unreachable, forward kept as sent: from={sender!r}")
         return False
@@ -178,7 +178,7 @@ def file_message(folder: Path, direction: str, raw: bytes) -> Path | None:
         attachments=files,
         by=by,
         at=at,
-        author=users.sender(by),
+        author=access.sender(by),
     )
     zaken.write(folder, f"e-mail vastgelegd ({direction}): {values['onderwerp']}", by=by)
     return entry

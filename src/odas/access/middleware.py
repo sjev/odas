@@ -11,8 +11,8 @@ from starlette.responses import PlainTextResponse, RedirectResponse, Response
 from starlette.routing import Match
 from starlette.types import ASGIApp
 
-from odas import users
-from odas.auth import (
+from odas.access import users
+from odas.access.auth import (
     COOKIE_NAME,
     PROFILE_COOKIE_NAME,
     read_profile_cookie,

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from email.utils import getaddresses
 
-from odas import users
+from odas import access
 from odas.zaken import LogEntry, Zaak
 
 log = logging.getLogger(__name__)
@@ -35,7 +35,7 @@ def known_addresses(z: Zaak) -> str:
     """
     own = [z.frontmatter.get(k) or "" for k, f in z.fields.items() if f.type == "email"]
     try:
-        team = [u.email for u in users.load_users() if u.is_team]
+        team = [u.email for u in access.load_users() if u.is_team]
     except Exception:
         log.warning("Directory unreachable, send check marks every colleague")
         team = []
