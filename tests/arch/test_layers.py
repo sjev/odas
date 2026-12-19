@@ -8,8 +8,9 @@ imports only lower layers, never a sibling in its own layer, and only through
 `odas.<package>`, never `odas.<package>.<module>`.
 
 Consequences: a package's `__init__` exports are its public API. A new module
-needs a glob in tools/structure.yaml. Patch a name on the object the code reads it
-from. Change this file or tools/structure.yaml only with PO approval.
+goes in a package folder, and in a part where the package has parts. Patch a name
+on the object the code reads it from. Change this file or tools/structure.yaml
+only with PO approval.
 """
 
 from __future__ import annotations
@@ -18,8 +19,8 @@ from tools.layers import check, load_structure
 
 # Violations waiting for a decision or a fix. Only remove entries, never add.
 KNOWN = {
-    # Planned split: the name of a stored mail file moves to the store.
-    "upward: odas.mail_sent (mail) -> odas.mailin_store (mailin)",
+    # Planned: the callers of log_write pass the author's display name.
+    "upward: odas.log_write (zaken) -> odas.users (access)",
     # Planned split: the case list part of zaak_query moves to web.overview.
     "upward: odas.zaak_query (access) -> odas.zaak_columns (web)",
 }

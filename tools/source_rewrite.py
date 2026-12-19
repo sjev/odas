@@ -69,14 +69,16 @@ def rewrite_from(node: ast.ImportFrom, move: Move, deep_ok: bool) -> tuple[list[
     if base != TOP:
         return [], []
     kept = []
-    deep = []
+    deep: dict[str, list[str]] = {}  # new parent module -> aliases, e.g. odas.web.core
     renamed = []
     needs_package = False
     for alias in node.names:
-        if f"{TOP}.{alias.name}" not in move.modules:
+        old = f"{TOP}.{alias.name}"
+        if old not in move.modules:
             kept.append(alias_text(alias))
         elif deep_ok:
-            deep.append(alias_text(alias))
+            parent = move.modules[old].rpartition(".")[0]
+            deep.setdefault(parent, []).append(alias_text(alias))
         else:
             # Another package reads the module's names off the package instead.
             needs_package = True
@@ -88,8 +90,8 @@ def rewrite_from(node: ast.ImportFrom, move: Move, deep_ok: bool) -> tuple[list[
     if needs_package and move.package not in kept:
         kept.append(move.package)
     statements = [import_line(TOP, kept)] if kept else []
-    if deep:
-        statements.append(import_line(move.package_module, deep))
+    for parent, aliases in deep.items():
+        statements.append(import_line(parent, aliases))
     return statements, renamed
 
 

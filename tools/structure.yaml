@@ -1,174 +1,31 @@
-# The structure of src/odas: packages, their layer order, and one job per module.
+# The structure of src/odas: its packages, their layer order, and the job of each.
 # Accepted by the PO on 2026-12-19. tools/layers.py reads it and tests/arch enforces it.
-# Change it only with PO approval.
-# A module marked `# new` does not exist yet: it is a planned split.
+# Change it only with PO approval. A module says its own job in its docstring.
 
 # Top down. A package imports only packages in a lower layer, never a sibling.
 layers:
   - [cli]
   - [web]
-  - [mailin]
   - [mail, wetten, ai]
   - [access]
-  - [store]
-  - [identity]
+  - [zaken]
   - [config]
 
-# Stays in the top package.
-root:
-  __main__: Run the command line as `python -m odas`.
-
 packages:
-  cli:
-    about: The `odas` command line. Each module is one verb group.
-    modules:
-      cli: The entry point. Wires the verb groups and runs `serve` and `mailin`.
-      cli_config: The data dir set-up verbs. `init`, `upgrade`, `config show`, `config check`, `mail test`.  # new
-      cli_agent: The `info` and `agent init` verbs. Which volume this is and what it holds.
-      cli_zaak: The case verbs. `list`, `show` and `check`.
-      cli_log: The `log add` verb. File a log entry from a terminal.
-      cli_clean: The `clean-log` verb. Remove quoted mail chains from stored entries.
-      cli_documents: The `index` verbs. Document text and summaries of the cases.
-      cli_summaries: The `index summarize` and `index summary` verbs.
-      cli_wetten: The `wetten` verbs. Add, update and list tracked laws.  # new
-      cli_demo: The `demo` verbs. Seed and empty the public demonstration.
-      progress: The progress bar of a long command.
-      demo_seed: Build the demo cases and fetch their law text.
-      demo_seed_cases: The demo's objection, dossier and meeting cases.
-      demo_seed_woo: The demo's Woo request, with an attachment and a summary.
-      demo_seed_pdf: The one PDF the demo carries.
-
+  cli: The `odas` command. Starts the web app and the mail listener.
   web:
-    about: The HTTP app. Routes, page context and templates.
-    modules:
-      app: Wire the FastAPI app. Mounts, middleware and routers.
-      server: Run the app with uvicorn.
-      templating: The Jinja2 environment. Filters and globals.
-      forms: Which fields a form shows, and what a submit holds.  # new
-      web_helpers: Who is asking and which case folder they address.
-      upload_log: Log one line per upload.
-      handleiding: The Dutch manual as text. The whole page or one section.
-      routes_handleiding: The manual page.
-      routes_auth: The login, callback and logout pages.
-      overview: The case list. Narrowing, order and tab counts.  # new
-      zaak_columns: The columns of the case list that a person picked.
-      routes_zaak: The case list, case page and export URLs.
-      zaak_view: The context of the case page.
-      zaak_text: A case as one Markdown text, to paste into an AI tool.
-      routes_zaak_edit: The case editor URLs.
-      edit_handlers: The case editor flow. Its context and its save.
-      routes_log: The log entry URLs.
-      log_handlers: The log entry flow. Create, edit and send.
-      log_reply: The reply form for a mail entry.
-      log_files: Serve one file of one log entry.
-      routes_summary: The URLs that start a summary and report its state.
-      routes_inzien: The pages of an `indiener`, opened with a token.
-      routes_intake: The public intake form.
-      intake_answers: What an intake submit holds, and what blocks it.
-      intake_guard: Refuse bots, mail abuse and unknown file types at intake.
-      routes_wetten: The law pages. Index, table of contents, article.
-      routes_team: The team page and the log tails.
-      routes_admin: The admin page. Test mail, autoreply, backups.
-      routes_api: The JSON API for the import agent.
-
-  mailin:
-    about: Capture inbound mail as log entries. Runs as its own process.
-    modules:
-      mailin_server: The SMTP listener. Holds no policy.
-      mailin: Decide what happens to a message that a case address receives.
-      mailin_store: File a received message as a log entry, with its original bytes.
-      mailin_forward: Read the letter out of a forwarded message.
-      quotes: Remove the quoted earlier message from a reply.
-      htmltext: Plain text from an HTML mail part.
-      mail_source: A stored message as a person reads it.
-
-  mail:
-    about: Send mail and file what was sent.
-    modules:
-      mail: Compose a message from a template.
-      mail_transport: Deliver a message over SMTP.
-      mail_sent: File a sent message as a log entry.
-      autoreply: The holiday autoreply. Its text and when it answers.
-
-  wetten:
-    about: Local copies of law text.
-    modules:
-      wetten_fetch: Fetch a law from the government register and split it into articles.  # new
-      wetten: Write, update and list the tracked laws on disk.
-      wetten_read: Read the tracked laws. Table of contents, article, search.
-
-  ai:
-    about: Summaries of documents by a language model.
-    modules:
-      ai: Ask the configured model.
-      summary_jobs: The summaries that run now. In memory only.
-
-  access:
-    about: Who you are and what you may open. The application layer.
-    modules:
-      auth: The session and its cookies.
-      oidc: The OIDC login with pocket-id. Discovery, PKCE, token checks.  # new
-      middleware: Refuse a request without a valid session.
-      access: The access rule. Who may open, create and edit a case.
-      zaak_query: The read scope. Which cases a viewer may see.
-
-  store:
-    about: The cases on disk. Every read and write of a case folder.
-    modules:
-      folder_store: Find, list and write the files of a record folder.
-      naming: Mint ids, refs, slugs and file names.
-      schema: Read and write frontmatter, and validate it against the declared fields.
-      zaak: The case model, read from `index.md` and `log/`.
-      zaak_check: Validate every case on disk.  # new
-      zaak_create: Create a case folder.
-      index_write: Change the fields of a case's `index.md`.
-      log_write: Write and change log entries.
-      audit: Append to and read the audit trail.
-      trash: Move a case or entry to the `prullenbak`.
-      documents: List the documents of a case and extract their text.
-      index: The text and summary files beside each document.
-      search: The search box grammar. Terms and quoted phrases.  # new
-      backup: One encrypted zip of the whole data dir.
-
-  identity:
-    about: The people. The user directory from pocket-id, or the declared demo users.
-    modules:
-      users: The user model and lookups by address.
-      pocketid: Read the users from pocket-id.
-
-  config:
-    about: The data dir. Where it is, what it declares, and its layout version.
-    modules:
-      config: Where things are on disk, and the two environment variables.
-      configload: Find and read `config.yaml`.
-      settings: The typed sections of `config.yaml`.
-      appconfig: The questions the code asks the configuration.
-      appsecrets: Read `secrets.yaml`.
-      typeregistry: Resolve the `types:` registry into fields.
-      fields:
-        __init__: The field kinds by name.
-        base: The contract every field kind implements.
-        basic: The kinds that are only a widget choice.
-        flag: The `flag` kind. The work waits for the team.
-        latlon: The `latlon` kind. A place.
-        soort: The `soort` kind. The type of a case.
-        status: The `status` kind. Where a case stands.
-        termijn: The `termijn` kind. A legal deadline.
-        toegang: The `toegang` kind. Who may open a case.
-        token: The token kinds, including the `/inzien-<token>` capability.
-        user: The `user` kind. A team member.
-        zaken: The `zaken` kind. What makes a case a dossier.
-      clock: The time in the organisation's time zone.
-      logging: Set up logging and print the startup banner.
-      dataversion: Check that the data dir layout matches this app.
-      migrations:
-        __init__: Run the steps that bring a data dir to the current layout.
-        migrate_experts_to_toegang: Layout 4 to 5. `experts` becomes `toegang`.
-        migrate_mail_capture: Layout 5 to 6. Capture mail instead of sending it.
-        migrate_summaries_to_zaak: Layout 6 to 7. Summaries move into the case.
-        migrate_text_to_zaak: Layout 7 to 8. Document text moves beside the document.
-        migrate_token_to_file: Layout 8 to 9. The reply token moves to its own file.
-        migrate_stamp_gewijzigd: Layout 9 to 10. Every record carries its last change.
-        migrate_columns_to_org: Layout 10 to 11. The organisation names its overview columns.
-        migrate_stamp_log_times: Layout 11 to 12. A log entry carries when it happened.
-        migrate_flag_unanswered: Layout 12 to 13. A case carries its own flag.
+    about: The pages and the JSON API.
+    parts:
+      core: The app, templates, forms, who is asking, the login pages.
+      zaken: The case list, case page, case editor and summaries.
+      log: Log entries. Create, edit, reply, send, serve files.
+      public: Pages without a login. The intake form and the `/inzien-` pages.
+      team: The team page and the admin page.
+      reference: The manual and the law pages.
+      api: The JSON API for the import agent.
+  mail: Mail in and out. Each message becomes a log entry.
+  wetten: Local copies of law text.
+  ai: Summaries of documents.
+  access: Who you are, and which cases you may open.
+  zaken: A case is a folder on disk.
+  config: The data dir. What the organisation declares, and its layout version.

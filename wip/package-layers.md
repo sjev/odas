@@ -1,7 +1,8 @@
 # Task: split src/odas into layer packages
 
-Status (2026-12-19): steps 1 and 2 are done. The PO accepted
-[`tools/structure.yaml`](../tools/structure.yaml). Next: step 3, the splits.
+Status (2026-12-19): steps 1 and 2 are done. The PO accepted a smaller
+[`tools/structure.yaml`](../tools/structure.yaml): 8 packages, and parts only in `web`.
+Next: step 3, the splits.
 Branch: `package-layers`. Every commit on it passes `inv ci`.
 
 ## Why
@@ -11,8 +12,11 @@ keep an overview. The fix is a boundary: packages whose `__init__` is the public
 
 ## Principles
 
-- **One source of truth.** `tools/structure.yaml` holds the packages, the layer order and
-  one job per module. The checker, the mover, the arch test and the docs read it.
+- **The PO owns two levels.** `tools/structure.yaml` holds the layer order, one job per
+  package and the parts of `web`. The checker, the mover, the arch test and the docs read it.
+- **A module states its own job** in the first line of its docstring. Nobody approves modules.
+- **Placement is tooling.** [`tools/placement.yaml`](../tools/placement.yaml) says where each
+  flat module goes. Delete it after the last move: then the folder is the place.
 - **Decisions are executable.** `tests/arch/test_layers.py` fails on a new violation.
 - **Decide first, then move.** Try an option with `uv run python -m tools.check_layers <yaml>`.
 - **The PO owns the structure.** Change `tools/structure.yaml` or `tests/arch/` only with
@@ -23,13 +27,15 @@ keep an overview. The fix is a boundary: packages whose `__init__` is the public
 
 | Decision | Why |
 |---|---|
+| The map has two levels: packages, and parts only inside `web`. | One head must hold it. |
 | `wetten` is its own package. | It is a separate feature with 9 names. |
-| `access` holds the session, OIDC, middleware, access rule and read scope. | Auth is not store. |
-| `identity` (`users`, `pocketid`) sits below `store`. | The store stamps the author's name. |
-| `mailin` (inbound, own process) splits from `mail` (outbound). | Two processes, two jobs. |
+| `access` holds the session, OIDC, middleware, users, access rule and read scope. | Auth is not the store. |
+| `log_write` takes the author's display name from its caller. | Then `zaken` needs no users. |
+| `mail` holds inbound and outbound mail. `cli` starts the listener. | Two processes need two entry points, not two packages. |
+| The store package is `zaken`. | A name on disk stays Dutch, like `wetten`. |
 | Page code lives in `web`: `zaak_text`, `zaak_columns`, `log_reply`, the case list. | Only pages use it. |
-| `schema` is in `store`; `progress` is in `cli`. | No config module uses `schema`. |
-| The structure is a YAML tree. Every module has one job. | The PO reads it as the map. |
+| `schema` is in `zaken`; `progress` is in `cli`. | No config module uses `schema`. |
+| No import rule between the parts of `web`. | The parts help to find code; they are no boundary. |
 
 ## Steps
 
@@ -48,13 +54,16 @@ keep an overview. The fix is a boundary: packages whose `__init__` is the public
    | `cli_wetten` | `cli` | the `wetten` verbs. `check` goes to `cli_zaak`. |
    | `wetten_fetch` | `wetten` | `fetch`, the XML helpers, `Article`, `Law` |
 
-   Also: `RAW_NAME` moves from `mailin_store` to `log_write`; `write_text_atomic` moves
-   from `naming` to `folder_store`. Then the checker shows 0 violations: empty `KNOWN`.
+   Also: `log_write` takes the author's display name, and its callers pass it;
+   `write_text_atomic` moves from `naming` to `folder_store`. Then the checker shows
+   0 violations: empty `KNOWN`.
    CLI verbs must stay identical: `odas config show` still works.
-4. **Moves**, bottom up, one commit each: `config`, `identity`, `store`, `access`, `wetten`,
-   `mail`, `mailin`, `web`, `cli`. Run `uv run python -m tools.move <package>`.
-5. **Docs.** `tools/surface.py` lists package exports, routes and CLI verbs, and renders the
-   structure tree with each job. `ARCHITECTURE.md` links to it; update its Shape diagram.
+4. **Moves**, bottom up, one commit each: `config`, `zaken`, `access`, `wetten`, `mail`,
+   `web`, `cli`. Run `uv run python -m tools.move <package>`. It writes one `__init__` per
+   part of `web`, with the part's job. Then delete `tools/placement.yaml`.
+5. **Docs.** `tools/surface.py` lists package exports, routes and CLI verbs. It renders the
+   structure, and the module tree with each docstring's first line. `ARCHITECTURE.md` links
+   to it; update its Shape diagram.
 
 Later, in a separate plan: redesign the store API to fewer than 30 names.
 
@@ -69,6 +78,8 @@ Behaviour changes. URLs, CLI verbs and the disk layout stay identical.
 - **The mover** needs a clean tree. Undo a run with `git reset --hard`. It prints warnings
   for a bare module use or a local name equal to the package name: fix those by hand.
   Expect this for `config`, which is often a local variable.
+- **A trial move of `web` passed the import rewrite** but fails on the `zaak_query` →
+  `zaak_columns` cycle. The `overview` split removes it: splits before moves.
 - **Export clashes stop the mover.** Known: `find` (`backup`, `zaak`), `TEMPLATE` (`appsecrets`,
   `configload`), `Field` (`appconfig`, `fields`). Rename at the source first, one commit.
   `fields.X` and `fields.flag.X` are the same object: import from `fields` before moving `config`.

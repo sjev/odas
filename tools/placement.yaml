@@ -1,0 +1,120 @@
+# Where each flat module of src/odas moves: a package, or a part of web.
+# Tooling for wip/package-layers.md, not structure. Delete it after the last move:
+# then the folder a module sits in is its place.
+# A module marked `# new` does not exist yet: it is a planned split.
+
+cli:
+  - cli
+  - cli_config  # new
+  - cli_agent
+  - cli_zaak
+  - cli_log
+  - cli_clean
+  - cli_documents
+  - cli_summaries
+  - cli_wetten  # new
+  - cli_demo
+  - progress
+  - demo_seed
+  - demo_seed_cases
+  - demo_seed_woo
+  - demo_seed_pdf
+
+web.core:
+  - app
+  - server
+  - templating
+  - forms  # new
+  - web_helpers
+  - upload_log
+  - routes_auth
+
+web.zaken:
+  - routes_zaak
+  - overview  # new
+  - zaak_columns
+  - zaak_view
+  - zaak_text
+  - routes_zaak_edit
+  - edit_handlers
+  - routes_summary
+
+web.log:
+  - routes_log
+  - log_handlers
+  - log_reply
+  - log_files
+
+web.public:
+  - routes_intake
+  - intake_answers
+  - intake_guard
+  - routes_inzien
+
+web.team:
+  - routes_team
+  - routes_admin
+
+web.reference:
+  - handleiding
+  - routes_handleiding
+  - routes_wetten
+
+web.api:
+  - routes_api
+
+mail:
+  - mail
+  - mail_transport
+  - mail_sent
+  - autoreply
+  - mailin_server
+  - mailin
+  - mailin_store
+  - mailin_forward
+  - quotes
+  - htmltext
+  - mail_source
+
+wetten:
+  - wetten_fetch  # new
+  - wetten
+  - wetten_read
+
+access:
+  - auth
+  - oidc  # new
+  - middleware
+  - access
+  - zaak_query
+  - users
+  - pocketid
+
+zaken:
+  - folder_store
+  - naming
+  - schema
+  - zaak
+  - zaak_check  # new
+  - zaak_create
+  - index_write
+  - log_write
+  - audit
+  - trash
+  - documents
+  - index
+  - search  # new
+  - backup
+
+config:
+  - config
+  - configload
+  - settings
+  - appconfig
+  - appsecrets
+  - typeregistry
+  - fields
+  - clock
+  - logging
+  - dataversion
+  - migrations

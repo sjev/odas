@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Move one layer package out of the flat src/odas, as tools/structure.yaml places it.
+"""Move one layer package out of the flat src/odas, as tools/placement.yaml places it.
 
 Run on a clean tree: `uv run python -m tools.move ai`. It runs `git mv`, writes
-the package `__init__.py`, rewrites imports, patch paths and the entry point,
-then sorts imports with ruff. A package that is already moved is left alone.
+the package `__init__.py` and one per part, rewrites imports, patch paths and the
+entry point, then sorts imports with ruff. A package that is already moved is left alone.
 Undo a run with `git reset --hard`: the clean tree check makes that safe.
 """
 
@@ -39,11 +39,28 @@ def flat_entries(package: str, structure: Structure) -> list[Path]:
     return found
 
 
-def new_path(path: Path, entries: list[Path], package: str) -> Path:
+def folder_of(entry: Path, structure: Structure) -> Path:
+    """The package folder, or its part folder, that a flat entry moves into."""
+    return PACKAGE_DIR.joinpath(*structure.place[entry.stem].split("."))
+
+
+def new_path(path: Path, entries: list[Path], structure: Structure) -> Path:
     for entry in entries:
         if path == entry or entry in path.parents:
-            return PACKAGE_DIR / package / path.relative_to(PACKAGE_DIR)
+            return folder_of(entry, structure) / path.relative_to(PACKAGE_DIR)
     return path
+
+
+def write_part_inits(package: str, structure: Structure) -> list[Path]:
+    """One `__init__.py` per part, holding the part's job from the structure."""
+    written = []
+    for part, job in structure.parts.get(package, {}).items():
+        folder = PACKAGE_DIR / package / part
+        folder.mkdir(exist_ok=True)
+        init = folder / "__init__.py"
+        init.write_text(f'"""{job}"""\n', encoding="utf8")
+        written.append(init)
+    return written
 
 
 def exports(package: str, structure: Structure) -> dict[str, list[str]]:
@@ -92,9 +109,9 @@ def main() -> None:
         sys.exit("the tree has changes: commit or stash them first")
     entries = flat_entries(package, structure)
     modules = {
-        name: f"{TOP}.{package}.{name.removeprefix(TOP + '.')}"
+        name: module_name(new_path(path, entries, structure), SRC)
         for name, path in module_files().items()
-        if new_path(path, entries, package) != path
+        if new_path(path, entries, structure) != path
     }
     move = Move(package=package, modules=modules)
     names = exports(package, structure)
@@ -109,18 +126,19 @@ def main() -> None:
         for warning in result.warnings:
             print(f"{path.relative_to(ROOT)}: {warning}")
         if result.changed:
-            rewritten[new_path(path, entries, package)] = result.text
+            rewritten[new_path(path, entries, structure)] = result.text
 
     (PACKAGE_DIR / package).mkdir()
+    part_inits = write_part_inits(package, structure)
     for entry in entries:
-        git("mv", str(entry), str(new_path(entry, entries, package)))
+        git("mv", str(entry), str(new_path(entry, entries, structure)))
     for path, text in rewritten.items():
         path.write_text(text, encoding="utf8")
     init = PACKAGE_DIR / package / "__init__.py"
     init.write_text(init_text(package, names, move), encoding="utf8")
     pyproject = ROOT / "pyproject.toml"
     pyproject.write_text(string_edit(pyproject.read_text(encoding="utf8"), move), encoding="utf8")
-    touched = [str(p) for p in [*rewritten, init]]
+    touched = [str(p) for p in [*rewritten, init, *part_inits]]
     subprocess.run(["ruff", "check", "--fix", "--select", "I", *touched], cwd=ROOT, check=True)
     subprocess.run(["ruff", "format", *touched], cwd=ROOT, check=True)
     git("add", "-A", "src", "tests", "scripts", "pyproject.toml")

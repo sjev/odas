@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Print the layer report for src/odas: violations, cross-package names, cycles.
 
-A dry run: it reads `tools/structure.yaml` and changes nothing. To try a design
-option, pass another yaml path. Run: `uv run python -m tools.check_layers [path]`.
+A dry run: it reads `tools/structure.yaml` and `tools/placement.yaml` and changes
+nothing. To try a design option, pass another structure yaml path. Run: `uv run python -m tools.check_layers [path]`.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ def planned_section(structure: Structure) -> list[str]:
     names = planned(structure)
     lines = [f"## Planned modules, not written yet ({len(names)})", ""]
     for name in names:
-        lines.append(f"- {structure.owner[name]}.{name}: {structure.job[name]}")
+        lines.append(f"- {structure.place[name]}.{name}")
     return [*lines, ""]
 
 

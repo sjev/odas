@@ -34,3 +34,13 @@ def test_a_module_inside_the_package_reads_its_sibling_by_full_path() -> None:
     source = "from odas.robot import summarize  # één\n"
     expected = "from odas.robot.robot import summarize  # één\n"
     assert rewrite_source(source, MOVE, deep_ok=True).text == expected
+
+
+def test_a_module_in_a_part_is_imported_from_its_part() -> None:
+    move = Move(
+        package="shop",
+        modules={"odas.till": "odas.shop.front.till", "odas.stock": "odas.shop.back.stock"},
+    )
+    source = "from odas import stock, till, zaak\n"
+    expected = "from odas import zaak\nfrom odas.shop.back import stock\nfrom odas.shop.front import till\n"
+    assert rewrite_source(source, move, deep_ok=True).text == expected
