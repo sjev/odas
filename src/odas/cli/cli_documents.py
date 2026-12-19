@@ -58,7 +58,7 @@ def sync(
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
     from odas import zaken
-    from odas.progress import Progress
+    from odas.cli.progress import Progress
 
     folders = _folders(ref)
     jobs = [(name, path) for name, folder in folders for path in zaken.files_of(folder)]

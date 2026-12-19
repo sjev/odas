@@ -285,9 +285,9 @@ def use_demo_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
-    monkeypatch.setattr("odas.demo_seed.fetch_wetten", fake_fetch_wetten)
+    monkeypatch.setattr("odas.cli.demo_seed.fetch_wetten", fake_fetch_wetten)
 
-    from odas import cli_demo
+    from odas.cli import cli_demo
     from odas.config.appconfig import get_config
 
     cli_demo.init()

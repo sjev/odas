@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from odas.demo_seed_cases import set_body
-from odas.demo_seed_pdf import BESLUIT, SAMENVATTING
+from odas.cli.demo_seed_cases import set_body
+from odas.cli.demo_seed_pdf import BESLUIT, SAMENVATTING
 
 
 def woo_verzoek(today: date, termijn_days: int) -> str:

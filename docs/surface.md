@@ -185,7 +185,7 @@ def write_one(document: Path, key: str, by: str) -> str:
     """Read the text beside it, ask the model, store what came back. Raises ValueError."""
 ```
 
-## odas/cli.py
+## odas/cli/cli.py
 
 Command-line interface for odas.
 
@@ -197,7 +197,7 @@ def mailin() -> None:
     """Receive mail on the zaak addresses and file it (SMTP daemon)."""
 ```
 
-## odas/cli_agent.py
+## odas/cli/cli_agent.py
 
 `odas info` and `odas agent init`: which volume this is, and what it carries.
 
@@ -210,7 +210,7 @@ def info() -> None:
     """Print where this command runs, which data dir it reads, and what is in it."""
 ```
 
-## odas/cli_clean.py
+## odas/cli/cli_clean.py
 
 `odas clean-log`: take the quoted chain out of the entries already on disk.
 
@@ -219,7 +219,7 @@ def clean_log(ref: str, write: bool, full: bool) -> None:
     """Report the quoted message in every mail entry, and cut it on --write."""
 ```
 
-## odas/cli_config.py
+## odas/cli/cli_config.py
 
 The data dir set-up verbs: `init`, `upgrade`, `config show`, `config check`, `mail`.
 
@@ -242,7 +242,7 @@ def mail_test(to: str) -> None:
     """Send one test message, to prove the transport from the machine that runs it."""
 ```
 
-## odas/cli_demo.py
+## odas/cli/cli_demo.py
 
 `odas demo init` and `odas demo reset`: seed and empty the public demonstration.
 
@@ -256,7 +256,7 @@ def init(force: bool) -> None:
     """Give this data dir the demo's schema, then seed it. Run once, at deploy."""
 ```
 
-## odas/cli_documents.py
+## odas/cli/cli_documents.py
 
 `odas index`: the text and the summaries of the documents of the zaken.
 
@@ -274,7 +274,7 @@ def text(ref: str, name: str) -> None:
     """Print the extracted text. This reads; it never writes and never calls a model."""
 ```
 
-## odas/cli_log.py
+## odas/cli/cli_log.py
 
 `odas log add`: file a log entry from a terminal.
 
@@ -284,7 +284,7 @@ def add(ref: str, source: str, direction: str, datum: str, by: str) -> None:
     """File a log entry, and print the name it was filed under."""
 ```
 
-## odas/cli_summaries.py
+## odas/cli/cli_summaries.py
 
 `odas index summarize` and `odas index summary`: the prose about a document.
 
@@ -298,7 +298,7 @@ def summary(ref: str, name: str, set_: str) -> None:
     """Print the summary of one document, or store one a person wrote themselves."""
 ```
 
-## odas/cli_wetten.py
+## odas/cli/cli_wetten.py
 
 The `wetten` verbs: add, update and list the laws a data dir tracks.
 
@@ -316,7 +316,7 @@ def wetten_list() -> None:
     """Show every law tracked in this data dir."""
 ```
 
-## odas/cli_zaak.py
+## odas/cli/cli_zaak.py
 
 `odas list`, `odas show` and `odas check`: the cases in a terminal.
 
@@ -332,6 +332,68 @@ def files(ref: str) -> None:
 
 def check() -> None:
     """Validate the zaken database; exit non-zero if any zaak has problems."""
+```
+
+## odas/cli/demo_seed.py
+
+Generate the demo's example zaken and fetch its law text, live.
+
+```python
+def build_zaken() -> None:
+    """Write the Woo-verzoek, the bezwaar, their dossier and one overleg into `zaken/`."""
+
+def fetch_wetten(wetten_dir: Path) -> None:
+    """Track the demo's laws, so the law pages and the seeded zaak have their law."""
+```
+
+## odas/cli/demo_seed_cases.py
+
+The demo's bezwaar and dossier, written through the app's own writers.
+
+```python
+def set_body(folder: Path, body: str) -> None:
+    """Replace the body, keeping the frontmatter the writers already canonicalised."""
+
+def bezwaar_kapvergunning(today: date, termijn_days: int) -> str:
+    """The bezwaar: a permit granted with no boomeffectanalyse attached."""
+
+def dossier_groenbeheer(woo_ref: str, bezwaar_ref: str) -> None:
+    """The dossier grouping both cases: same municipality, same street."""
+
+def overleg_werkverdeling() -> None:
+    """The internal discussion: a type with no indiener and no deadline."""
+```
+
+## odas/cli/demo_seed_pdf.py
+
+The one document the demo seed carries: a besluit with a real text layer.
+
+```python
+def make_pdf(lines: list[str]) -> bytes:
+    """A one-page PDF with a real text layer, so the documents page has text to show."""
+```
+
+## odas/cli/demo_seed_woo.py
+
+The Woo-verzoek: the demo's one case with an attachment and a summary.
+
+```python
+def woo_verzoek(today: date, termijn_days: int) -> str:
+    """The Woo-verzoek: a partial disclosure, one attachment, its own summary."""
+```
+
+## odas/cli/progress.py
+
+Progress feedback for long CLI commands, such as `odas index sync`.
+
+```python
+class Progress:
+    """Show `[i/total] label`. Use as a context manager."""
+    def __init__(self, total: int) -> None: ...
+    def update(self, label: str) -> None:
+        """Advance the count by one step and show its label."""
+    def warn(self, msg: str) -> None:
+        """Print a warning line without corrupting the live progress line."""
 ```
 
 ## odas/config/appconfig.py
@@ -1023,54 +1085,6 @@ def as_fields(value: Any) -> Any:
     """Expand every field in a section and default its label from the key."""
 ```
 
-## odas/demo_seed.py
-
-Generate the demo's example zaken and fetch its law text, live.
-
-```python
-def build_zaken() -> None:
-    """Write the Woo-verzoek, the bezwaar, their dossier and one overleg into `zaken/`."""
-
-def fetch_wetten(wetten_dir: Path) -> None:
-    """Track the demo's laws, so the law pages and the seeded zaak have their law."""
-```
-
-## odas/demo_seed_cases.py
-
-The demo's bezwaar and dossier, written through the app's own writers.
-
-```python
-def set_body(folder: Path, body: str) -> None:
-    """Replace the body, keeping the frontmatter the writers already canonicalised."""
-
-def bezwaar_kapvergunning(today: date, termijn_days: int) -> str:
-    """The bezwaar: a permit granted with no boomeffectanalyse attached."""
-
-def dossier_groenbeheer(woo_ref: str, bezwaar_ref: str) -> None:
-    """The dossier grouping both cases: same municipality, same street."""
-
-def overleg_werkverdeling() -> None:
-    """The internal discussion: a type with no indiener and no deadline."""
-```
-
-## odas/demo_seed_pdf.py
-
-The one document the demo seed carries: a besluit with a real text layer.
-
-```python
-def make_pdf(lines: list[str]) -> bytes:
-    """A one-page PDF with a real text layer, so the documents page has text to show."""
-```
-
-## odas/demo_seed_woo.py
-
-The Woo-verzoek: the demo's one case with an attachment and a summary.
-
-```python
-def woo_verzoek(today: date, termijn_days: int) -> str:
-    """The Woo-verzoek: a partial disclosure, one attachment, its own summary."""
-```
-
 ## odas/mail/autoreply.py
 
 The holiday autoreply: one message the team sets, sent back to whoever writes in.
@@ -1270,20 +1284,6 @@ def cut_at(body: str) -> int:
 
 def strip_quote(body: str) -> tuple[str, int]:
     """The body without the message it quotes, and how many lines that cost."""
-```
-
-## odas/progress.py
-
-Progress feedback for long CLI commands, such as `odas index sync`.
-
-```python
-class Progress:
-    """Show `[i/total] label`. Use as a context manager."""
-    def __init__(self, total: int) -> None: ...
-    def update(self, label: str) -> None:
-        """Advance the count by one step and show its label."""
-    def warn(self, msg: str) -> None:
-        """Print a warning line without corrupting the live progress line."""
 ```
 
 ## odas/web/api/routes_api.py

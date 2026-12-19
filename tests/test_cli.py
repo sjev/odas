@@ -9,7 +9,7 @@ import pytest
 from conftest import write_config
 from typer.testing import CliRunner
 
-from odas.cli import app
+from odas.cli.cli import app
 from odas.config import dataversion, migrations
 
 
@@ -315,7 +315,7 @@ def test_a_rule_of_dashes_opens_every_entry(
     """Two notes filed on one day stay two blocks, whatever headings their bodies carry."""
     from conftest import ZAAK, use_example_data
 
-    from odas import cli_zaak
+    from odas.cli import cli_zaak
 
     use_example_data("veenwacht", tmp_path, monkeypatch)
 

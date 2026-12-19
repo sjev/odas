@@ -5,7 +5,7 @@ from __future__ import annotations
 import typer
 
 # cli_summaries registers `summarize` and `summary` on the Typer cli_documents owns.
-from odas import (  # noqa: F401
+from odas.cli import (  # noqa: F401
     cli_agent,
     cli_clean,
     cli_config,

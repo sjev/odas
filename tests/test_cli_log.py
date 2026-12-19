@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from odas.cli import app
+from odas.cli.cli import app
 
 
 def test_an_entry_added_from_a_terminal_is_filed_and_named_in_the_audit_trail(

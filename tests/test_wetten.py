@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from odas.cli import app
+from odas.cli.cli import app
 from odas.wetten import wetten, wetten_fetch
 from odas.zaken import schema
 

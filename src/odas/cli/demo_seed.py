@@ -11,8 +11,8 @@ import random
 from datetime import date
 from pathlib import Path
 
-from odas import demo_seed_cases
-from odas.demo_seed_woo import woo_verzoek
+from odas.cli import demo_seed_cases
+from odas.cli.demo_seed_woo import woo_verzoek
 
 TERMIJN_DAYS = 21  # `cli_demo.reset` reads this back as the offset from today
 

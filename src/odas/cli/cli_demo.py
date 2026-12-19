@@ -17,7 +17,8 @@ from pathlib import Path
 
 import typer
 
-from odas import PACKAGE_DIR, demo_seed
+from odas import PACKAGE_DIR
+from odas.cli import demo_seed
 
 SEED = PACKAGE_DIR / "builtin" / "demo"
 

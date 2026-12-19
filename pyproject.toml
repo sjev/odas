@@ -34,7 +34,7 @@ dependencies = [
 ]
 
 [project.scripts]
-odas = "odas.cli:app"
+odas = "odas.cli.cli:app"
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]

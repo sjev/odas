@@ -265,7 +265,7 @@ def test_a_reset_puts_back_a_zaak_a_visitor_deleted(
     before = zaak.load(folder).frontmatter
     shutil.rmtree(folder)
 
-    from odas import cli_demo
+    from odas.cli import cli_demo
 
     cli_demo.reset()
 
@@ -287,7 +287,7 @@ def test_a_reset_keeps_what_the_visitor_never_touched(
     key = tmp_path / ".app" / ".secret_key"
     key.write_text("een-sleutel-die-moet-blijven", encoding="utf8")
 
-    from odas import cli_demo
+    from odas.cli import cli_demo
 
     cli_demo.reset()
 
@@ -306,7 +306,7 @@ def test_a_reset_moves_the_deadline_to_a_live_one(
 
     index_write.set_field(folder, "termijn_datum", "2019-01-01", by="demo")
 
-    from odas import cli_demo
+    from odas.cli import cli_demo
 
     cli_demo.reset()
 
@@ -323,9 +323,11 @@ def test_a_reset_asks_the_register_for_the_demo_wetten(
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     calls: list[Path] = []
-    monkeypatch.setattr("odas.demo_seed.fetch_wetten", lambda wetten_dir: calls.append(wetten_dir))
+    monkeypatch.setattr(
+        "odas.cli.demo_seed.fetch_wetten", lambda wetten_dir: calls.append(wetten_dir)
+    )
 
-    from odas import cli_demo
+    from odas.cli import cli_demo
     from odas.config.appconfig import get_config
 
     cli_demo.init()
@@ -338,7 +340,7 @@ def test_a_law_already_on_disk_is_not_fetched_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A reset refreshes no law that is already there. It fetches only the missing one."""
-    from odas import demo_seed
+    from odas.cli import demo_seed
     from odas.wetten import wetten, wetten_fetch
 
     fake_fetch_wetten(tmp_path)  # writes wetten/woo, nothing else

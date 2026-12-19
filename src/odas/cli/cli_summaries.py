@@ -12,7 +12,7 @@ from pathlib import Path
 
 import typer
 
-from odas.cli_documents import _documents, _one, app
+from odas.cli.cli_documents import _documents, _one, app
 
 
 @app.command()

@@ -340,7 +340,7 @@ def test_init_output_round_trips(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     """Generate-then-edit: what `odas init` writes must load back unchanged."""
     from typer.testing import CliRunner
 
-    from odas.cli import app as cli
+    from odas.cli.cli import app as cli
 
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
     (tmp_path / ".app" / "config.yaml").unlink(missing_ok=True)
@@ -447,7 +447,7 @@ def test_config_show_prints_the_configuration_the_data_dir_carries(
 ) -> None:
     from typer.testing import CliRunner
 
-    from odas.cli import app as cli
+    from odas.cli.cli import app as cli
 
     use_example_data("vms", tmp_path, monkeypatch)
     result = CliRunner().invoke(cli, ["config", "show"])
@@ -463,7 +463,7 @@ def test_config_check_rejects_a_broken_schema_file(
 ) -> None:
     from typer.testing import CliRunner
 
-    from odas.cli import app as cli
+    from odas.cli.cli import app as cli
 
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
     write_config(

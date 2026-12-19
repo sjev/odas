@@ -50,7 +50,7 @@ def test_init_writes_a_config_a_new_data_dir_can_work_with(
     """`odas init` is the only way a data dir gets its first schema."""
     from typer.testing import CliRunner
 
-    from odas.cli import app as cli
+    from odas.cli.cli import app as cli
 
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
     (tmp_path / ".app" / "config.yaml").unlink(missing_ok=True)
@@ -69,7 +69,7 @@ def test_init_refuses_to_overwrite_an_existing_schema(
     """The schema is the data dir's spec; clobbering it would orphan every zaak."""
     from typer.testing import CliRunner
 
-    from odas.cli import app as cli
+    from odas.cli.cli import app as cli
 
     use_config(tmp_path, monkeypatch, app_title="Eigen titel")
     before = (tmp_path / ".app" / "config.yaml").read_text(encoding="utf8")
