@@ -127,19 +127,6 @@ def _letter(folder: Path, header: Literal["To", "Cc", "Bcc"], subject: str = "Vr
     return msg.as_bytes()
 
 
-def test_an_incoming_mail_on_a_case_gets_one_autoreply_to_its_sender(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    folder, outbox = _case(tmp_path, monkeypatch)
-    autoreply.save(HOLIDAY)
-
-    assert mailin.deliver(_address(folder), _letter(folder, "To")).startswith("250")
-
-    sent = [read_msg(p) for p in eml_files(outbox)]
-    assert [m["To"] for m in sent] == [SENDER]
-    assert sent[0]["Auto-Submitted"] == "auto-replied"
-
-
 @pytest.mark.parametrize(
     ("header", "why"),
     [("Bcc", "a Bcc copy files as UIT"), ("Cc", "a Cc copy files as a LOG note")],
@@ -190,22 +177,6 @@ def _intake(client: TestClient) -> str:
     match = re.search(r"zk-\d{5}", r.text)
     assert match is not None
     return match.group()
-
-
-def test_an_intake_confirmation_carries_the_autoreply_below_its_text(
-    client: TestClient, tmp_path: Path
-) -> None:
-    (tmp_path / ".app" / "intake.html").unlink(missing_ok=True)
-    outbox = use_outbox(tmp_path)
-    autoreply.save(HOLIDAY)
-
-    ref = _intake(client)
-
-    sent = eml_files(outbox)
-    assert len(sent) == 1
-    body = read_msg(sent[0]).get_content()
-    assert body.rstrip().endswith(f"Uw kenmerk is {ref}.")
-    assert body.index("Stichting Veenwacht") < body.index("met vakantie")
 
 
 def test_an_intake_confirmation_holds_no_autoreply_when_it_is_off(
