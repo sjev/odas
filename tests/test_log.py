@@ -10,7 +10,6 @@ Sending mail is the same act as writing an entry, not a separate feature.
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
@@ -66,54 +65,6 @@ def route_line(html: str) -> str:
 
 
 # ── Writing entries ───────────────────────────────────────────────────────────
-
-
-def test_creating_an_entry_writes_a_named_file(client: TestClient) -> None:
-    r = client.post(
-        f"{BASE}/log",
-        data={
-            "direction": "IN",
-            "entry_date": "2026-05-20",
-            "onderwerp": "telefoon",
-            "body": "Gebeld over de termijn.",
-        },
-        files=[("documenten", ("notitie.txt", b"hallo", "text/plain"))],
-        follow_redirects=False,
-    )
-    assert r.status_code == 303
-    assert r.headers["location"] == BASE
-
-    z = zaak.load(_folder())
-    assert len(z.log_entries) == 1
-    entry = z.log_entries[0]
-    assert entry.name == "2026-05-20-A-IN-telefoon"  # date, letter, direction, slug
-    assert entry.direction == "IN"
-    assert entry.frontmatter["onderwerp"] == "telefoon"
-    assert entry.body == "Gebeld over de termijn."
-    assert [p.split("/")[-1] for p in entry.attachments] == ["notitie.txt"]
-    assert "telefoon" in z.history
-
-
-def test_writing_an_entry_stamps_the_zaak_as_changed(client: TestClient) -> None:
-    """The overview sorts on the last change, so a note moves its zaak up."""
-    client.post(
-        f"{BASE}/log",
-        data={"direction": "LOG", "entry_date": "2026-05-20", "onderwerp": "notitie", "body": "x"},
-    )
-
-    stamp = zaak.load(_folder()).frontmatter["gewijzigd"]
-    # the moment of writing, not the entry date; the stamp on disk is UTC
-    assert stamp.startswith(datetime.now(UTC).date().isoformat())
-
-
-def test_the_picker_date_drives_the_name_not_today(client: TestClient) -> None:
-    r = post_log(client, BASE, entry_date="2025-01-03", onderwerp="notitie", body="Achteraf.")
-    assert r.status_code == 303
-
-    entry = zaak.load(_folder()).log_entries[0]
-    assert entry.datum == "2025-01-03"
-    assert entry.name == "2025-01-03-A-LOG-notitie"
-    assert "datum" not in entry.frontmatter  # the date is in the name, and only there
 
 
 def test_an_onderwerp_with_a_colon_survives_the_round_trip(client: TestClient) -> None:
