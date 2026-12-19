@@ -15,6 +15,7 @@ from odas import (
     folder_store,
     handleiding,
     log_reply,
+    overview,
     trash,
     zaak,
     zaak_columns,
@@ -43,22 +44,22 @@ async def index(request: Request) -> Response:
     sort = request.query_params.get("sort", "")
     # One folder scan feeds both the rows and the counts, so the counts follow the box.
     accessible = zaak_query.visible(access.of(request))
-    found = zaak_query.narrow(accessible, q=q, sort=sort)
-    soort = zaak_query.open_soort(found, picked)
+    found = overview.narrow(accessible, q=q, sort=sort)
+    soort = overview.open_soort(found, picked)
     fixed = {k: v for k, v in {"soort": picked, "sort": sort}.items() if v}
     kept = {k: v for k, v in {"q": q, "sort": sort}.items() if v}
     tabs = [
         (name, label, count, "/zaken?" + urlencode({"soort": name, **kept}))
-        for name, label, count in zaak_query.tab_counts(accessible, found, chosen=soort)
+        for name, label, count in overview.tab_counts(accessible, found, chosen=soort)
     ]
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
-            "zaken": zaak_query.of_soort(found, soort),
+            "zaken": overview.of_soort(found, soort),
             "tabs": tabs if len(tabs) > 1 else [],
             "clear": f"/zaken?{urlencode(fixed)}".rstrip("?"),
-            "statuses": [value for value, _ in zaak_query.status_options()],
+            "statuses": [value for value, _ in overview.status_options()],
             "cols": zaak_columns.chosen(request.cookies.get(zaak_columns.COOKIE, "")),
             "candidates": zaak_columns.candidates(),
             "links": zaak_columns.headers({"soort": picked, "q": q}, sort),

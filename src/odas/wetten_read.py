@@ -14,7 +14,7 @@ from pathlib import Path
 
 from odas import schema, wetten
 from odas.config import Config
-from odas.zaak_query import terms
+from odas.search import terms
 
 _HOOFDSTUK = re.compile(r"^## (Hoofdstuk .+)$")
 _SECTIE = re.compile(r"^### (.+)$")

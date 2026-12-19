@@ -21,8 +21,6 @@ from tools.layers import check, load_structure
 KNOWN = {
     # Planned: the callers of log_write pass the author's display name.
     "upward: odas.log_write (zaken) -> odas.users (access)",
-    # Planned split: the case list part of zaak_query moves to web.overview.
-    "upward: odas.zaak_query (access) -> odas.zaak_columns (web)",
 }
 
 

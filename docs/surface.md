@@ -1469,6 +1469,30 @@ def verify_id_token(id_token: str, jwks_data: dict[str, Any], client_id: str, is
     """Decode and verify the OIDC ID token; return the claims dict."""
 ```
 
+## odas/overview.py
+
+The case list: narrowing by the search box, the order, and the tab counts.
+
+```python
+def status_options() -> list[tuple[str, str]]:
+    """(value, label) per status declared; empty when none is."""
+
+def narrow(zaken: list[zaak.Zaak], q: str, sort: str) -> list[zaak.Zaak]:
+    """Cut an already-scanned, access-filtered list by the box and the order."""
+
+def of_soort(zaken: list[zaak.Zaak], soort: str) -> list[zaak.Zaak]:
+    """One page's rows. Empty is every soort; `overig` is every retired one."""
+
+def soort_counts(zaken: list[zaak.Zaak], chosen: str) -> list[tuple[str, str, int]]:
+    """(soort, label, count) per soort that has zaken: the entries on offer."""
+
+def tab_counts(zaken: list[zaak.Zaak], found: list[zaak.Zaak], chosen: str) -> list[tuple[str, str, int]]:
+    """(soort, label, count) per tab. The unnarrowed list decides which tabs stand; the narrowed one only counts."""
+
+def open_soort(zaken: list[zaak.Zaak], picked: str) -> str:
+    """The tab the page opens on: the one a person picked, else the first with zaken."""
+```
+
 ## odas/pocketid.py
 
 Read team users from pocket-id (the single source of truth).
@@ -1783,6 +1807,15 @@ def undeclared(fm: dict[str, str], fields: dict[str, Field]) -> dict[str, str]:
 
 def validate(fm: dict[str, str], fields: dict[str, Field]) -> None:
     """Raise ValueError (Dutch) if a required field is empty or an enum value is unknown."""
+```
+
+## odas/search.py
+
+The search box grammar: terms, and quoted phrases that hold together.
+
+```python
+def terms(q: str) -> list[str]:
+    """Split the box into terms. Quotes hold a phrase together."""
 ```
 
 ## odas/server.py
@@ -2237,32 +2270,11 @@ def create_minimal(titel: str, soort: str, by: str) -> zaak.Zaak:
 
 ## odas/zaak_query.py
 
-The overview list: which zaken a viewer sees, narrowed how, in what order.
+The read scope: which cases a viewer may see. One folder scan per request.
 
 ```python
-def terms(q: str) -> list[str]:
-    """Split the box into terms. Quotes hold a phrase together."""
-
-def status_options() -> list[tuple[str, str]]:
-    """(value, label) per status declared; empty when none is."""
-
-def visible(v: access.Viewer, q: str, sort: str) -> list[zaak.Zaak]:
-    """The zaken this viewer may open, narrowed and ordered."""
-
-def narrow(zaken: list[zaak.Zaak], q: str, sort: str) -> list[zaak.Zaak]:
-    """Cut an already-scanned, access-filtered list by the box and the order."""
-
-def of_soort(zaken: list[zaak.Zaak], soort: str) -> list[zaak.Zaak]:
-    """One page's rows. Empty is every soort; `overig` is every retired one."""
-
-def soort_counts(zaken: list[zaak.Zaak], chosen: str) -> list[tuple[str, str, int]]:
-    """(soort, label, count) per soort that has zaken: the entries on offer."""
-
-def tab_counts(zaken: list[zaak.Zaak], found: list[zaak.Zaak], chosen: str) -> list[tuple[str, str, int]]:
-    """(soort, label, count) per tab. The unnarrowed list decides which tabs stand; the narrowed one only counts."""
-
-def open_soort(zaken: list[zaak.Zaak], picked: str) -> str:
-    """The tab the page opens on: the one a person picked, else the first with zaken."""
+def visible(v: access.Viewer) -> list[zaak.Zaak]:
+    """The zaken this viewer may open."""
 ```
 
 ## odas/zaak_text.py
