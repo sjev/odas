@@ -68,8 +68,8 @@ def _rebuild_zaken(target: Path) -> None:
     live data dir is never half-written. Safe only because `odas demo reset`
     always runs as its own process, never inside the running web server.
     """
-    from .appconfig import get_config
-    from .config import Config
+    from odas.appconfig import get_config
+    from odas.config import Config
 
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
@@ -93,7 +93,7 @@ def _rebuild_zaken(target: Path) -> None:
 @app.command("reset")
 def reset() -> None:
     """Put the seeded zaken back and throw away everything a visitor left."""
-    from .config import Config
+    from odas.config import Config
 
     config = Config()
     config.ensure_dirs()
@@ -109,8 +109,8 @@ def init(
     force: bool = typer.Option(False, help="Overwrite the existing schema."),
 ) -> None:
     """Give this data dir the demo's schema, then seed it. Run once, at deploy."""
-    from .appconfig import get_config
-    from .config import Config
+    from odas.appconfig import get_config
+    from odas.config import Config
 
     config = Config()
     config.ensure_dirs()

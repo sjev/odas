@@ -77,9 +77,9 @@ def _read(folder: Path, deleted: bool) -> list[Event]:
 
 def recent(limit: int) -> list[Event]:
     """Every zaak's trail, joined and newest first, cut to `limit` lines."""
-    config = Config()
+    cfg = Config()
     events = []
-    for root, deleted in ((config.zaken_dir, False), (config.prullenbak_dir, True)):
+    for root, deleted in ((cfg.zaken_dir, False), (cfg.prullenbak_dir, True)):
         for folder in sorted(root.glob("*")) if root.is_dir() else []:
             if folder.is_dir():
                 events += _read(folder, deleted)

@@ -63,12 +63,12 @@ async def login(request: Request, next: str = "/zaken", error: str = "") -> Resp
         return templates.TemplateResponse(
             request=request, name="login.html", context={"error": error}
         )
-    config = Config()
+    cfg = Config()
     secure = request.url.scheme == "https"
     if demo() is not None:
         return RedirectResponse("/zaken", status_code=303)  # a demo has no door to knock on
 
-    if config.test_mode:
+    if cfg.test_mode:
         response = RedirectResponse(url=_sanitize_next_url(next), status_code=303)
         set_session_cookies(
             response,

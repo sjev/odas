@@ -103,5 +103,8 @@ extend-immutable-calls = ["fastapi.File", "fastapi.Form"]  # FastAPI dependency-
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ARG001"]  # Allow unused arguments in tests
 
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"  # tools/move.py rewrites absolute imports only
+
 [tool.ruff.lint.isort]
 known-first-party = ["odas"]

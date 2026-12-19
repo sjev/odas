@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import typer
 
 if TYPE_CHECKING:
-    from .fields import Field
+    from odas.fields import Field
 
 app = typer.Typer(help="Inspect and validate the data dir's schema.", no_args_is_help=True)
 
@@ -32,8 +32,8 @@ def _fixup_dumped_fields(
 def _resolved_yaml() -> str:
     import yaml
 
-    from .appconfig import get_config
-    from .typeregistry import BASE_TYPE_SPECS
+    from odas.appconfig import get_config
+    from odas.typeregistry import BASE_TYPE_SPECS
 
     # sort_keys=False: declaration order is the field order, on disk and in the UI.
     # exclude_defaults: only what the config actually sets, so the output stays readable.
@@ -52,9 +52,9 @@ def _resolved_yaml() -> str:
 @app.command("show")
 def config_show() -> None:
     """Print the configuration this data dir carries, as the app understands it."""
-    from . import __version__
-    from .configload import config_path
-    from .dataversion import DATA_VERSION
+    from odas import __version__
+    from odas.configload import config_path
+    from odas.dataversion import DATA_VERSION
 
     typer.echo(f"# app={__version__}, layout={DATA_VERSION}, config: {config_path()}")
     typer.echo(_resolved_yaml())
@@ -62,8 +62,8 @@ def config_show() -> None:
 
 def _missing_credentials() -> list[str]:
     """Credentials a configured feature needs but the data dir does not carry."""
-    from .appconfig import get_config
-    from .appsecrets import get_secrets
+    from odas.appconfig import get_config
+    from odas.appsecrets import get_secrets
 
     config, secrets = get_config(), get_secrets()
     needed = {
@@ -78,8 +78,8 @@ def _missing_credentials() -> list[str]:
 @app.command("check")
 def config_check() -> None:
     """Validate the configuration without starting the server."""
-    from .appconfig import get_config
-    from .appsecrets import secrets_path
+    from odas.appconfig import get_config
+    from odas.appsecrets import secrets_path
 
     get_config()
     missing = _missing_credentials()
@@ -97,9 +97,9 @@ def init(
     """Give a new data dir its schema and an empty secrets file."""
     import os
 
-    from . import appsecrets
-    from .config import Config
-    from .configload import CONFIG_TEMPLATE
+    from odas import appsecrets
+    from odas.config import Config
+    from odas.configload import CONFIG_TEMPLATE
 
     config = Config()
     config.ensure_dirs()
@@ -129,8 +129,8 @@ def upgrade(
     The app does this itself at start. Run it by hand to read the plan first, or
     against a volume whose container is not running.
     """
-    from . import dataversion, migrations
-    from .configload import config_path
+    from odas import dataversion, migrations
+    from odas.configload import config_path
 
     data_dir = config_path().parent.parent
     version = dataversion.read_version()
@@ -142,9 +142,9 @@ def upgrade(
 
 def mail_test(to: str) -> None:
     """Send one test message, to prove the transport from the machine that runs it."""
-    from . import mail
-    from .appconfig import smtp
-    from .logging import setup_logging
+    from odas import mail
+    from odas.appconfig import smtp
+    from odas.logging import setup_logging
 
     setup_logging("app")  # the stack trace belongs in the log; the terminal gets the reason
 

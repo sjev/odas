@@ -139,7 +139,9 @@ def main() -> None:
     pyproject = ROOT / "pyproject.toml"
     pyproject.write_text(string_edit(pyproject.read_text(encoding="utf8"), move), encoding="utf8")
     touched = [str(p) for p in [*rewritten, init, *part_inits]]
-    subprocess.run(["ruff", "check", "--fix", "--select", "I", *touched], cwd=ROOT, check=True)
+    subprocess.run(
+        ["ruff", "check", "--fix", "--select", "I,RUF022", *touched], cwd=ROOT, check=True
+    )
     subprocess.run(["ruff", "format", *touched], cwd=ROOT, check=True)
     git("add", "-A", "src", "tests", "scripts", "pyproject.toml")
     print(f"moved {len(modules)} modules into odas.{package}, rewrote {len(rewritten)} files")

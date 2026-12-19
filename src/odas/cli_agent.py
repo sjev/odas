@@ -29,7 +29,7 @@ app = typer.Typer(
 @app.command()
 def init(force: bool = typer.Option(False, help="Overwrite what is already there.")) -> None:
     """Write this data dir's CLAUDE.md and its summarize skill."""
-    from .config import Config
+    from odas.config import Config
 
     root = Config().root
     targets = [(TEMPLATES / source, root / rel) for source, rel in FILES]
@@ -49,8 +49,8 @@ def init(force: bool = typer.Option(False, help="Overwrite what is already there
 
 def _layout_line() -> str:
     """What the app wants, what the folder declares, and whether they agree."""
-    from . import dataversion
-    from .configload import config_path
+    from odas import dataversion
+    from odas.configload import config_path
 
     want = dataversion.DATA_VERSION
     if not config_path().is_file():
@@ -64,7 +64,7 @@ def _layout_line() -> str:
 
 def _zaken_count() -> str:
     """Folders under zaken/, which needs no schema: it still counts a stale volume."""
-    from . import zaak
+    from odas import zaak
 
     try:
         return str(len(zaak.list_ids()))
@@ -76,10 +76,10 @@ def info() -> None:
     """Print where this command runs, which data dir it reads, and what is in it."""
     import os
 
-    from . import __version__
-    from .appsecrets import secrets_path
-    from .config import Config
-    from .configload import config_path
+    from odas import __version__
+    from odas.appsecrets import secrets_path
+    from odas.config import Config
+    from odas.configload import config_path
 
     root = Config().root
     source = "ODAS_DATA_DIR" if os.getenv("ODAS_DATA_DIR") else "cwd"

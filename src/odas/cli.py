@@ -27,7 +27,7 @@ def serve(
     """Run the FastAPI web server (uvicorn)."""
     import os
 
-    from . import server
+    from odas import server
 
     # A real data dir points the identity provider back at the deployed host, so
     # a local run has to answer for itself who is signed in.
@@ -38,9 +38,9 @@ def serve(
 
 def mailin() -> None:
     """Receive mail on the zaak addresses and file it (SMTP daemon)."""
-    from . import dataversion
-    from .logging import setup_logging
-    from .mailin_server import run
+    from odas import dataversion
+    from odas.logging import setup_logging
+    from odas.mailin_server import run
 
     setup_logging("mail")  # nobody watches this process: what it filed has to be on disk
     dataversion.ensure()

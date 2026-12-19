@@ -174,7 +174,7 @@ def files(ref: str = typer.Argument(..., help="The zaak to read")) -> None:
 
 def check() -> None:
     """Validate the zaken database; exit non-zero if any zaak has problems."""
-    from . import dataversion, zaak_check
+    from odas import dataversion, zaak_check
 
     dataversion.ensure()
     problems = zaak_check.check_all()

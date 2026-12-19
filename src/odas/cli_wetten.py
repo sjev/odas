@@ -10,8 +10,8 @@ app = typer.Typer(help="Manage cached law text in the data dir.", no_args_is_hel
 @app.command("add")
 def wetten_add(bwb_id: str, slug: str) -> None:
     """Fetch a law by its BWB-ID (e.g. BWBR0045754) and track it under this slug."""
-    from .config import Config
-    from .wetten import add
+    from odas.config import Config
+    from odas.wetten import add
 
     typer.echo(f"{slug}: {bwb_id} opzoeken in het register…")
     law = add(Config().wetten_dir, bwb_id, slug)
@@ -26,8 +26,8 @@ def wetten_update(
     slug: str = typer.Argument(None, help="Only this law; omit to refresh every tracked law."),
 ) -> None:
     """Refetch tracked law text to its current toestand."""
-    from .config import Config
-    from .wetten import tracked, update
+    from odas.config import Config
+    from odas.wetten import tracked, update
 
     root = Config().wetten_dir
     rows = {row["slug"]: row for row in tracked(root)}
@@ -47,8 +47,8 @@ def wetten_update(
 @app.command("list")
 def wetten_list() -> None:
     """Show every law tracked in this data dir."""
-    from .config import Config
-    from .wetten import tracked
+    from odas.config import Config
+    from odas.wetten import tracked
 
     root = Config().wetten_dir
     rows = tracked(root)

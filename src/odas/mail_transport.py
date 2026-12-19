@@ -49,47 +49,47 @@ def _to_folder(host: str, msg: EmailMessage, to: list[str]) -> Path:
     return path
 
 
-def _to_relay(config: SmtpSettings, msg: EmailMessage) -> str:
+def _to_relay(settings: SmtpSettings, msg: EmailMessage) -> str:
     """Hand the message to the relay. Returns "" when it took it, else the reason."""
     # The stdlib default context verifies neither name nor chain.
     context = ssl.create_default_context()
     try:
         # Port 465 is implicit TLS: the handshake comes before the greeting.
-        if config.port == 465:
+        if settings.port == 465:
             server: smtplib.SMTP = smtplib.SMTP_SSL(
-                config.host, config.port, timeout=TIMEOUT, context=context
+                settings.host, settings.port, timeout=TIMEOUT, context=context
             )
         else:
-            server = smtplib.SMTP(config.host, config.port, timeout=TIMEOUT)
+            server = smtplib.SMTP(settings.host, settings.port, timeout=TIMEOUT)
         with server:
             server.ehlo()  # the feature list stays empty until the greeting is answered
             encrypted = isinstance(server, smtplib.SMTP_SSL)
             if not encrypted and server.has_extn("starttls"):
                 server.starttls(context=context)
                 encrypted = True
-            if config.user and not encrypted:
-                return f"{config.host} biedt geen STARTTLS, dus het wachtwoord gaat niet mee."
-            if config.user:
-                server.login(config.user, appsecrets.require("smtp_pass"))
+            if settings.user and not encrypted:
+                return f"{settings.host} biedt geen STARTTLS, dus het wachtwoord gaat niet mee."
+            if settings.user:
+                server.login(settings.user, appsecrets.require("smtp_pass"))
             refused = server.send_message(msg)
     except Exception as e:
-        log.exception(f"Relay {config.host} did not take the message")
-        return f"{config.host} nam het bericht niet aan: {e}."
+        log.exception(f"Relay {settings.host} did not take the message")
+        return f"{settings.host} nam het bericht niet aan: {e}."
     # `smtplib` reports a partly refused message rather than raising on it.
-    return f"{config.host} weigerde: {', '.join(refused)}." if refused else ""
+    return f"{settings.host} weigerde: {', '.join(refused)}." if refused else ""
 
 
 def deliver(msg: EmailMessage, to: list[str]) -> None:
     """Put one built message on the wire. Raises `MailError` when it stayed."""
-    config = smtp()
-    if not config.host:
+    settings = smtp()
+    if not settings.host:
         raise MailError("Er is geen mailtransport ingesteld (smtp.host is leeg).")
 
-    if os.sep in config.host:  # a folder path, never a host name
-        path = _to_folder(config.host, msg, to)
+    if os.sep in settings.host:  # a folder path, never a host name
+        path = _to_folder(settings.host, msg, to)
         log.info(f"Email written: to={to!r} transport=disk path={path}")
         return
 
-    if reason := _to_relay(config, msg):
+    if reason := _to_relay(settings, msg):
         raise MailError(reason)
-    log.info(f"Email sent: to={to!r} subject={str(msg['Subject'])!r} host={config.host}")
+    log.info(f"Email sent: to={to!r} subject={str(msg['Subject'])!r} host={settings.host}")
