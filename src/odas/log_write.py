@@ -8,7 +8,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-from odas import clock, documents, schema, users, zaak
+from odas import clock, documents, schema, zaak
 from odas.index_write import parse_raw, set_flag
 from odas.naming import _parse_date, _safe_filename, next_letter, slugify, write_text_atomic
 
@@ -27,19 +27,6 @@ def _letters_on(log_dir: Path, name_date: str) -> set[str]:
     return taken
 
 
-def _author(by: str) -> str:
-    """The writer as a sender: `Naam <adres>`, or nothing when they are not a person.
-
-    A word like `systeem` or `api` is no address, so it stays off a key that holds
-    one. The name is taken here, at the write, because the directory can be down
-    when the entry is read back.
-    """
-    if "@" not in by:
-        return ""
-    name = users.display_name(by)
-    return f"{name} <{by}>" if name != by else by
-
-
 def _write_log_dir(
     folder: Path,
     name_date: str,
@@ -48,17 +35,19 @@ def _write_log_dir(
     fm: dict[str, str],
     body: str,
     attachments: list[tuple[str, bytes]] | None,
-    by: str = "",
     at: datetime | None = None,
+    author: str = "",
 ) -> Path:
     """Write a dated log entry; flat .md without attachments, dir+index.md with.
 
     `at` is the moment it happened: a message brings its own, a typed entry is now.
+    `author` is the writer as a sender, from `users.sender`. The caller looks the
+    name up: the store knows no people.
     """
     # A message brings its own sender; an entry a person types has none, so the
     # person who typed it is the sender.
     if "van" in schema.log_fields() and not fm.get("van"):
-        fm = {**fm, "van": _author(by)}
+        fm = {**fm, "van": author}
     fm = {**fm, "aangemaakt": clock.stamp(at)}
     log_dir = folder / "log"
     log_dir.mkdir(exist_ok=True)
@@ -103,10 +92,12 @@ def write_log_entry(
     attachments: list[tuple[str, bytes]] | None = None,
     by: str = "systeem",
     datum: str | None = None,
+    author: str = "",
 ) -> Path:
     """Write a log/ entry from explicit fields (used by intake's indiening entry).
 
     `datum` (JJJJ-MM-DD) sets the entry date; defaults to today when omitted.
+    `author` is the sender when the entry names none: see `_write_log_dir`.
     """
     # A data dir that never sends mail declares no `aan`, so writing one would put
     # a key on disk that its own schema calls unknown.
@@ -114,7 +105,7 @@ def write_log_entry(
     fm = {k: v for k, v in (("onderwerp", onderwerp), ("aan", aan)) if k in declared}
     name_date = _parse_date(datum or "")
     entry = _write_log_dir(
-        folder, name_date, direction, slugify(onderwerp), fm, body, attachments, by
+        folder, name_date, direction, slugify(onderwerp), fm, body, attachments, author=author
     )
     _flag(folder, direction, by)
     log.info(f"Log entry added: ref={folder.name!r} direction={direction!r} by={by!r}")
@@ -129,12 +120,14 @@ def create_log_entry(
     attachments: list[tuple[str, bytes]] | None = None,
     by: str = "unknown",
     at: datetime | None = None,
+    author: str = "",
 ) -> Path:
     """Write a log/ entry from a raw frontmatter+body editor (inline add form).
 
     Date and direction live in the name, so both come in as separate controls.
     Validates against `schema.log_fields()`, derives the slug from `onderwerp`. Raises
-    `ValueError` (Dutch) on bad input.
+    `ValueError` (Dutch) on bad input. `author` is the sender when the entry names
+    none: see `_write_log_dir`.
     """
     if direction not in zaak.DIRECTIONS:
         raise ValueError(f"Ongeldige richting: {direction}.")
@@ -142,7 +135,7 @@ def create_log_entry(
     fm, body = parse_raw(raw_text)
     schema.validate(fm, schema.log_fields())
     slug = slugify(fm.get("onderwerp", ""))
-    entry = _write_log_dir(folder, name_date, direction, slug, fm, body, attachments, by, at)
+    entry = _write_log_dir(folder, name_date, direction, slug, fm, body, attachments, at, author)
     _flag(folder, direction, by)
     log.info(f"Log entry added: ref={folder.name!r} direction={direction!r} by={by!r}")
     return entry

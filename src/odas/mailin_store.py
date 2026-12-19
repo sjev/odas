@@ -171,7 +171,14 @@ def file_message(folder: Path, direction: str, raw: bytes) -> Path | None:
     # correspondent the entry now carries.
     by = sender or "e-mail"
     entry = log_write.create_log_entry(
-        folder, direction, datum or _day(at), content, attachments=files, by=by, at=at
+        folder,
+        direction,
+        datum or _day(at),
+        content,
+        attachments=files,
+        by=by,
+        at=at,
+        author=users.sender(by),
     )
     audit.write(folder, f"e-mail vastgelegd ({direction}): {values['onderwerp']}", by=by)
     return entry

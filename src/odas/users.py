@@ -84,3 +84,16 @@ def account(email: str) -> User | None:
     if not target:
         return None  # an empty identity is no account, and needs no lookup
     return next((u for u in load_users() if u.email.lower() == target), None)
+
+
+def sender(by: str) -> str:
+    """The writer as a sender: `Naam <adres>`, or nothing when they are not a person.
+
+    A word like `systeem` or `api` is no address, so it stays off a key that holds
+    one. A log entry takes it at the write, because the directory can be down when
+    the entry is read back.
+    """
+    if "@" not in by:
+        return ""
+    name = display_name(by)
+    return f"{name} <{by}>" if name != by else by

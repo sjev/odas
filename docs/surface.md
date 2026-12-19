@@ -1074,10 +1074,10 @@ def known_addresses(z: Zaak) -> str:
 Write log/ entries: dated documents in/out or internal notes on a zaak or dossier.
 
 ```python
-def write_log_entry(folder: Path, direction: str, onderwerp: str, body: str, aan: str, attachments: list[tuple[str, bytes]] | None, by: str, datum: str | None) -> Path:
+def write_log_entry(folder: Path, direction: str, onderwerp: str, body: str, aan: str, attachments: list[tuple[str, bytes]] | None, by: str, datum: str | None, author: str) -> Path:
     """Write a log/ entry from explicit fields (used by intake's indiening entry)."""
 
-def create_log_entry(folder: Path, direction: str, datum: str, raw_text: str, attachments: list[tuple[str, bytes]] | None, by: str, at: datetime | None) -> Path:
+def create_log_entry(folder: Path, direction: str, datum: str, raw_text: str, attachments: list[tuple[str, bytes]] | None, by: str, at: datetime | None, author: str) -> Path:
     """Write a log/ entry from a raw frontmatter+body editor (inline add form)."""
 
 def entry_path(folder: Path, name: str) -> Path | None:
@@ -2011,6 +2011,9 @@ def is_team(email: str) -> bool:
 
 def account(email: str) -> User | None:
     """The directory's account for this address right now, or None when it has none."""
+
+def sender(by: str) -> str:
+    """The writer as a sender: `Naam <adres>`, or nothing when they are not a person."""
 ```
 
 ## odas/web_helpers.py

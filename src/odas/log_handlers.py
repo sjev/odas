@@ -177,6 +177,7 @@ async def handle_log_create(
                     content,
                     attachments=docs,
                     by=by,
+                    author=users.sender(by),
                 )
         except ValueError as e:
             error = str(e)

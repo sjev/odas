@@ -18,10 +18,7 @@ from __future__ import annotations
 from tools.layers import check, load_structure
 
 # Violations waiting for a decision or a fix. Only remove entries, never add.
-KNOWN = {
-    # Planned: the callers of log_write pass the author's display name.
-    "upward: odas.log_write (zaken) -> odas.users (access)",
-}
+KNOWN: set[str] = set()
 
 
 def test_every_import_follows_the_layer_order() -> None:
