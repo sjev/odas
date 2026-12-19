@@ -7,3 +7,5 @@
 - B3: a reply keeps the line that names the quoted sender when that name follows `schreef`.
   Dutch Gmail writes `Op vr 31 jul 2026 om 10:00 schreef Naam <adres>:`.
   Spec: `tests/spec/test_inbound_mail.py`. Cause: `ATTRIBUTION` in `src/odas/mail/quotes.py:21`.
+- No test covers the OIDC login callback in `src/odas/web/core/routes_auth.py`. `ODAS_TEST_MODE` skips it.
+  It calls 15 `access` names, one per protocol step. Add a test with a fake pocket-id before merging them into a few calls.
