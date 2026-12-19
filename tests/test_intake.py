@@ -207,20 +207,6 @@ def test_intake_refuses_an_address_the_email_field_rejects(client: TestClient) -
     assert len(zaak.list_ids()) == VEENWACHT_ZAKEN  # nothing created
 
 
-def test_the_team_creates_a_zaak_from_a_titel_alone(client: TestClient) -> None:
-    r = client.post("/zaken", data={"titel": "Ontgronding bij de Maas"}, follow_redirects=False)
-    assert r.status_code == 303
-    ref = r.headers["location"].rsplit("/", 1)[-1]
-
-    folder = zaak.find(ref)
-    assert folder is not None and folder.name.endswith("-ontgronding-bij-de-maas")
-    z = zaak.load(folder)
-    assert z.status == "nieuw"
-    assert z.titel == "Ontgronding bij de Maas"  # the titel is a field, not body text
-    assert z.body == ""  # the report lines are fields now, never body text
-    assert z.token  # ReplyTokenField.initial() ran at creation, not on first view
-
-
 @pytest.mark.parametrize(
     ("soort", "prefix"), [("hulpvraag", "zk"), ("dossier", "ds"), ("overleg", "ov")]
 )

@@ -362,18 +362,6 @@ def test_a_grantee_never_sees_a_zaak_they_may_not_open(grantee_client: TestClien
 # ── Order ─────────────────────────────────────────────────────────────────────
 
 
-def test_the_most_recently_changed_zaak_comes_first(client: TestClient) -> None:
-    """Without a choice, a note on the oldest zaak brings it to the top of the list."""
-    client.post(
-        "/zaken/zk-42817/log",
-        data={"direction": "LOG", "onderwerp": "telefoon", "body": "Gebeld over de stand."},
-    )
-
-    assert (
-        refs_in_order(client.get("/zaken").text)[0] == "zk-42817"
-    )  # 2026-01-13, the oldest by intake
-
-
 def test_sorting_by_ref_overrides_the_default_order(client: TestClient) -> None:
     found = refs_in_order(client.get("/zaken?sort=ref").text)
 

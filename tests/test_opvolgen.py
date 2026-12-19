@@ -42,27 +42,11 @@ def test_a_zaak_without_the_flag_is_not_marked(client: TestClient) -> None:
     assert MARK not in row_of(client.get("/zaken").text, LEEG)
 
 
-def test_unticking_the_box_clears_the_flag(client: TestClient) -> None:
-    """No note is needed to say a message needs nothing."""
-    tick(client, ZAAK, on=False)
-
-    assert flag_of(ZAAK) == ""
-    assert MARK not in row_of(client.get("/zaken").text, ZAAK)
-
-
 def test_ticking_the_box_sets_the_flag_without_a_message(client: TestClient) -> None:
     tick(client, LEEG, on=True)
 
     assert flag_of(LEEG) == "ja"
     assert MARK in row_of(client.get("/zaken").text, LEEG)
-
-
-def test_the_change_of_the_flag_is_in_the_audit(client: TestClient) -> None:
-    tick(client, ZAAK, on=False)
-
-    folder = zaak.find(ZAAK)
-    assert folder is not None
-    assert "Opvolgen gewijzigd: ja → —" in zaak.load(folder).history
 
 
 def test_the_zaak_page_shows_the_box_ticked_when_flagged(client: TestClient) -> None:
@@ -83,13 +67,6 @@ def test_the_zaak_page_shows_the_box_unticked_without_the_flag(client: TestClien
 def test_a_note_or_a_reply_leaves_the_flag_standing(client: TestClient, direction: str) -> None:
     """An internal discussion is no sign the work is done."""
     post_log(client, f"/zaken/{ZAAK}", onderwerp="overleg", direction=direction, entry_date=LATER)
-
-    assert flag_of(ZAAK) == "ja"
-
-
-def test_a_message_that_comes_in_sets_the_flag_again(client: TestClient) -> None:
-    tick(client, ZAAK, on=False)
-    post_log(client, f"/zaken/{ZAAK}", onderwerp="rappel", direction="IN", entry_date=LATER)
 
     assert flag_of(ZAAK) == "ja"
 

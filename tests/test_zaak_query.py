@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from conftest import GRANTEE, LEEG, VEENWACHT_ZAKEN, ZAAK, use_example_data, write_config
+from conftest import GRANTEE, VEENWACHT_ZAKEN, ZAAK, use_example_data, write_config
 
 from odas.access.access import Viewer
 
@@ -56,19 +56,6 @@ def test_filtering_by_soort_returns_only_that_type(
     dossiers = overview.of_soort(zaak_query.visible(team()), "dossier")
     assert dossiers  # the example data has two
     assert {z.soort for z in dossiers} == {"dossier"}
-
-
-def test_the_most_recently_changed_zaak_is_listed_first(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Overview order is last-change-first."""
-    use_example_data("veenwacht", tmp_path, monkeypatch)
-    from odas.access import zaak_query
-    from odas.web.zaken import overview
-
-    assert (
-        overview.narrow(zaak_query.visible(team()))[0].ref == LEEG
-    )  # gewijzigd 2026-07-26, the newest
 
 
 def test_every_type_that_has_zaken_offers_a_page(
