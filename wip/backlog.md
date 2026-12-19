@@ -1,3 +1,9 @@
 # Backlog
 
 - Route language is undecided. The old CLAUDE.md said routes are English (`/edit`). Every route is Dutch (`/bewerken`, `/verwijderen`, `/bijlage`).
+- B2: the days left to a deadline count from the machine date, not the org clock.
+  Spec: `tests/spec/test_case_page.py`. Cause: `date.today()` in `src/odas/config/fields/termijn.py:30`.
+  The same call fills the default log date in `src/odas/web/zaken/zaak_view.py:158` and `src/odas/web/log/log_handlers.py:187`.
+- B3: a reply keeps the line that names the quoted sender when that name follows `schreef`.
+  Dutch Gmail writes `Op vr 31 jul 2026 om 10:00 schreef Naam <adres>:`.
+  Spec: `tests/spec/test_inbound_mail.py`. Cause: `ATTRIBUTION` in `src/odas/mail/quotes.py:21`.

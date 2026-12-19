@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from conftest import TEAMLID
 
-from spec.harness import Sandbox
+from spec.harness import Sandbox, page
 
 
 def test_a_sent_log_entry_goes_out_and_the_case_keeps_it(sandbox: Sandbox) -> None:
@@ -49,4 +49,58 @@ def test_a_sent_log_entry_goes_out_and_the_case_keeps_it(sandbox: Sandbox) -> No
         f"{folder}/audit.log": "changed",
         f"{folder}/log/{entry.name}/index.md": "created",
         f"{folder}/log/{entry.name}/bericht.eml": "created",
+    }
+
+
+def test_the_send_check_knows_the_indiener_and_the_team_and_marks_any_other_address(
+    sandbox: Sandbox,
+) -> None:
+    # given: a case whose indiener is jan.janssen@example.com
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+    ref = "zk-00001"
+
+    # when: a team member opens the case to write a message
+    r = sandbox.client.get(f"/zaken/{ref}")
+
+    # then: the send check gets only the indiener and the team; the browser marks any
+    # other recipient red before anything goes out
+    assert page(r)["log_known"] == f"jan.janssen@example.com,{TEAMLID}"
+    assert sandbox.sent == []
+    assert sandbox.changed_files() == {}
+
+
+def test_save_stores_the_entry_with_its_recipient_and_sends_nothing(sandbox: Sandbox) -> None:
+    # given: a case; a team member already mailed the indiener from another program
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+    ref = "zk-48595"
+    folder = "zaken/zk-48595-woo-schutterij"
+
+    # when: the team member records that mail and presses Opslaan
+    r = sandbox.client.post(
+        f"/zaken/{ref}/log",
+        data={
+            "direction": "UIT",
+            "entry_date": "2026-07-30",
+            "onderwerp": "Ontvangstbevestiging",
+            "body": "We hebben uw verzoek ontvangen.",
+            "aan": "b@example.org",
+        },
+        follow_redirects=False,
+    )
+
+    # then: the case keeps the entry and its recipient, and no mail leaves
+    assert r.status_code == 303
+    assert sandbox.sent == []
+
+    [entry] = sandbox.zaak(ref).log_entries
+    assert entry.name == "2026-07-30-A-UIT-ontvangstbevestiging"
+    assert entry.frontmatter["aan"] == "b@example.org"
+    assert entry.attachments == []  # no .eml: nothing went out
+
+    assert sandbox.new_audit(ref) == [(TEAMLID, "log-item aangemaakt (UIT): Ontvangstbevestiging")]
+
+    assert sandbox.changed_files() == {
+        f"{folder}/index.md": "changed",
+        f"{folder}/audit.log": "changed",
+        f"{folder}/log/{entry.name}.md": "created",
     }

@@ -10,11 +10,14 @@ from typing import Literal
 import pytest
 from conftest import GRANTEE, TEAMLID, fake_users, use_example_data
 from fastapi.testclient import TestClient
+from httpx2 import Response
 
 from odas import zaken
+from odas.access.auth import COOKIE_NAME, create_session_token
 from odas.config import SmtpSettings
 from odas.config.clock import zone
-from odas.zaken import Zaak
+from odas.mail import mailin
+from odas.zaken import Document, Zaak
 
 DataDir = Literal["solo", "vms", "veenwacht"]
 FileChange = Literal["created", "changed", "removed"]
@@ -27,6 +30,27 @@ def read_files(root: Path) -> dict[str, bytes]:
         if p.is_file() and not rel.startswith(".app/logs/"):  # the app's own log is not data
             files[rel] = p.read_bytes()
     return files
+
+
+def page(r: Response) -> dict[str, object]:
+    """What the template of a page received: the app's own objects, not its HTML."""
+    assert r.status_code == 200
+    context: dict[str, object] = r.context  # type: ignore[attr-defined]  # the test client adds it
+    return context
+
+
+def listed(r: Response) -> list[Zaak]:
+    """The rows of the case list page."""
+    rows = page(r)["zaken"]
+    assert isinstance(rows, list)
+    return rows
+
+
+def documents(r: Response) -> list[Document]:
+    """The Documenten list of a case page."""
+    docs = page(r)["documenten"]
+    assert isinstance(docs, list)
+    return docs
 
 
 class Sandbox:
@@ -50,6 +74,9 @@ class Sandbox:
         # The package re-exports `now`, so the clock module and the package both hold it.
         self.monkeypatch.setattr("odas.config.clock.now", lambda: moment)
         self.monkeypatch.setattr("odas.config.now", lambda: moment)
+        create_session_token(
+            TEAMLID
+        )  # the first session writes the signing key: setup, not a change
         self._given = read_files(self.root)
 
     def _to_folder(self, host: str, msg: EmailMessage, to: list[str]) -> Path:
@@ -60,15 +87,30 @@ class Sandbox:
         self.sent.append(msg)
         return ""  # the relay took it
 
+    def receive(self, msg: EmailMessage, rcpt: str) -> str:
+        """Hand `msg` to the mail listener for envelope recipient `rcpt`. Returns the SMTP reply."""
+        return mailin.deliver(rcpt, msg.as_bytes())
+
     @property
     def client(self) -> TestClient:
         """A browser signed in as the team member `TEAMLID`."""
         if self._client is None:
-            self.monkeypatch.setenv("ODAS_TEST_MODE", "1")
-            from odas.web.core.app import create_app
-
-            self._client = TestClient(create_app())
+            self._client = self.browser(TEAMLID)
         return self._client
+
+    def visitor(self) -> TestClient:
+        """A browser without a session: the public."""
+        from odas.web.core.app import create_app
+
+        return TestClient(create_app())
+
+    def browser(self, email: str) -> TestClient:
+        """A browser with a session for `email`, through the real login check."""
+        from odas.web.core.app import create_app
+
+        browser = TestClient(create_app())
+        browser.cookies.set(COOKIE_NAME, create_session_token(email))
+        return browser
 
     def zaak(self, ref: str) -> Zaak:
         """The case as the app reads it now."""

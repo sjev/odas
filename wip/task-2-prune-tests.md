@@ -21,6 +21,7 @@ Every such test is weight the owner cannot judge.
 - Security: access refusals, tokens, the intake guard, the OIDC checks.
 - Every migration step.
 - Error paths and edge cases that no spec reaches.
+- Samenvatten met AI: no spec covers it, because it calls an outside model. Keep its fake-based tests.
 - `tests/arch/` and `tests/spec/`: never touch them.
 
 ## Gate
