@@ -166,14 +166,6 @@ def deploy(c, service=""):
 
 
 @task
-def uml(c):
-    """Generate a class diagram with pyreverse into docs/uml."""
-    c.run("mkdir -p docs/uml")
-    c.run("uv run pyreverse src/odas -o png -d docs/uml")
-    c.run("rm docs/uml/packages.png")
-
-
-@task
 def clean(c):
     """Preview files to delete (safe mode)."""
     c.run("git clean -nfdx")

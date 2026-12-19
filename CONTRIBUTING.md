@@ -1,6 +1,6 @@
 # Contributing
 
-1. Read [`ARCHITECTURE.md`](ARCHITECTURE.md). A change must keep the invariants.
+1. Read [`CLAUDE.md`](CLAUDE.md). A change must keep the invariants.
 2. Open an issue before a large change.
 3. Start with a test. `tests/conftest.py` has the fixtures.
 4. Run `inv ci`. It must pass.
