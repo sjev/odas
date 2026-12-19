@@ -14,9 +14,10 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from odas import mailin, zaken
+from odas import zaken
 from odas.config import Config, MailinSettings, startup_banner
 from odas.config import mailin as mailin_config
+from odas.mail import mailin
 
 log = logging.getLogger(__name__)
 

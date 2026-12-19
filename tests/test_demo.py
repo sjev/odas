@@ -195,7 +195,7 @@ def test_a_signed_message_from_a_stranger_is_filed_on_a_demo_zaak(
     use_demo_seed(tmp_path, monkeypatch)
     ref = _seeded_ref(WOO)
 
-    from odas import mailin
+    from odas.mail import mailin
 
     monkeypatch.setattr(mailin, "verify_dkim", lambda raw: "onbekend.example.org")
     reply = mailin.deliver(f"{ref}@odas.dasopen.nl", _message_from_a_stranger())
@@ -214,7 +214,7 @@ def test_a_bcc_from_a_stranger_reads_as_going_out(
     use_demo_seed(tmp_path, monkeypatch)
     ref = _seeded_ref(WOO)
 
-    from odas import mailin
+    from odas.mail import mailin
 
     monkeypatch.setattr(mailin, "verify_dkim", lambda raw: "onbekend.example.org")
     mailin.deliver(f"{ref}@odas.dasopen.nl", _message_from_a_stranger())
@@ -375,7 +375,7 @@ def test_a_notice_the_demo_sends_lands_in_one_outbox_beside_the_config(
 ) -> None:
     """The demo relays to disk, so its outbox sits in `.app/`, not a level deeper."""
     use_demo_seed(tmp_path, monkeypatch)
-    from odas import mail_transport
+    from odas.mail import mail_transport
 
     msg = EmailMessage()
     msg["Subject"] = "Uw zaak is aangemaakt"

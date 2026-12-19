@@ -13,7 +13,8 @@ from pathlib import Path
 import pytest
 from conftest import LEEG, fake_users, set_load_users, use_example_data, use_mailin
 
-from odas import log_reply, mailin_store
+from odas import log_reply
+from odas.mail import mailin_store
 from odas.zaken import zaak
 from odas.zaken.zaak import LogEntry
 

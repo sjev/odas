@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import autoreply, mail, zaken
+from odas import mail, zaken
 from odas.config import Config, smtp
 from odas.templating import templates
 from odas.web_helpers import require_admin
@@ -36,7 +36,7 @@ async def admin_page(request: Request, sent: str = "", bewaard: str = "") -> Res
         context={
             "template_names": list(smtp().templates),
             "sent": sent,  # "" before a test mail, "ok" after one, else the reason it stayed
-            "autoreply": autoreply.load(),
+            "autoreply": mail.load(),
             "autoreply_shown": bool(smtp().host),  # no host means no mail goes out at all
             "intake_confirmed": mail.INTAKE_BEVESTIGING in smtp().templates,
             "bewaard": bewaard,  # "" before a save, "ok" after one, else the reason it was refused
@@ -73,11 +73,9 @@ async def save_autoreply(
 ) -> RedirectResponse:
     require_admin(request)
     # A browser sends a textarea with CRLF line ends; the file holds plain LF.
-    reply = autoreply.Autoreply(
-        aan=aan is not None, onderwerp=onderwerp, tekst=tekst.replace("\r", "")
-    )
+    reply = mail.Autoreply(aan=aan is not None, onderwerp=onderwerp, tekst=tekst.replace("\r", ""))
     try:
-        autoreply.save(reply)
+        mail.save(reply)
         bewaard = "ok"
     except ValueError as e:
         bewaard = str(e)

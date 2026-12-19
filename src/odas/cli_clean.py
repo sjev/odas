@@ -16,8 +16,8 @@ from pathlib import Path
 
 import typer
 
-from odas import quotes, zaken
-from odas.mailin_store import RAW_NAME
+from odas import mail, zaken
+from odas.mail import RAW_NAME
 from odas.zaken import parse_raw
 
 PREVIEW = 12  # lines of the cut shown per entry; --full shows every one
@@ -56,7 +56,7 @@ def clean_log(
             if raw is None:
                 continue
             fm, body = parse_raw(raw)
-            cut = quotes.cut_at(body)
+            cut = mail.cut_at(body)
             if cut < 0:
                 continue
             index = folder / "log" / entry.name / "index.md"
@@ -68,7 +68,7 @@ def clean_log(
             total, entries = total + removed, entries + 1
             typer.echo(f"\n{here}  log/{entry.name}  ({removed} lines)")
             if write:
-                new_body = quotes.strip_quote(body)[0]
+                new_body = mail.strip_quote(body)[0]
                 content = zaken.dump(fm, new_body, zaken.log_fields())
                 zaken.update_log_entry(folder, entry.name, content)
                 zaken.write(folder, f"citaat ingekort: {entry.name}", by="clean-log")

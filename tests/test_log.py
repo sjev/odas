@@ -25,13 +25,14 @@ from conftest import (
     eml_files,
     post_log,
     read_msg,
+    set_mail_send,
     use_example_data,
     use_outbox,
     write_config,
 )
 from fastapi.testclient import TestClient
 
-from odas import mail, mailin_store
+from odas.mail import mail, mailin_store
 from odas.zaken import log_write, zaak
 
 BASE = f"/zaken/{LEEG}"  # an example zaak with no log yet
@@ -630,7 +631,7 @@ def test_a_send_that_fails_writes_no_entry_and_names_the_reason(
     def refuse(*args: Any, **kwargs: Any) -> Any:
         raise mail.MailError("relay.example.nl nam het bericht niet aan.")
 
-    monkeypatch.setattr(mail, "send", refuse)
+    set_mail_send(monkeypatch, refuse)
 
     r = _send(client, aan="b@example.org")
 
@@ -1071,7 +1072,7 @@ def test_a_send_from_the_editor_that_fails_changes_nothing(
     def refuse(*args: Any, **kwargs: Any) -> Any:
         raise mail.MailError("relay.example.nl nam het bericht niet aan.")
 
-    monkeypatch.setattr(mail, "send", refuse)
+    set_mail_send(monkeypatch, refuse)
     r = client.post(
         f"{BASE}/log/{name}/bewerken",
         data={
@@ -1177,7 +1178,7 @@ def test_a_send_that_fails_leaves_the_documents_of_the_entry_alone(
     def refuse(*args: Any, **kwargs: Any) -> Any:
         raise mail.MailError("relay.example.nl nam het bericht niet aan.")
 
-    monkeypatch.setattr(mail, "send", refuse)
+    set_mail_send(monkeypatch, refuse)
     r = client.post(
         f"{BASE}/log/{name}/bewerken",
         data={

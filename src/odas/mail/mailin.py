@@ -16,8 +16,9 @@ from __future__ import annotations
 
 import logging
 
-from odas import autoreply, mailin_store, zaken
+from odas import zaken
 from odas.config import mailin
+from odas.mail import autoreply, mailin_store
 
 log = logging.getLogger(__name__)
 

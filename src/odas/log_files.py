@@ -12,7 +12,7 @@ from pathlib import Path
 from fastapi import HTTPException
 from fastapi.responses import FileResponse
 
-from odas import mailin_store, zaken
+from odas import mail, zaken
 
 # What a browser shows without running anything of ours. Anything else an
 # indiener or a sender attached could be a page that runs as this site.
@@ -37,7 +37,7 @@ def serve(folder: Path, entry_name: str, filename: str) -> FileResponse:
     """
     path = entry_file(folder, entry_name, filename)
     name = path.name
-    if name == mailin_store.RAW_NAME:
+    if name == mail.RAW_NAME:
         stem = Path(entry_name).name.removesuffix(".md")
         name = f"{zaken.ref_from_folder(folder)}-{stem}.eml"
     if path.suffix.lower() in INLINE:

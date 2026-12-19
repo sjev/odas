@@ -16,7 +16,7 @@ import pytest
 from conftest import LEEG, ZAAK, leave_behind, token_of, use_example_data
 from fastapi.testclient import TestClient
 
-from odas import mailin_store
+from odas.mail import mailin_store
 from odas.zaken import log_write, zaak
 
 

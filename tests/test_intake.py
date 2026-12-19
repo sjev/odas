@@ -13,7 +13,14 @@ from typing import Any
 
 import pytest
 import yaml
-from conftest import VEENWACHT_ZAKEN, eml_files, read_msg, use_outbox, write_config
+from conftest import (
+    VEENWACHT_ZAKEN,
+    eml_files,
+    read_msg,
+    set_mail_send,
+    use_outbox,
+    write_config,
+)
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
@@ -401,12 +408,12 @@ def test_a_confirmation_that_cannot_go_out_is_recorded_in_the_zaak(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The indiening entry says why the link did not go out; the flag is set."""
-    from odas import mail
+    from odas.mail import mail
 
     def refuse(*args: Any, **kwargs: Any) -> Any:
         raise mail.MailError("relay.example.nl nam het bericht niet aan.")
 
-    monkeypatch.setattr(mail, "send", refuse)
+    set_mail_send(monkeypatch, refuse)
 
     r = client.post(
         "/indienen",

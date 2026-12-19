@@ -16,8 +16,9 @@ from pathlib import Path
 
 import yaml
 
-from odas import config, mail, zaken
+from odas import config, zaken
 from odas.config import Config, mailin_address
+from odas.mail import mail
 from odas.zaken import write_text_atomic
 
 log = logging.getLogger(__name__)

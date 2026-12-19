@@ -15,7 +15,8 @@ import logging
 from email.message import EmailMessage
 from pathlib import Path
 
-from odas import access, mailin_store, zaken
+from odas import access, zaken
+from odas.mail import mailin_store
 
 log = logging.getLogger(__name__)
 

@@ -9,7 +9,7 @@ shown: its base64 is megabytes that nobody reads, and the file is one click away
 
 from __future__ import annotations
 
-from odas import mailin_forward, mailin_store
+from odas.mail import mailin_forward, mailin_store
 
 
 def _size(count: int) -> str:

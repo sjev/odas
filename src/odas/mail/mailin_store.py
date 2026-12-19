@@ -14,8 +14,9 @@ from email.policy import default as email_policy
 from email.utils import getaddresses, parseaddr
 from pathlib import Path
 
-from odas import access, config, htmltext, mailin_forward, quotes, zaken
+from odas import access, config, zaken
 from odas.config import smtp
+from odas.mail import htmltext, mailin_forward, quotes
 
 log = logging.getLogger(__name__)
 

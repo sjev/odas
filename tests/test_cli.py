@@ -108,11 +108,9 @@ def test_the_mail_daemon_writes_its_records_to_the_mail_log(
     """The daemon is a container of its own, so its records stand in a file of their own."""
     import logging
 
-    from odas import mailin_server
-
     _write_version(tmp_path, dataversion.DATA_VERSION)
-    monkeypatch.setattr(
-        mailin_server, "run", lambda: logging.getLogger("odas.mailin").info("filed a message")
+    monkeypatch.setattr(  # `odas mailin` reads run off the package
+        "odas.mail.run", lambda: logging.getLogger("odas.mail.mailin").info("filed a message")
     )
 
     result = CliRunner().invoke(app, ["mailin"])

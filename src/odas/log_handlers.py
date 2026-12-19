@@ -18,7 +18,7 @@ from fastapi import HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, config, forms, log_reply, mail, mail_sent, mailin_store, zaken
+from odas import access, config, forms, log_reply, mail, zaken
 from odas.config import mailin_address
 from odas.forms import read_uploads
 from odas.templating import templates
@@ -75,7 +75,7 @@ def kept_attachments(
 
     `bericht.eml` is proof of an earlier message, never a document of this one.
     """
-    dropped = {Path(name).name for name in remove} | {mailin_store.RAW_NAME}
+    dropped = {Path(name).name for name in remove} | {mail.RAW_NAME}
     files = [(rel, Path(rel).name) for rel in entry.attachments]
     return [(name, (folder / rel).read_bytes()) for rel, name in files if name not in dropped]
 
@@ -147,7 +147,7 @@ async def handle_log_create(
             # loop serves everyone.
             if msg is not None:
                 entry_path = await run_in_threadpool(
-                    mail_sent.file_sent,
+                    mail.file_sent,
                     folder,
                     msg,
                     body,
@@ -237,8 +237,8 @@ async def handle_log_edit(
             except mail.MailError as e:
                 error = mail_error = str(e)
     if msg is not None:
-        fm = {**fm, **mail_sent.message_fields(msg)}
-        docs = [mail_sent.proof(msg), *docs]
+        fm = {**fm, **mail.message_fields(msg)}
+        docs = [mail.proof(msg), *docs]
 
     content = zaken.dump(fm, body, fields=zaken.log_fields())
     if not error:
@@ -270,7 +270,7 @@ async def handle_log_edit(
 
     now = direction or existing.direction
     if msg is not None:
-        mail_sent.audit_sent(folder, fm, now, by)
+        mail.audit_sent(folder, fm, now, by)
     else:
         audit_entry(folder, by, "bewerkt", now, fm.get("onderwerp") or entry_name)
     return RedirectResponse(f"/zaken/{ref}", status_code=303)

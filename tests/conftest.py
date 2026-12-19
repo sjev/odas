@@ -134,6 +134,12 @@ def set_load_users(monkeypatch: pytest.MonkeyPatch, load: Callable[[], list[Any]
     monkeypatch.setattr("odas.access.load_users", load)
 
 
+def set_mail_send(monkeypatch: pytest.MonkeyPatch, send: Callable[..., Any]) -> None:
+    """Replace sending. `send_template` reads it in its module, pages off `odas.mail`."""
+    monkeypatch.setattr("odas.mail.mail.send", send)
+    monkeypatch.setattr("odas.mail.send", send)
+
+
 def fake_users(monkeypatch: pytest.MonkeyPatch, *emails: str, others: tuple[str, ...] = ()) -> None:
     """Stand in for pocket-id: these addresses are the accounts that exist.
 

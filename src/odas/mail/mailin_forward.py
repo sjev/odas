@@ -14,7 +14,8 @@ from datetime import date, datetime
 from email.message import EmailMessage
 from email.utils import parsedate_to_datetime
 
-from odas import config, htmltext
+from odas import config
+from odas.mail import htmltext
 
 FORWARD = re.compile(r"^\s*-*\s*(begin\s+)?(forwarded message|doorgestuurd bericht)", re.I)
 QUOTE = re.compile(r"^\s*-+\s*(original message|oorspronkelijke? bericht)\s*-*\s*$", re.I)

@@ -194,27 +194,6 @@ def create_app() -> FastAPI:
     """Build the app for the data dir's config; intake/inzien are opt-in per org."""
 ```
 
-## odas/autoreply.py
-
-The holiday autoreply: one message the team sets, sent back to whoever writes in.
-
-```python
-@dataclass
-class Autoreply:
-    aan: bool
-    onderwerp: str
-    tekst: str
-
-def load() -> Autoreply:
-    """The autoreply as the file holds it. A missing or unreadable file is off."""
-
-def save(reply: Autoreply) -> None:
-    """Write the file. Raises `ValueError` when the words ask for an unknown placeholder."""
-
-def answer(folder: Path, to: str) -> None:
-    """Send the autoreply to `to`, for a mail filed on the case in `folder`."""
-```
-
 ## odas/cli.py
 
 Command-line interface for odas.
@@ -1148,18 +1127,6 @@ def section(heading: str) -> Markup:
     """One section, without its heading. Empty when the manual has no such one."""
 ```
 
-## odas/htmltext.py
-
-Plain text out of an HTML mail part, so the log on disk stays readable.
-
-```python
-def to_text(html: str) -> str:
-    """The readable text of an HTML fragment. A block tag becomes a line break."""
-
-def part_text(content: str, content_type: str) -> str:
-    """The text of a mail part: an HTML part is stripped, a plain one is kept as it is."""
-```
-
 ## odas/intake_answers.py
 
 What an intake submission holds, and what blocks it.
@@ -1249,7 +1216,40 @@ def known_addresses(z: Zaak) -> str:
     """The addresses the send check does not mark: the zaak's own and the team's."""
 ```
 
-## odas/mail.py
+## odas/mail/autoreply.py
+
+The holiday autoreply: one message the team sets, sent back to whoever writes in.
+
+```python
+@dataclass
+class Autoreply:
+    aan: bool
+    onderwerp: str
+    tekst: str
+
+def load() -> Autoreply:
+    """The autoreply as the file holds it. A missing or unreadable file is off."""
+
+def save(reply: Autoreply) -> None:
+    """Write the file. Raises `ValueError` when the words ask for an unknown placeholder."""
+
+def answer(folder: Path, to: str) -> None:
+    """Send the autoreply to `to`, for a mail filed on the case in `folder`."""
+```
+
+## odas/mail/htmltext.py
+
+Plain text out of an HTML mail part, so the log on disk stays readable.
+
+```python
+def to_text(html: str) -> str:
+    """The readable text of an HTML fragment. A block tag becomes a line break."""
+
+def part_text(content: str, content_type: str) -> str:
+    """The text of a mail part: an HTML part is stripped, a plain one is kept as it is."""
+```
+
+## odas/mail/mail.py
 
 What this app puts on the wire, and in whose words.
 
@@ -1267,7 +1267,7 @@ def sample_values() -> dict[str, str]:
     """Stand-in values, to check the transport and the words without a real zaak."""
 ```
 
-## odas/mail_sent.py
+## odas/mail/mail_sent.py
 
 File a message this app sent, the way a received one is filed.
 
@@ -1285,7 +1285,7 @@ def file_sent(folder: Path, msg: EmailMessage, body: str, *, by: str, direction:
     """Write the sent message as one log entry, with `bericht.eml` beside it."""
 ```
 
-## odas/mail_source.py
+## odas/mail/mail_source.py
 
 The stored message as a person reads it, for the window the `.eml` link opens.
 
@@ -1294,7 +1294,7 @@ def readable(raw: bytes) -> str:
     """The message as text: the headers, the body, and one line per bijlage."""
 ```
 
-## odas/mail_transport.py
+## odas/mail/mail_transport.py
 
 How a message crosses the network, and nothing about what it says.
 
@@ -1306,7 +1306,7 @@ def deliver(msg: EmailMessage, to: list[str]) -> None:
     """Put one built message on the wire. Raises `MailError` when it stayed."""
 ```
 
-## odas/mailin.py
+## odas/mail/mailin.py
 
 Decide what happens to a message a zaak address receives.
 
@@ -1324,7 +1324,7 @@ def deliver(rcpt: str, raw: bytes) -> str:
     """File one received message. Returns the SMTP reply the sender is given."""
 ```
 
-## odas/mailin_forward.py
+## odas/mail/mailin_forward.py
 
 Read the letter out of a forwarded message.
 
@@ -1356,7 +1356,7 @@ def moment(value: str) -> datetime | None:
     """A mail date with its zone. None when it states no time a machine can read."""
 ```
 
-## odas/mailin_server.py
+## odas/mail/mailin_server.py
 
 The listener that carries `mailin` to the network. It holds no policy.
 
@@ -1378,7 +1378,7 @@ def run() -> None:
     """Listen until interrupted."""
 ```
 
-## odas/mailin_store.py
+## odas/mail/mailin_store.py
 
 Turn a received message into a log entry, keeping the original bytes.
 
@@ -1403,6 +1403,18 @@ def ours(sender: str) -> bool:
 
 def file_message(folder: Path, direction: str, raw: bytes) -> Path | None:
     """Write one received message as a log entry. None when it is already there."""
+```
+
+## odas/mail/quotes.py
+
+Take the quoted earlier message out of a reply.
+
+```python
+def cut_at(body: str) -> int:
+    """The line the quoted message starts on, or -1 when the body holds none."""
+
+def strip_quote(body: str) -> tuple[str, int]:
+    """The body without the message it quotes, and how many lines that cost."""
 ```
 
 ## odas/overview.py
@@ -1441,18 +1453,6 @@ class Progress:
         """Advance the count by one step and show its label."""
     def warn(self, msg: str) -> None:
         """Print a warning line without corrupting the live progress line."""
-```
-
-## odas/quotes.py
-
-Take the quoted earlier message out of a reply.
-
-```python
-def cut_at(body: str) -> int:
-    """The line the quoted message starts on, or -1 when the body holds none."""
-
-def strip_quote(body: str) -> tuple[str, int]:
-    """The body without the message it quotes, and how many lines that cost."""
 ```
 
 ## odas/routes_admin.py

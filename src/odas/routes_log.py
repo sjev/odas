@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 
-from odas import log_files, log_handlers, mail_source, mailin_store, zaken
+from odas import log_files, log_handlers, mail, zaken
 from odas.forms import log_values
 from odas.templating import templates
 from odas.web_helpers import get_by, zaak_folder
@@ -95,8 +95,8 @@ async def log_delete(request: Request, ref: str, entry_name: str) -> Response:
 async def log_message(request: Request, ref: str, entry_name: str) -> Response:
     """The stored message as readable text: what the `.eml` window shows."""
     folder = zaak_folder(request, ref)
-    path = log_files.entry_file(folder, entry_name, mailin_store.RAW_NAME)
-    return PlainTextResponse(mail_source.readable(path.read_bytes()))
+    path = log_files.entry_file(folder, entry_name, mail.RAW_NAME)
+    return PlainTextResponse(mail.readable(path.read_bytes()))
 
 
 @router.get("/zaken/{ref}/log/{entry_name}/bijlage/{filename}", tags=["ui"])

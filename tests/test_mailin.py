@@ -58,7 +58,7 @@ def test_a_bcc_copy_is_filed_as_the_message_that_was_sent(
     use_example_data("veenwacht", tmp_path, monkeypatch)
     use_mailin(tmp_path, domain="odas.example.nl")
 
-    from odas import mailin
+    from odas.mail import mailin
 
     monkeypatch.setattr(
         mailin, "verify_dkim", lambda raw: "veenwacht.example.nl"
@@ -109,7 +109,7 @@ def test_a_message_without_a_plain_part_is_filed_as_readable_text(
     use_example_data("veenwacht", tmp_path, monkeypatch)
     use_mailin(tmp_path, domain="odas.example.nl")
 
-    from odas import mailin
+    from odas.mail import mailin
 
     monkeypatch.setattr(mailin, "verify_dkim", lambda raw: "veenwacht.example.nl")
 
@@ -141,7 +141,7 @@ def capture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     use_mailin(tmp_path, domain="odas.example.nl")
     fake_users(monkeypatch, JURIST, FORWARDER, DUTCH_FORWARDER)
 
-    from odas import mailin
+    from odas.mail import mailin
 
     monkeypatch.setattr(mailin, "verify_dkim", _signed_by_the_sender)
     return mailin
@@ -168,7 +168,7 @@ def test_an_unsigned_letter_from_a_stranger_is_filed(
     """A member of the public replies from their ISP, unsigned, and the letter lands in the zaak."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
     use_mailin(tmp_path, domain="odas.example.nl")
-    from odas import mailin
+    from odas.mail import mailin
 
     msg = EmailMessage()
     msg["From"] = "vlier3@delta.example.nl"
@@ -277,7 +277,7 @@ def test_a_message_sent_late_at_night_is_filed_on_the_day_here(
 
 def test_a_forwarded_letter_sent_late_at_night_keeps_the_day_here(amsterdam: None) -> None:
     """The letter inside a wrapper is read by the same clock as the wrapper itself."""
-    from odas import mailin_forward
+    from odas.mail import mailin_forward
 
     assert mailin_forward._day(LATE_NIGHT) == "2026-08-21"
 
@@ -679,8 +679,8 @@ def test_a_reply_that_quotes_an_earlier_message_is_not_a_forward(capture: Module
 
 def test_the_zaak_page_shows_the_one_address_the_daemon_accepts(client: TestClient) -> None:
     """One helper builds it and the daemon parses it, so they cannot drift."""
-    from odas import mailin
     from odas.config.appconfig import mailin_address
+    from odas.mail import mailin
 
     page = client.get(f"/zaken/{LEEG}").text
     address = mailin_address(LEEG)
@@ -695,7 +695,7 @@ def test_the_zaak_page_shows_the_one_address_the_daemon_accepts(client: TestClie
 @pytest.fixture
 def mail_log(caplog: pytest.LogCaptureFixture) -> Iterator[pytest.LogCaptureFixture]:
     """The daemon's own lines. `setup_logging` stops propagation to the root logger."""
-    loggers = [logging.getLogger(f"odas.{name}") for name in ("mailin", "mailin_server")]
+    loggers = [logging.getLogger(f"odas.mail.{name}") for name in ("mailin", "mailin_server")]
     for logger in loggers:
         logger.addHandler(caplog.handler)
         caplog.set_level(logging.INFO, logger=logger.name)
@@ -709,7 +709,7 @@ PEER = SimpleNamespace(peer=("198.51.100.7", 51234))
 
 def _shell(capture: ModuleType) -> ModuleType:
     """The listener over the policy `capture` holds."""
-    from odas import mailin_server
+    from odas.mail import mailin_server
 
     return mailin_server
 
@@ -782,7 +782,7 @@ def test_the_daemon_says_why_a_signature_could_not_be_checked(
     mail_log: pytest.LogCaptureFixture,
 ) -> None:
     """A refusal that names no cause is silence to whoever reads the log."""
-    from odas import mailin
+    from odas.mail import mailin
 
     assert mailin.verify_dkim(b"dit is geen bericht") is None
     assert "Unexpected characters" in mail_log.text  # the reason, not just that it failed

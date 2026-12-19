@@ -12,10 +12,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import LEEG, use_outbox
+from conftest import LEEG, set_mail_send, use_outbox
 from fastapi.testclient import TestClient
 
-from odas import intake_guard, mail
+from odas import intake_guard
+from odas.mail import mail
 from odas.zaken import log_write, zaak
 
 BASE = f"/zaken/{LEEG}"
@@ -39,7 +40,7 @@ def _refuse(monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(*args: Any, **kwargs: Any) -> Any:
         raise mail.MailError(REASON)
 
-    monkeypatch.setattr(mail, "send", refuse)
+    set_mail_send(monkeypatch, refuse)
 
 
 @pytest.fixture

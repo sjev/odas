@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from odas.mailin_forward import HEADER, QUOTE
+from odas.mail.mailin_forward import HEADER, QUOTE
 
 MARKER = "*[eerder bericht weggelaten]*"
 

@@ -1,8 +1,8 @@
 # Task: split src/odas into layer packages
 
-Status (2026-12-19): steps 1 and 2 are done. The PO accepted a smaller
-[`tools/structure.yaml`](../tools/structure.yaml): 8 packages, and parts only in `web`.
-Next: step 3, the splits.
+Status (2026-12-19, end of session): steps 1–3 are done. Step 4 has moved `config`,
+`zaken`, `access` and `wetten`. **The `mail` move is in the working tree, not committed.**
+Next: finish `mail` (see "Resume here"), then move `web` and `cli`, then step 5.
 Branch: `package-layers`. Every commit on it passes `inv ci`.
 
 ## Why
@@ -41,7 +41,7 @@ keep an overview. The fix is a boundary: packages whose `__init__` is the public
 
 1. Done: dry run. `tools/check_layers.py` prints violations, planned modules, cross-package names.
 2. Done: pilot `ai` with `tools/move.py`; `tests/arch/test_layers.py`.
-3. **Splits**, flat, before any move. One commit each. Keep names; move code only.
+3. Done: **splits**, flat, before any move. One commit each. Keep names; move code only.
 
    | New module | Takes from | What moves |
    |---|---|---|
@@ -58,7 +58,8 @@ keep an overview. The fix is a boundary: packages whose `__init__` is the public
    `write_text_atomic` moves from `naming` to `folder_store`. Then the checker shows
    0 violations: empty `KNOWN`.
    CLI verbs must stay identical: `odas config show` still works.
-4. **Moves**, bottom up, one commit each: `config`, `zaken`, `access`, `wetten`, `mail`,
+4. **Moves**, bottom up, one commit each. Done: `config`, `zaken`, `access`, `wetten`.
+   Open: `config`, `zaken`, `access`, `wetten`, `mail`,
    `web`, `cli`. Run `uv run python -m tools.move <package>`. It writes one `__init__` per
    part of `web`, with the part's job. Then delete `tools/placement.yaml`.
 5. **Docs.** `tools/surface.py` lists package exports, routes and CLI verbs. It renders the
@@ -71,6 +72,37 @@ Later, in a separate plan: redesign the store API to fewer than 30 names.
 
 Behaviour changes. URLs, CLI verbs and the disk layout stay identical.
 
+## Resume here
+
+1. The tree holds the `mail` move, `inv surface` and the test fixes below. The test
+   files that failed after the move now pass; the full `inv ci` run was cut off.
+   Run `inv ci`, check its exit status, fix, then commit:
+   "refactor: move mail into its own package, inbound included".
+2. Before that, `git grep -nE 'odas[./](mail|mailin|autoreply|quotes|htmltext)'` on
+   non-Python files (not `docs/surface.md`, not `wip/`).
+3. Move `web` (it uses the parts in `tools/placement.yaml`), then `cli`. Then delete
+   `tools/placement.yaml` and check that `tools/layers.py` still works without it.
+4. Step 5, then update this status.
+
+## Lessons from the moves so far
+
+- **Prepare before a move, one commit:** rename export clashes; make imports absolute
+  (ruff now bans relative ones); rename a local that equals the package name
+  (`config`, `zaken`). The mover warns about such locals: each warning needs a look.
+- **The mover rewrites `X.name` to `<pkg>.name`.** Where a local has the package name,
+  that silently breaks: `appsecrets.require` became `config.require` on an `SmtpSettings`.
+- **A name with two readers needs two patches.** Code inside the package reads the module
+  global; other packages read it off the package. `conftest.set_load_users` and
+  `conftest.set_mail_send` patch both. Expect the same in `web` (for example
+  `templating`) and `cli`.
+- **Patch paths and logger names** in tests follow the module: `"odas.mail.send_template"`,
+  `logging.getLogger("odas.mail.mailin")`. `odas.upload_log` will become
+  `odas.web.core.upload_log`.
+- **Bundled files** resolve from `odas.PACKAGE_DIR`, so moved modules still find
+  `templates/`, `static/` and `builtin/`.
+- **Exports are wide.** `odas.config` exports `run`, `ai`, `server`; `odas.mail` exports
+  `run`. Fine for now; the API redesign (below) narrows them.
+
 ## Handover notes
 
 - **Commands:** `uv run python -m tools.check_layers` (report), `uv run python -m tools.move <pkg>`,
@@ -78,11 +110,9 @@ Behaviour changes. URLs, CLI verbs and the disk layout stay identical.
 - **The mover** needs a clean tree. Undo a run with `git reset --hard`. It prints warnings
   for a bare module use or a local name equal to the package name: fix those by hand.
   Expect this for `config`, which is often a local variable.
-- **A trial move of `web` passed the import rewrite** but fails on the `zaak_query` →
-  `zaak_columns` cycle. The `overview` split removes it: splits before moves.
-- **Export clashes stop the mover.** Known: `find` (`backup`, `zaak`), `TEMPLATE` (`appsecrets`,
-  `configload`), `Field` (`appconfig`, `fields`). Rename at the source first, one commit.
-  `fields.X` and `fields.flag.X` are the same object: import from `fields` before moving `config`.
+- **A trial move of `web` passed the import rewrite.** The cycle that broke it is gone.
+- **Export clashes stop the mover** before it changes anything. Rename at the source
+  first, one commit. Fixed so far: `find_backup`, `CONFIG_TEMPLATE`, `SECRETS_TEMPLATE`.
 - **Other packages read names off the package** (`ai.start`). Tests and `scripts/` may import
   `odas.<pkg>.<module>`. Patch a name on the object the code reads it from.
 - **Paths outside imports:** the mover rewrites the `pyproject.toml` entry point and strings

@@ -13,10 +13,10 @@ import pytest
 from conftest import eml_files, read_msg, use_example_data, use_outbox
 from fastapi.testclient import TestClient
 
-from odas import autoreply, mail, mailin
-from odas.autoreply import Autoreply
 from odas.config import clock
 from odas.config.config import Config
+from odas.mail import autoreply, mail, mailin
+from odas.mail.autoreply import Autoreply
 from odas.zaken import folder_store, zaak_create
 
 SENDER = "indiener@example.org"

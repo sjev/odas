@@ -92,7 +92,7 @@ def _with_login(tmp_path: Path, user: str = "odas@example.nl") -> None:
 
 def test_a_notice_is_encrypted_whenever_the_relay_offers_it(relay: type[FakeRelay]) -> None:
     """No login is needed to deserve encryption: the notice names a person and a zaak."""
-    from odas import mail
+    from odas.mail import mail
 
     assert mail.send(["indiener@example.org"], "Ontvangen", "Uw bericht is ontvangen.")
 
@@ -102,7 +102,7 @@ def test_a_notice_is_encrypted_whenever_the_relay_offers_it(relay: type[FakeRela
 
 def test_a_relay_is_asked_to_prove_its_name(relay: type[FakeRelay]) -> None:
     """The default context of `starttls()` checks neither the chain nor the name."""
-    from odas import mail
+    from odas.mail import mail
 
     mail.send(["indiener@example.org"], "Ontvangen", "Uw bericht is ontvangen.")
 
@@ -116,7 +116,7 @@ def test_a_password_is_never_sent_to_a_relay_that_did_not_prove_its_name(
     _with_login(tmp_path)
     relay.offers_starttls = False
 
-    from odas import mail
+    from odas.mail import mail
 
     with pytest.raises(mail.MailError, match="STARTTLS"):
         mail.send(["indiener@example.org"], "Ontvangen", "Uw bericht is ontvangen.")
@@ -129,7 +129,7 @@ def test_a_relay_that_asks_for_a_login_gets_one_over_the_encrypted_connection(
     """The credentials live in `.app/secrets.yaml` and go out after STARTTLS, never before."""
     _with_login(tmp_path)
 
-    from odas import mail
+    from odas.mail import mail
 
     assert mail.send(["indiener@example.org"], "Ontvangen", "Uw bericht is ontvangen.")
 
@@ -144,7 +144,7 @@ def test_a_relay_that_cannot_encrypt_still_carries_a_notice_that_needs_no_login(
     """An intake confirmation is not lost because the relay is old. Only a password is."""
     relay.offers_starttls = False
 
-    from odas import mail
+    from odas.mail import mail
 
     assert mail.send(["indiener@example.org"], "Ontvangen", "Uw bericht is ontvangen.")
 
@@ -159,7 +159,7 @@ def test_a_relay_is_greeted_before_the_client_reads_what_it_offers(
     relay: type[FakeRelay],
 ) -> None:
     """A relay that offers STARTTLS is used, not skipped: it lists what it offers on EHLO."""
-    from odas import mail
+    from odas.mail import mail
 
     assert mail.send(["indiener@example.org"], "Ontvangen", "Uw bericht is ontvangen.")
 
@@ -174,7 +174,7 @@ def test_a_message_carries_a_date_and_an_identifier_of_the_sending_domain(
     use_example_data("veenwacht", tmp_path, monkeypatch)
     outbox = use_outbox(tmp_path)
 
-    from odas import mail
+    from odas.mail import mail
 
     assert mail.send(["indiener@example.org"], "Ontvangen", "Uw bericht is ontvangen.")
 
@@ -189,7 +189,7 @@ def test_a_relay_that_does_not_answer_is_named_in_the_error(relay: type[FakeRela
     """A person reads why the message stayed: the machine that would not take it."""
     relay.fails = "timed out"
 
-    from odas import mail
+    from odas.mail import mail
 
     with pytest.raises(mail.MailError, match=re.escape("relay.example.nl")):
         mail.send(["indiener@example.org"], "Ontvangen", "Uw bericht is ontvangen.")
@@ -197,7 +197,7 @@ def test_a_relay_that_does_not_answer_is_named_in_the_error(relay: type[FakeRela
 
 def test_a_relay_is_given_a_time_limit(relay: type[FakeRelay]) -> None:
     """A relay that never answers must not hold the request that asked for the mail."""
-    from odas import mail
+    from odas.mail import mail
 
     mail.send(["indiener@example.org"], "Ontvangen", "Uw bericht is ontvangen.")
 
@@ -210,7 +210,7 @@ def test_a_recipient_the_relay_refuses_makes_the_whole_send_fail(
     """`smtplib` reports a partly refused message instead of raising. Here it is loud."""
     relay.refused = {"weg@example.org": (550, b"no such user")}
 
-    from odas import mail
+    from odas.mail import mail
 
     with pytest.raises(mail.MailError, match=re.escape("weg@example.org")):
         mail.send(["indiener@example.org", "weg@example.org"], "Ontvangen", "Tekst.")
@@ -218,7 +218,7 @@ def test_a_recipient_the_relay_refuses_makes_the_whole_send_fail(
 
 def test_a_data_dir_with_no_transport_says_so() -> None:
     """An empty `smtp.host` cannot carry a message a person asked for."""
-    from odas import mail
+    from odas.mail import mail
 
     with pytest.raises(mail.MailError, match="mailtransport"):
         mail.send(["indiener@example.org"], "Ontvangen", "Tekst.")

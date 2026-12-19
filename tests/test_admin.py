@@ -24,6 +24,7 @@ from conftest import (
     ZAAK_FOLDER,
     create_dossier,
     post_log,
+    set_mail_send,
     use_outbox,
     write_config,
 )
@@ -78,12 +79,12 @@ def test_a_failed_test_mail_names_the_reason_on_the_page(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The point of a test mail is the reason, so the page says it rather than a bit."""
-    from odas import mail
+    from odas.mail import mail
 
     def refuse(*args: object, **kwargs: object) -> object:
         raise mail.MailError("relay.example.nl nam het bericht niet aan.")
 
-    monkeypatch.setattr(mail, "send", refuse)
+    set_mail_send(monkeypatch, refuse)
 
     resp = client.post(
         "/admin/testmail",
@@ -97,7 +98,7 @@ def test_a_failed_test_mail_names_the_reason_on_the_page(
 
 def test_the_admin_saves_the_autoreply_and_the_file_holds_it(client: TestClient) -> None:
     """The browser sends CRLF from a textarea; the file keeps plain line ends."""
-    from odas import autoreply
+    from odas.mail import autoreply
 
     resp = client.post(
         "/admin/autoreply",
@@ -113,7 +114,7 @@ def test_the_admin_saves_the_autoreply_and_the_file_holds_it(client: TestClient)
 
 def test_an_unchecked_box_saves_the_autoreply_as_off(client: TestClient) -> None:
     """A browser leaves an unchecked box out of the form, so absence means off."""
-    from odas import autoreply
+    from odas.mail import autoreply
 
     client.post("/admin/autoreply", data={"aan": "ja", "onderwerp": "Weg", "tekst": "Weg."})
     client.post("/admin/autoreply", data={"onderwerp": "Weg", "tekst": "Weg."})
@@ -125,7 +126,7 @@ def test_an_unknown_placeholder_is_refused_with_its_reason_on_the_page(
     client: TestClient,
 ) -> None:
     """The mail daemon could not fill `{naam}`, so the text never reaches the file."""
-    from odas import autoreply
+    from odas.mail import autoreply
 
     resp = client.post(
         "/admin/autoreply",
