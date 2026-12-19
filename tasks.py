@@ -40,8 +40,9 @@ def test(c):
 
 @task
 def surface(c):
-    """Regenerate docs/surface.md: structure, modules, package exports, routes, CLI verbs."""
+    """Regenerate docs/surface.md (structure, exports, routes, CLI) and docs/spec.md (specs)."""
     c.run("uv run python -m tools.surface")
+    c.run("uv run python -m tools.spec_doc")
 
 
 @task
