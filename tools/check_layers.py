@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Print the layer report for src/odas: violations, cross-package names, cycles.
 
-A dry run: it reads `tools/structure.yaml` and `tools/placement.yaml` and changes
-nothing. To try a design option, pass another structure yaml path. Run: `uv run python -m tools.check_layers [path]`.
+A dry run: it reads `tools/structure.yaml` and changes nothing. To try a design option, pass another structure yaml path. Run: `uv run python -m tools.check_layers [path]`.
 """
 
 from __future__ import annotations
@@ -19,7 +18,6 @@ from tools.layers import (
     check,
     load_structure,
     package_of,
-    planned,
 )
 
 
@@ -45,14 +43,6 @@ def mapping_section(structure: Structure) -> list[str]:
     for package in sorted(members):
         modules = members[package]
         lines.append(f"- **{package}** ({len(modules)}): {', '.join(modules)}")
-    return [*lines, ""]
-
-
-def planned_section(structure: Structure) -> list[str]:
-    names = planned(structure)
-    lines = [f"## Planned modules, not written yet ({len(names)})", ""]
-    for name in names:
-        lines.append(f"- {structure.place[name]}.{name}")
     return [*lines, ""]
 
 
@@ -131,7 +121,6 @@ def main() -> None:
     lines = ["# Layer report", "", f"Decision file: `{path}`", ""]
     lines += mapping_section(structure)
     lines += violation_section(check(structure))
-    lines += planned_section(structure)
     lines += graph_section(cross)
     lines += cycle_section(cross)
     lines += names_section(cross)

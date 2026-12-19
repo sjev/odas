@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Map odas modules to layer packages and find imports that break the layer order.
 
-`tools/structure.yaml` holds the decision; this module only reads it. While the
-moves run, `tools/placement.yaml` says where each flat module goes. Once moved,
-the folder of a module is its place, so the same rules run before and after.
+`tools/structure.yaml` holds the decision; this module only reads it.
+The folder a module lives in is its place.
 """
 
 from __future__ import annotations
@@ -17,7 +16,6 @@ import yaml
 from tools.import_graph import ROOT, SRC, TOP, Import, module_files, scan_imports
 
 STRUCTURE_YAML = ROOT / "tools" / "structure.yaml"
-PLACEMENT_YAML = ROOT / "tools" / "placement.yaml"
 ROOT_PACKAGE = "root"
 ROOT_MODULES = {"__main__"}  # stay in the top package
 
@@ -29,7 +27,6 @@ class Structure:
     order: list[list[str]]  # highest layer first
     about: dict[str, str]  # package -> its job
     parts: dict[str, dict[str, str]]  # package -> part -> its job, for a package with parts
-    place: dict[str, str]  # flat module -> where it moves, e.g. zaak_view -> web.zaken
 
 
 @dataclass(frozen=True)
@@ -53,39 +50,17 @@ def read_packages(data: dict[str, Any]) -> tuple[dict[str, str], dict[str, dict[
     return about, parts
 
 
-def read_placement(
-    path: Path, about: dict[str, str], parts: dict[str, dict[str, str]]
-) -> dict[str, str]:
-    """Flat module -> `package` or `package.part`. Empty once the file is gone."""
-    if not path.exists():
-        return {}
-    data = yaml.safe_load(path.read_text(encoding="utf8"))
-    place: dict[str, str] = {}
-    for where, modules in data.items():
-        package, _, part = str(where).partition(".")
-        if package not in about or (part and part not in parts.get(package, {})):
-            raise ValueError(f"{path}: {where} is not a package or part in the structure")
-        if package in parts and not part:
-            raise ValueError(f"{path}: {where} has parts; place each module in one")
-        for module in modules:
-            if module in place:
-                raise ValueError(f"{path}: {module} is placed in {place[module]} and {where}")
-            place[str(module)] = str(where)
-    return place
-
-
-def load_structure(path: Path = STRUCTURE_YAML, placement: Path = PLACEMENT_YAML) -> Structure:
+def load_structure(path: Path = STRUCTURE_YAML) -> Structure:
     data = yaml.safe_load(path.read_text(encoding="utf8"))
     order = [[str(name) for name in layer] for layer in data["layers"]]
     about, parts = read_packages(data)
     if {name for layer in order for name in layer} != set(about):
         raise ValueError(f"{path}: layers and packages name different packages")
-    place = read_placement(placement, about, parts)
-    return Structure(order=order, about=about, parts=parts, place=place)
+    return Structure(order=order, about=about, parts=parts)
 
 
 def location(module: str, structure: Structure) -> tuple[str | None, str]:
-    """The folder a module lives in (None while it is flat) and its top name there.
+    """The folder a module lives in (None for a top-level module) and its top name there.
 
     `odas.web.zaken.zaak_view` -> (`web.zaken`, `zaak_view`); a part's own
     `__init__` has the name `__init__`; `odas.fields.base` -> (None, `fields`).
@@ -102,7 +77,7 @@ def location(module: str, structure: Structure) -> tuple[str | None, str]:
 
 
 def package_of(module: str, structure: Structure) -> str | None:
-    """The package of a module: its folder once moved, its placement while flat."""
+    """The package of a module: the folder it lives in. None for a stray top-level module."""
     if module == TOP:
         return ROOT_PACKAGE
     folder, name = location(module, structure)
@@ -110,10 +85,8 @@ def package_of(module: str, structure: Structure) -> str | None:
         return folder.partition(".")[0]
     if name in ROOT_MODULES:
         return ROOT_PACKAGE
-    if name in structure.place:
-        return structure.place[name].partition(".")[0]
     if name in structure.about:
-        return name  # the package's own __init__ after the move
+        return name  # the package's own __init__
     return None
 
 
@@ -127,33 +100,17 @@ def rank(package: str, structure: Structure) -> int:
     raise ValueError(f"package {package} is not in the layer order")
 
 
-def planned(structure: Structure, src: Path = SRC) -> list[str]:
-    """Modules the placement lists that do not exist yet."""
-    present = set()
-    for module in module_files(src):
-        if module != TOP:
-            present.add(location(module, structure)[1])
-    return sorted(name for name in structure.place if name not in present)
-
-
 def mapping_violations(files: dict[str, Path], structure: Structure) -> list[Violation]:
     found = []
     for module, path in files.items():
         if module == TOP:
             continue
         package = package_of(module, structure)
-        folder, name = location(module, structure)
+        folder, _ = location(module, structure)
         if package is None:
             found.append(Violation("orphan", f"{module} is not in the structure", path, 1))
-        elif folder is None:
-            continue
         elif folder in structure.parts:
             message = f"{module} lives in {folder}, outside its parts"
-            found.append(Violation("misplaced", message, path, 1))
-        elif structure.place.get(name, folder) != folder:
-            message = (
-                f"{module} lives in {folder}; the placement puts it in {structure.place[name]}"
-            )
             found.append(Violation("misplaced", message, path, 1))
     return found
 
