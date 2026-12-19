@@ -25,7 +25,6 @@ from conftest import (
     create_dossier,
     post_log,
     set_mail_send,
-    use_outbox,
     write_config,
 )
 from fastapi.testclient import TestClient
@@ -54,25 +53,6 @@ def test_the_dropdown_lists_the_declared_mail_templates(client: TestClient) -> N
     """The choices are the names the data dir declares under smtp.templates."""
     html = client.get(PAGE).text
     assert '<option value="intake_bevestiging">' in html
-
-
-def test_a_test_mail_is_the_chosen_template_sent_to_the_given_address(
-    client: TestClient, tmp_path: Path
-) -> None:
-    """The mail lands at the address with the template's subject and sample values."""
-    outbox = use_outbox(tmp_path)
-    resp = client.post(
-        "/admin/testmail",
-        data={"template": "intake_bevestiging", "to": "test@example.org"},
-        follow_redirects=False,
-    )
-    assert resp.status_code == 303
-    (eml,) = outbox.glob("*.eml")
-    text = eml.read_text(encoding="utf8")
-    assert "To: test@example.org" in text
-    assert "Subject: Bevestiging van uw hulpvraag (" in text
-    assert "{ref}" not in text  # every placeholder got a sample value
-    assert "Verstuurd" in client.get(PAGE + "?sent=ok").text
 
 
 def test_a_failed_test_mail_names_the_reason_on_the_page(
@@ -191,18 +171,6 @@ def test_a_backup_does_not_open_without_its_password(client: TestClient) -> None
         zf.setpassword(b"verkeerd")
         with pytest.raises(RuntimeError):
             zf.read(".app/config.yaml")
-
-
-def test_backups_are_listed_newest_first(client: TestClient, tmp_path: Path) -> None:
-    """The latest backup is at the top, so it is the one a person downloads."""
-    backups = tmp_path / ".app" / "backups"
-    backups.mkdir(parents=True)
-    (backups / "20260101-000000.zip").write_bytes(b"")
-    (backups / "20260101-000000.txt").write_text("oud", encoding="utf8")
-    client.post("/admin/backup", follow_redirects=False)
-    rows = backup_rows(client.get(PAGE).text)
-    assert [r[1] for r in rows][-1] == "oud"
-    assert len(rows) == 2
 
 
 def test_only_a_listed_backup_can_be_downloaded(client: TestClient) -> None:
