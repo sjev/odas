@@ -1,8 +1,7 @@
 # Task: split src/odas into layer packages
 
-Status (2026-12-19, end of session): steps 1–3 are done. Step 4 has moved `config`,
-`zaken`, `access` and `wetten`. **The `mail` move is in the working tree, not committed.**
-Next: finish `mail` (see "Resume here"), then move `web` and `cli`, then step 5.
+Status (2026-12-19): steps 1–5 are done. Every module sits in its package folder;
+`tools/placement.yaml` and the mover are gone. Next: check "Done when", then merge.
 Branch: `package-layers`. Every commit on it passes `inv ci`.
 
 ## Why
@@ -13,10 +12,9 @@ keep an overview. The fix is a boundary: packages whose `__init__` is the public
 ## Principles
 
 - **The PO owns two levels.** `tools/structure.yaml` holds the layer order, one job per
-  package and the parts of `web`. The checker, the mover, the arch test and the docs read it.
+  package and the parts of `web`. The checker, the arch test and the docs read it.
 - **A module states its own job** in the first line of its docstring. Nobody approves modules.
-- **Placement is tooling.** [`tools/placement.yaml`](../tools/placement.yaml) says where each
-  flat module goes. Delete it after the last move: then the folder is the place.
+- **The folder is the place.** A module's package is the folder it sits in.
 - **Decisions are executable.** `tests/arch/test_layers.py` fails on a new violation.
 - **Decide first, then move.** Try an option with `uv run python -m tools.check_layers <yaml>`.
 - **The PO owns the structure.** Change `tools/structure.yaml` or `tests/arch/` only with
@@ -58,13 +56,11 @@ keep an overview. The fix is a boundary: packages whose `__init__` is the public
    `write_text_atomic` moves from `naming` to `folder_store`. Then the checker shows
    0 violations: empty `KNOWN`.
    CLI verbs must stay identical: `odas config show` still works.
-4. **Moves**, bottom up, one commit each. Done: `config`, `zaken`, `access`, `wetten`.
-   Open: `config`, `zaken`, `access`, `wetten`, `mail`,
-   `web`, `cli`. Run `uv run python -m tools.move <package>`. It writes one `__init__` per
-   part of `web`, with the part's job. Then delete `tools/placement.yaml`.
-5. **Docs.** `tools/surface.py` lists package exports, routes and CLI verbs. It renders the
-   structure, and the module tree with each docstring's first line. `ARCHITECTURE.md` links
-   to it; update its Shape diagram.
+4. Done: **moves**, bottom up, one commit each: `config`, `zaken`, `access`, `wetten`,
+   `mail`, `web`, `cli`. Then `tools/placement.yaml`, `tools/move.py` and
+   `tools/source_rewrite.py` were deleted.
+5. Done: **docs.** `tools/surface.py` renders the structure, the module tree, package
+   exports, routes and CLI verbs. `ARCHITECTURE.md` links to it; its Shape names the packages.
 
 Later, in a separate plan: redesign the store API to fewer than 30 names.
 
@@ -74,15 +70,7 @@ Behaviour changes. URLs, CLI verbs and the disk layout stay identical.
 
 ## Resume here
 
-1. The tree holds the `mail` move, `inv surface` and the test fixes below. The test
-   files that failed after the move now pass; the full `inv ci` run was cut off.
-   Run `inv ci`, check its exit status, fix, then commit:
-   "refactor: move mail into its own package, inbound included".
-2. Before that, `git grep -nE 'odas[./](mail|mailin|autoreply|quotes|htmltext)'` on
-   non-Python files (not `docs/surface.md`, not `wip/`).
-3. Move `web` (it uses the parts in `tools/placement.yaml`), then `cli`. Then delete
-   `tools/placement.yaml` and check that `tools/layers.py` still works without it.
-4. Step 5, then update this status.
+1. Check each "Done when" item, then merge `package-layers` into `main`.
 
 ## Lessons from the moves so far
 
@@ -105,7 +93,7 @@ Behaviour changes. URLs, CLI verbs and the disk layout stay identical.
 
 ## Handover notes
 
-- **Commands:** `uv run python -m tools.check_layers` (report), `uv run python -m tools.move <pkg>`,
+- **Commands:** `uv run python -m tools.check_layers` (report),
   `inv surface` after any public change (`tests/test_surface.py` fails otherwise), `inv ci`.
 - **The mover** needs a clean tree. Undo a run with `git reset --hard`. It prints warnings
   for a bare module use or a local name equal to the package name: fix those by hand.

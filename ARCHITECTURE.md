@@ -10,6 +10,9 @@ ODAS keeps a legal case file usable after the application is gone.
 
 ## Shape
 
+Boxes are packages of `src/odas`. Their layer order, jobs and public names are in
+the generated [surface](docs/surface.md). `tests/arch/` enforces the order.
+
 ```mermaid
 flowchart TB
     team[Jurist / team / indiener<br/>browser]
@@ -18,18 +21,21 @@ flowchart TB
     relay[SMTP relay]
     agent[Agent or terminal<br/>read only, optional]
     subgraph serve[odas serve]
-        web[Web layer<br/>auth, routes, templates] --> appl[Application layer<br/>read scope + access rule] --> store[Store + schema<br/>zaken, logs, audit, field kinds]
+        web[web<br/>pages, routes, templates] --> access[access<br/>session, read scope, access rule]
     end
-    mailin[odas mailin<br/>mail capture, SMTP on port 25]
-    cfg[Config<br/>types, capabilities, secrets]
+    mail[mail<br/>in: odas mailin on port 25<br/>out: notices from odas serve]
+    zaken[zaken<br/>cases, logs, audit, schema]
+    cfg[config<br/>types, settings, secrets, layout version]
     team -- HTTPS --> web
-    web -. OIDC .-> pocketid
-    appl -- notices + a typed log entry --> relay
-    client -- SMTP --> mailin --> store
-    mailin -. sender check .-> pocketid
-    cfg --> serve
-    cfg --> mailin
-    store <--> datadir[(ODAS_DATA_DIR<br/>zaken/ + wetten/ + .app/)]
+    access -. OIDC .-> pocketid
+    web --> mail
+    mail -- notices + a typed log entry --> relay
+    client -- SMTP --> mail
+    mail -. sender check .-> pocketid
+    access --> zaken
+    mail --> zaken
+    zaken --> cfg
+    zaken <--> datadir[(ODAS_DATA_DIR<br/>zaken/ + wetten/ + .app/)]
     agent -.-> datadir
 ```
 

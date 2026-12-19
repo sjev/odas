@@ -40,7 +40,7 @@ def test(c):
 
 @task
 def surface(c):
-    """Regenerate docs/surface.md, the list of public signatures."""
+    """Regenerate docs/surface.md: structure, modules, package exports, routes, CLI verbs."""
     c.run("uv run python -m tools.surface")
 
 
