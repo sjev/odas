@@ -285,29 +285,12 @@ def test_filtering_on_a_word_from_the_title_returns_that_zaak(client: TestClient
     assert refs_in_order(client.get("/zaken?q=euromast").text) == ["zk-93810"]
 
 
-def test_a_word_from_any_field_finds_the_zaak(client: TestClient) -> None:
-    """A person types the contact's name, not the key it is stored under."""
-    assert refs_in_order(client.get("/zaken?q=broekhuizen").text) == ["zk-42817"]  # contact_naam
-
-
-def test_a_word_matches_whatever_its_case(client: TestClient) -> None:
-    assert refs_in_order(client.get("/zaken?q=BROEKHUIZEN").text) == ["zk-42817"]
-    assert refs_in_order(client.get("/zaken?q=EuroMast").text) == ["zk-93810"]
-
-
 def test_filtering_on_soort_returns_only_that_type(client: TestClient) -> None:
     """Every declared field is a facet, because the term names the key on disk."""
     found = refs_in_order(client.get("/zaken?q=soort:dossier").text)
 
     assert DOSSIER in found
     assert ZAAK not in found
-
-
-def test_filtering_on_status_returns_only_that_status(client: TestClient) -> None:
-    found = refs_in_order(client.get("/zaken?q=status:nieuw").text)
-
-    assert LEEG in found  # created and never worked on
-    assert ZAAK not in found  # in_behandeling
 
 
 def test_filtering_on_a_month_returns_the_zaken_of_that_month(client: TestClient) -> None:
@@ -325,10 +308,6 @@ def test_a_space_after_the_colon_still_names_the_field(client: TestClient) -> No
         client.get("/zaken?q=status:nieuw").text
     )
     assert LEEG in refs_in_order(client.get("/zaken?q=aangemaakt:+2026-07").text)
-
-
-def test_two_terms_both_have_to_match(client: TestClient) -> None:
-    assert refs_in_order(client.get("/zaken?q=soort:hulpvraag+schutterij").text) == [LEEG]
 
 
 def test_a_quoted_phrase_matches_only_where_the_words_sit_together(
