@@ -1894,6 +1894,9 @@ def form_sections(fields: dict[str, Field], role: str, skip: list[str] | None, l
 
 def addr_name(value: str) -> str:
     """The name out of `Naam <adres>`; the value itself when it carries none."""
+
+def fmt_date(value: Any) -> str:
+    """Format an ISO date/datetime (or string) as 'YYYY.MM.DD'."""
 ```
 
 ## odas/trash.py
@@ -2157,15 +2160,6 @@ def load(folder: Path) -> Zaak:
 def load_safe(folder: Path) -> Zaak:
     """Like load(), but never raises: a malformed zaak comes back with .error set."""
 
-@dataclass
-class ZaakProblem:
-    ref: str
-    path: str
-    message: str
-
-def check_all() -> list[ZaakProblem]:
-    """Scan every zaak folder for parse/schema problems in index.md and log entries."""
-
 def find(zaak_id: str) -> Path | None:
     """Prefix-route a reference number (zk-NNNNN) to its folder."""
 
@@ -2180,9 +2174,21 @@ def list_ids() -> list[str]:
 
 def list_all() -> list[Zaak]:
     """All zaken, loaded and id-sorted; unreadable ones become an error record."""
+```
 
-def fmt_date(value: Any) -> str:
-    """Format an ISO date/datetime (or string) as 'YYYY.MM.DD'."""
+## odas/zaak_check.py
+
+Validate every case on disk: its index.md, the names and frontmatter of its log entries.
+
+```python
+@dataclass
+class ZaakProblem:
+    ref: str
+    path: str
+    message: str
+
+def check_all() -> list[ZaakProblem]:
+    """Scan every zaak folder for parse/schema problems in index.md and log entries."""
 ```
 
 ## odas/zaak_columns.py

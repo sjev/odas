@@ -278,10 +278,10 @@ def mail_test(to: str) -> None:
 @app.command()
 def check() -> None:
     """Validate the zaken database; exit non-zero if any zaak has problems."""
-    from . import dataversion, zaak
+    from . import dataversion, zaak_check
 
     dataversion.ensure()
-    problems = zaak.check_all()
+    problems = zaak_check.check_all()
     for p in problems:
         typer.echo(f"{p.path}: {p.message}")
     if problems:

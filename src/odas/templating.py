@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from email.utils import parseaddr
 from pathlib import Path
+from typing import Any
 
 import markdown as _md
 import nh3
@@ -11,14 +13,13 @@ from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from odas import __version__, zaak_columns
+from odas import __version__, clock, zaak_columns
 from odas.appconfig import analytics, demo, log_fields
 from odas.config import Config
 from odas.fields import Field
 from odas.log_reply import mailable
 from odas.settings import AnalyticsSettings
 from odas.wetten_read import has_wetten
-from odas.zaak import fmt_date
 
 _BASE_DIR = Path(__file__).resolve().parent
 
@@ -96,6 +97,22 @@ def addr_name(value: str) -> str:
     """
     name, addr = parseaddr(value or "")
     return name or addr or value
+
+
+def fmt_date(value: Any) -> str:
+    """Format an ISO date/datetime (or string) as 'YYYY.MM.DD'."""
+    if value is None or value == "":
+        return ""
+    if isinstance(value, datetime):
+        dt = value
+    else:
+        try:
+            dt = datetime.fromisoformat(str(value))
+        except ValueError:
+            return str(value)
+    if dt.tzinfo is not None:  # a stamp in UTC: the day is the one on the clock of the org
+        dt = clock.local(dt)
+    return f"{dt.year}.{dt.month:02d}.{dt.day:02d}"
 
 
 templates = Jinja2Templates(

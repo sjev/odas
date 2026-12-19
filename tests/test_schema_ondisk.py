@@ -8,7 +8,7 @@ import pytest
 import yaml
 from conftest import VMS_ZAAK, use_config, use_example_data, write_config
 
-from odas import zaak, zaak_create
+from odas import zaak, zaak_check, zaak_create
 from odas.appconfig import get_config
 
 
@@ -19,7 +19,7 @@ def test_example_data_is_a_valid_data_dir_on_its_own(
     use_example_data("vms", tmp_path, monkeypatch)
 
     assert get_config().org.app_title == "Mooi Stroomdal"
-    assert zaak.check_all() == []  # every zaak validates against the schema it ships with
+    assert zaak_check.check_all() == []  # every zaak validates against the schema it ships with
 
 
 def test_an_organisation_without_dossiers_has_no_dossier_type(

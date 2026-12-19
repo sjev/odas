@@ -23,7 +23,7 @@ from conftest import (
 )
 from fastapi.testclient import TestClient
 
-from odas import index_write, log_write, schema, zaak, zaak_create
+from odas import index_write, log_write, schema, zaak, zaak_check, zaak_create
 from odas.appconfig import field_for_key, type_fields
 from odas.fields import StatusField
 
@@ -36,7 +36,7 @@ def test_the_example_data_is_valid_for_its_profile(
 ) -> None:
     """Each profile's example data is a data dir it accepts whole -- no problems, nothing skipped."""
     use_example_data(profile, tmp_path, monkeypatch)
-    assert zaak.check_all() == []
+    assert zaak_check.check_all() == []
     assert len(zaak.list_all()) == count
 
 
@@ -366,14 +366,14 @@ def test_letterless_entry_sorts_first_and_is_reported(client: TestClient) -> Non
     (log_dir / "2026-05-12-LOG-zonder.md").write_text("---\n---\n\nx\n", encoding="utf8")
 
     assert [e.slug for e in zaak.scan_log(folder)] == ["zonder", "met"]
-    assert any("volgletter" in p.message for p in zaak.check_all())
+    assert any("volgletter" in p.message for p in zaak_check.check_all())
 
 
 def test_check_reports_a_key_the_soort_does_not_declare(client: TestClient) -> None:
     """A key left behind by a soort change is kept on disk, but check names it."""
     leave_behind(LEEG, "oud_kenmerk", "AB-12")
 
-    [problem] = zaak.check_all()
+    [problem] = zaak_check.check_all()
     assert problem.path.endswith("/index.md")
     assert "oud_kenmerk" in problem.message
 
