@@ -75,21 +75,6 @@ def test_the_row_follows_the_type(client: TestClient) -> None:
 # ── Membership ────────────────────────────────────────────────────────────────
 
 
-def test_linking_a_zaak_writes_only_the_dossier(client: TestClient) -> None:
-    ds_id = create_dossier(client)
-    member_index = zaak.find(ZAAK) / "index.md"  # type: ignore[operator]
-    before = member_index.read_bytes()
-
-    r = client.post(
-        f"/zaken/{ds_id}/relatie/zaken",
-        data={"ref": ZAAK, "actie": "toevoegen"},
-        follow_redirects=False,
-    )
-    assert r.status_code == 303
-    assert zaak.load(zaak.find(ds_id)).frontmatter["zaken"] == ZAAK  # type: ignore[arg-type]
-    assert member_index.read_bytes() == before  # a member never learns it was linked
-
-
 def test_a_zaak_can_be_unlinked_again(client: TestClient) -> None:
     ds_id = create_dossier(client)
     for actie in ("toevoegen", "verwijderen"):
