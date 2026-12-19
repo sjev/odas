@@ -15,7 +15,7 @@ from email.utils import getaddresses, parseaddr
 from pathlib import Path
 
 from odas import access, config, zaken
-from odas.config import smtp
+from odas.config import get_config
 from odas.mail import htmltext, mailin_forward, quotes
 
 log = logging.getLogger(__name__)
@@ -99,7 +99,7 @@ def answers_held(folder: Path, msg: EmailMessage) -> bool:
 def ours(sender: str) -> bool:
     """Whether the organisation or a team member sent this. A directory outage says no."""
     sender = sender.lower()
-    if sender == parseaddr(smtp().sender)[1].lower():
+    if sender == parseaddr(get_config().smtp.sender)[1].lower():
         return True
     try:
         return access.is_team(sender)

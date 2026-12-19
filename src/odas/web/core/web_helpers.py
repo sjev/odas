@@ -11,7 +11,7 @@ from pathlib import Path
 from fastapi import HTTPException, Request
 
 from odas import access, zaken
-from odas.config import demo
+from odas.config import get_config
 
 
 def require_team(request: Request) -> None:
@@ -23,7 +23,7 @@ def require_team(request: Request) -> None:
 def require_admin(request: Request) -> None:
     """The team, outside a demonstration. There every visitor is the team, and the
     logs hold the addresses of the others who mailed it."""
-    if demo() is not None:
+    if get_config().demo is not None:
         raise HTTPException(status_code=404, detail="pagina niet gevonden")
     require_team(request)
 

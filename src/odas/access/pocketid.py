@@ -8,7 +8,7 @@ import httpx2 as httpx
 
 from odas import config
 from odas.access.users import User
-from odas.config import oidc
+from odas.config import get_config
 
 log = logging.getLogger(__name__)
 
@@ -16,11 +16,11 @@ _PAGE_LIMIT = 100
 
 
 def _is_team(group_names: set[str]) -> bool:
-    return oidc().group_team in group_names
+    return get_config().oidc.group_team in group_names
 
 
 def _fetch_users() -> list[User]:
-    cfg = oidc()
+    cfg = get_config().oidc
     api_key = config.get_secrets().pocket_id_api_key
     if not cfg.issuer or not api_key:
         # This data dir declares no directory. That is a state, not a failure:

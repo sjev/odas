@@ -45,11 +45,11 @@ Schrijf gewone zinnen: geen koppen, geen opsommingen."""
 
 def configured() -> bool:
     """Whether this data dir asks for summaries at all."""
-    return config.ai() is not None
+    return config.get_config().ai is not None
 
 
 def _settings() -> AiSettings:
-    settings = config.ai()
+    settings = config.get_config().ai
     if settings is None:
         raise ValueError("Deze data dir heeft geen ai-sectie in .app/config.yaml.")
     return settings

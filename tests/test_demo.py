@@ -367,9 +367,9 @@ def test_a_data_dir_that_declares_no_demo_still_asks_who_you_are(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The demo is a declaration in one file. Nothing about it reaches a live org."""
-    from odas.config.appconfig import demo
+    from odas.config import get_config
 
-    assert demo() is None
+    assert get_config().demo is None
 
 
 def test_a_notice_the_demo_sends_lands_in_one_outbox_beside_the_config(

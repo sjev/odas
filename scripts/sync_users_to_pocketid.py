@@ -22,9 +22,9 @@ TEAM_ROLE = "intake-team"  # the users.jsonl value that means "in the team group
 
 
 def _team_group() -> str:
-    from odas.config.appconfig import oidc
+    from odas.config import get_config
 
-    return oidc().group_team
+    return get_config().oidc.group_team
 
 
 def _client(base: str, api_key: str) -> httpx.Client:
@@ -133,13 +133,14 @@ def sync(users_file: Path, base: str, api_key: str, dry_run: bool) -> None:
 
 
 if __name__ == "__main__":
-    from odas.config import appsecrets
-    from odas.config.appconfig import oidc
+    from odas.config import appsecrets, get_config
     from odas.config.config import Config
 
     dry = "--apply" not in sys.argv
     api_key = appsecrets.require("pocket_id_api_key")
-    base = oidc().issuer or sys.exit("ERROR: no `oidc.issuer` in the data dir's config.yaml")
+    base = get_config().oidc.issuer or sys.exit(
+        "ERROR: no `oidc.issuer` in the data dir's config.yaml"
+    )
     users_file = Config().users_file
     if not users_file.exists():
         sys.exit(f"ERROR: {users_file} not found")

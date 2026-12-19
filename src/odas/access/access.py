@@ -77,9 +77,9 @@ def create_refusal(v: Viewer) -> str:
     team there, so without one a single stranger fills it with folders between
     resets. The two refusals are different facts, so they read differently.
     """
-    from odas.config import demo
+    from odas.config import get_config
 
-    declared = demo()
+    declared = get_config().demo
     if declared is not None and len(zaken.list_ids()) >= declared.max_zaken:
         return "Deze demonstratie zit vol. Na de volgende reset is er weer ruimte."
     return "" if v.is_team else "Alleen teamleden hebben toegang."

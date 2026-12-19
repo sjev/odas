@@ -111,7 +111,7 @@ def mail_footer(ref: str, inzien_url: str, gebruiker: str) -> str:
 
     The writer signs it, so the name is the reader's own, not the organisation's.
     """
-    text = config.smtp().footer
+    text = config.get_config().smtp.footer
     if not text:
         return ""
     return text.format(

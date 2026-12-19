@@ -774,10 +774,10 @@ def _free_port() -> int:
 @contextmanager
 def _daemon(capture: ModuleType) -> Iterator[int]:
     """Start the real listener. Yields the port a sending server connects to."""
-    from odas.config.appconfig import mailin
+    from odas.config import get_config
     from odas.config.settings import MailinSettings
 
-    config = MailinSettings(domains=mailin().domains, port=_free_port())
+    config = MailinSettings(domains=get_config().mailin.domains, port=_free_port())
     controller = _shell(capture).listener(config)
     try:
         yield config.port

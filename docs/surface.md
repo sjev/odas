@@ -797,13 +797,7 @@ class ZakenField(RefListField):
     def add(self, value: str, ref: str) -> str: ...
     def remove(self, value: str, ref: str) -> str: ...
 
-def ai() -> AiSettings | None:
-    """What summaries are made with, or None when this data dir asks for none."""
-
 def all_types() -> dict[str, Fields]: ...
-
-def analytics() -> AnalyticsSettings | None:
-    """The visitor counter this data dir declares, or None when it counts nothing."""
 
 def config_path(data_dir: str | None) -> Path:
     """Where this data dir keeps its schema."""
@@ -813,9 +807,6 @@ def declared_key(fields: dict[str, Field], kind: type[Field]) -> str:
 
 def default_type_name() -> str:
     """The first declared type, or "" if there are none."""
-
-def demo() -> DemoSettings | None:
-    """The demonstration this data dir declares, or None when it is a real one."""
 
 def ensure() -> None:
     """Serve this data dir at layout DATA_VERSION, migrating it first if it is behind."""
@@ -839,17 +830,10 @@ def local(moment: datetime) -> datetime:
 
 def log_fields() -> dict[str, Field]: ...
 
-def mailin() -> MailinSettings: ...
-
 def mailin_address(ref: str) -> str:
     """The address that files a message on this zaak, or "" when capture is off."""
 
 def now() -> datetime: ...
-
-def oidc() -> OidcSettings: ...
-
-def org() -> OrgProfile:
-    """Branding, and the columns the overview starts with."""
 
 def public_fields(soort: str) -> dict[str, Field]:
     """The fields a public visitor may fill in, in declaration order."""
@@ -866,12 +850,8 @@ def run(data_dir: Path, here: int, there: int, apply: bool) -> Path | None:
 def secrets_path(data_dir: str | None) -> Path:
     """Where this data dir keeps its credentials."""
 
-def server() -> ServerSettings: ...
-
 def setup_logging(name: str) -> logging.Logger:
     """Point the `odas` logger at `.app/logs/{name}.log`; level from `server.log_level`."""
-
-def smtp() -> SmtpSettings: ...
 
 def stamp(moment: datetime | None) -> str:
     """The moment in UTC, ISO to the second: the disk holds one clock, the page shows the org's."""

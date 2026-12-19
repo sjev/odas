@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 
 from odas import zaken
-from odas.config import mailin
+from odas.config import get_config
 from odas.mail import autoreply, mailin_store
 
 log = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ def parse_recipient(rcpt: str) -> str | None:
 
     Whether the ref names a zaak is the caller's question, not this one's.
     """
-    config = mailin()
+    config = get_config().mailin
     local, _, domain = rcpt.strip().strip("<>").rpartition("@")
     if not config.domains or domain.lower() not in {d.lower() for d in config.domains}:
         return None
@@ -81,7 +81,7 @@ def _decide(rcpt: str, raw: bytes) -> str:
     folder = zaken.find(ref)
     if folder is None:
         return f"550 5.1.1 Onbekende zaak: {ref}"
-    if len(raw) > mailin().max_bytes:
+    if len(raw) > get_config().mailin.max_bytes:
         return "552 5.3.4 Bericht te groot"
     signer = verify_dkim(raw)
     msg = mailin_store.parse(raw)

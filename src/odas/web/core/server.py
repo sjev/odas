@@ -10,10 +10,10 @@ from odas.config import ServerSettings
 def _settings() -> ServerSettings:
     """Where to listen. Neutral defaults while the config is missing or broken:
     the app's own startup check reports what is wrong, once it is running."""
-    from odas.config import server
+    from odas.config import get_config
 
     try:
-        return server()
+        return get_config().server
     except Exception:
         return ServerSettings()
 

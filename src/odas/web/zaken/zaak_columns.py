@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 
 from starlette.responses import Response
 
-from odas.config import Field, all_types, org, type_fields
+from odas.config import Field, all_types, get_config, type_fields
 
 COOKIE = "columns"
 ALWAYS = ("id", "titel", "soort")  # the ref and the naam are on every row; soort is a filter
@@ -42,7 +42,7 @@ def defaults() -> dict[str, Field]:
     A name no type declares falls out, so a deleted field breaks no page.
     """
     offered = _offered()
-    keys = [k for k in org().columns if k in offered] or [k for k in FALLBACK if k in offered]
+    keys = [k for k in get_config().org.columns if k in offered] or [k for k in FALLBACK if k in offered]
     return {k: offered[k] for k in keys}
 
 

@@ -21,7 +21,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 from odas import config
-from odas.config import Config, SmtpSettings, smtp
+from odas.config import Config, SmtpSettings, get_config
 
 log = logging.getLogger(__name__)
 
@@ -79,7 +79,7 @@ def _to_relay(settings: SmtpSettings, msg: EmailMessage) -> str:
 
 def deliver(msg: EmailMessage, to: list[str]) -> None:
     """Put one built message on the wire. Raises `MailError` when it stayed."""
-    settings = smtp()
+    settings = get_config().smtp
     if not settings.host:
         raise MailError("Er is geen mailtransport ingesteld (smtp.host is leeg).")
 

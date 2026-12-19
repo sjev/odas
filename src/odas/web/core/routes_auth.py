@@ -27,8 +27,7 @@ from odas.access import (
     verify_id_token,
     verify_state_cookie,
 )
-from odas.config import Config, demo
-from odas.config import oidc as oidc_settings
+from odas.config import Config, get_config
 from odas.web.core.templating import templates
 
 log = logging.getLogger(__name__)
@@ -62,7 +61,7 @@ async def login(request: Request, next: str = "/zaken", error: str = "") -> Resp
         )
     cfg = Config()
     secure = request.url.scheme == "https"
-    if demo() is not None:
+    if get_config().demo is not None:
         return RedirectResponse("/zaken", status_code=303)  # a demo has no door to knock on
 
     if cfg.test_mode:
@@ -73,7 +72,7 @@ async def login(request: Request, next: str = "/zaken", error: str = "") -> Resp
             secure,
         )
         return response
-    settings = oidc_settings()
+    settings = get_config().oidc
     oidc = await get_oidc_config(settings.issuer)
     state = secrets.token_urlsafe(32)
     verifier, challenge = pkce_pair()
@@ -108,7 +107,7 @@ async def auth_callback(
         return RedirectResponse("/login?error=invalid_state", status_code=302)
 
     next_url = _sanitize_next_url(request.cookies.get(NEXT_COOKIE_NAME, "/zaken"))
-    settings = oidc_settings()
+    settings = get_config().oidc
     try:
         oidc = await get_oidc_config(settings.issuer)
         tokens = await exchange_code(
@@ -141,12 +140,12 @@ async def auth_callback(
 @router.get("/logout", tags=["auth"])
 async def logout(request: Request) -> RedirectResponse:
     redirect_url = "/login"
-    if demo() is not None:
+    if get_config().demo is not None:
         return RedirectResponse("/zaken", status_code=303)
 
     if not Config().test_mode:
         try:
-            oidc = await get_oidc_config(oidc_settings().issuer)
+            oidc = await get_oidc_config(get_config().oidc.issuer)
             end_session = oidc.get("end_session_endpoint")
             if end_session:
                 base = str(request.base_url).rstrip("/")

@@ -33,23 +33,15 @@ __all__ = [
     "AppConfig",
     "Field",
     "Option",
-    "ai",
     "all_types",
-    "analytics",
     "default_type_name",
-    "demo",
     "field_for_key",
     "get_config",
     "grouping_type",
     "intake_type",
     "log_fields",
-    "mailin",
     "mailin_address",
-    "oidc",
-    "org",
     "public_fields",
-    "server",
-    "smtp",
     "type_fields",
     "type_label",
     "type_prefix",
@@ -116,46 +108,15 @@ def get_config() -> AppConfig:
     return AppConfig(**configload.resolve())
 
 
-def oidc() -> OidcSettings:
-    return get_config().oidc
-
-
-def smtp() -> SmtpSettings:
-    return get_config().smtp
-
-
-def mailin() -> MailinSettings:
-    return get_config().mailin
-
-
 def mailin_address(ref: str) -> str:
     """The address that files a message on this zaak, or "" when capture is off.
 
     The only place that knows the shape: the daemon parses what this builds.
     """
-    config = mailin()
+    config = get_config().mailin
     if not config.domains:
         return ""
     return f"{ref}@{config.domains[0]}"
-
-
-def ai() -> AiSettings | None:
-    """What summaries are made with, or None when this data dir asks for none."""
-    return get_config().ai
-
-
-def analytics() -> AnalyticsSettings | None:
-    """The visitor counter this data dir declares, or None when it counts nothing."""
-    return get_config().analytics
-
-
-def demo() -> DemoSettings | None:
-    """The demonstration this data dir declares, or None when it is a real one."""
-    return get_config().demo
-
-
-def server() -> ServerSettings:
-    return get_config().server
 
 
 def all_types() -> dict[str, Fields]:
@@ -165,11 +126,6 @@ def all_types() -> dict[str, Fields]:
 def type_fields(name: str) -> dict[str, Field]:
     """The named type's fields; an unknown name yields just the base fields."""
     return get_config().types.get(name, BASE_FIELDS)
-
-
-def org() -> OrgProfile:
-    """Branding, and the columns the overview starts with."""
-    return get_config().org
 
 
 def public_fields(soort: str) -> dict[str, Field]:

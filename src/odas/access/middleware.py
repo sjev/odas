@@ -18,7 +18,7 @@ from odas.access.auth import (
     read_profile_cookie,
     verify_session_token,
 )
-from odas.config import Config, demo, intake_type
+from odas.config import Config, get_config, intake_type
 
 log = logging.getLogger(__name__)
 
@@ -62,7 +62,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
             self.public_exact |= {"/", "/indienen"}
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        declared = demo()
+        declared = get_config().demo
         if declared is not None:
             # A demo names one identity and every request carries it, so the audit
             # trail says a demonstration did this. No directory is asked at all.

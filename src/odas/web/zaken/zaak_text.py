@@ -67,7 +67,7 @@ def _entry(entry: zaken.LogEntry, docs: list[zaken.Document]) -> str:
 def render(folder: Path) -> str:
     """The case text: reading key, then Gegevens, Samenvatting and Logboek."""
     z = zaken.load(folder)
-    org = config.org().display_name
+    org = config.get_config().org.display_name
     by_entry = zaken.by_entry(zaken.documents_of(folder, z))
     entries = [_entry(e, by_entry.get(e.name, [])) for e in z.log_entries]
     return (

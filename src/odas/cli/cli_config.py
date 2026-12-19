@@ -137,11 +137,11 @@ def upgrade(
 def mail_test(to: str) -> None:
     """Send one test message, to prove the transport from the machine that runs it."""
     from odas import mail
-    from odas.config import setup_logging, smtp
+    from odas.config import get_config, setup_logging
 
     setup_logging("app")  # the stack trace belongs in the log; the terminal gets the reason
 
-    settings = smtp()
+    settings = get_config().smtp
     if not settings.host:
         typer.echo("No transport: smtp.host is empty, so nothing is sent.")
         raise typer.Exit(code=1)

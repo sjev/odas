@@ -74,9 +74,7 @@ def check_all() -> list[ZaakProblem]:
                 )
             entry = p if p.is_file() else p / "index.md"
             if entry.is_file() and (
-                msg := _check_text(
-                    entry.read_text(encoding="utf8", errors="replace"), log_fields()
-                )
+                msg := _check_text(entry.read_text(encoding="utf8", errors="replace"), log_fields())
             ):
                 problems.append(ZaakProblem(zid, f"{zid}/log/{p.name}", msg))
     return problems

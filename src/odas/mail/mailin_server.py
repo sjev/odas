@@ -15,8 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from odas import zaken
-from odas.config import Config, MailinSettings, startup_banner
-from odas.config import mailin as mailin_config
+from odas.config import Config, MailinSettings, get_config, startup_banner
 from odas.mail import mailin
 
 log = logging.getLogger(__name__)
@@ -36,7 +35,7 @@ def _make_certificate(cert: Path, key: Path) -> None:
     from cryptography.hazmat.primitives.asymmetric import rsa
     from cryptography.x509.oid import NameOID
 
-    domain = mailin_config().domains[0]
+    domain = get_config().mailin.domains[0]
     private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, domain)])
     now = datetime.datetime.now(datetime.UTC)
@@ -140,7 +139,7 @@ def listener(config: MailinSettings) -> Any:
 
 def run() -> None:
     """Listen until interrupted."""
-    controller = listener(mailin_config())
+    controller = listener(get_config().mailin)
     try:
         threading.Event().wait()
     except KeyboardInterrupt:

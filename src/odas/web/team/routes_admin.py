@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from odas import mail, zaken
-from odas.config import Config, smtp
+from odas.config import Config, get_config
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import require_admin
 
@@ -34,11 +34,13 @@ async def admin_page(request: Request, sent: str = "", bewaard: str = "") -> Res
         request=request,
         name="admin.html",
         context={
-            "template_names": list(smtp().templates),
+            "template_names": list(get_config().smtp.templates),
             "sent": sent,  # "" before a test mail, "ok" after one, else the reason it stayed
             "autoreply": mail.load(),
-            "autoreply_shown": bool(smtp().host),  # no host means no mail goes out at all
-            "intake_confirmed": mail.INTAKE_BEVESTIGING in smtp().templates,
+            "autoreply_shown": bool(
+                get_config().smtp.host
+            ),  # no host means no mail goes out at all
+            "intake_confirmed": mail.INTAKE_BEVESTIGING in get_config().smtp.templates,
             "bewaard": bewaard,  # "" before a save, "ok" after one, else the reason it was refused
             "events": zaken.recent(EVENT_LIMIT),
             "app_log": _tail("app"),

@@ -18,10 +18,10 @@ def _level() -> str:
     Logging must not be what reports a bad config: `dataversion.ensure()` runs
     later and says what is actually wrong.
     """
-    from odas.config.appconfig import server
+    from odas.config.appconfig import get_config
 
     try:
-        return server().log_level.upper()
+        return get_config().server.log_level.upper()
     except Exception:
         return FALLBACK_LEVEL
 

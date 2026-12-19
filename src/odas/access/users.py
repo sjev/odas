@@ -24,9 +24,9 @@ def load_users() -> list[User]:
     survive. Every page that lists people reads this, so the seam is here rather
     than in each of them.
     """
-    from odas.config import Config, demo
+    from odas.config import Config, get_config
 
-    declared = demo()
+    declared = get_config().demo
     if declared is not None:
         return [_person(u.name, u.email, u.team) for u in declared.users]
     if Config().test_mode:

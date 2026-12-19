@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
 from odas import PACKAGE_DIR, __version__, config
-from odas.config import AnalyticsSettings, Config, analytics, demo, log_fields
+from odas.config import AnalyticsSettings, Config, get_config, log_fields
 from odas.web.core.forms import form_sections, log_form_fields, log_mail_fields
 from odas.web.log.log_reply import mailable
 from odas.web.zaken import zaak_columns
@@ -31,7 +31,7 @@ def _analytics_for(request: Request) -> AnalyticsSettings | None:
     """
     if request.url.path.startswith("/inzien-"):
         return None
-    return analytics()
+    return get_config().analytics
 
 
 def _org_context(request: Request) -> dict[str, object]:
@@ -40,7 +40,7 @@ def _org_context(request: Request) -> dict[str, object]:
     `demo` rides along: the banner belongs on every page, so no route carries it.
     `analytics` likewise, and it is the only value here that a page may refuse.
     """
-    return {"org": Config().org, "demo": demo(), "analytics": _analytics_for(request)}
+    return {"org": Config().org, "demo": get_config().demo, "analytics": _analytics_for(request)}
 
 
 def addr_name(value: str) -> str:

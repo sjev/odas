@@ -17,7 +17,7 @@ import mimetypes
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, getaddresses, make_msgid, parseaddr
 
-from odas.config import smtp
+from odas.config import get_config
 from odas.mail.mail_transport import MailError, deliver
 
 # `MailError` is raised by the transport and caught by every caller of `send`,
@@ -48,7 +48,7 @@ def _from(name: str) -> str:
 
     The address never moves: it is the one the sending server may sign for.
     """
-    configured, address = parseaddr(smtp().sender)
+    configured, address = parseaddr(get_config().smtp.sender)
     return formataddr((name or configured, address))
 
 
@@ -123,7 +123,7 @@ def send_template(
     `append` goes below the template's text, such as the holiday autoreply. It
     gets the same placeholders filled.
     """
-    template = smtp().templates.get(name)
+    template = get_config().smtp.templates.get(name)
     if template is None:
         log.info(f"No template declared, nothing sent: name={name!r} to={to!r}")
         return None
