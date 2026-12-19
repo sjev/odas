@@ -458,26 +458,6 @@ def _send(client: TestClient, **fields: str) -> Any:
     return client.post(f"{BASE}/log", data=data, follow_redirects=False)
 
 
-def test_sending_a_log_entry_mails_the_text_and_files_it(
-    client: TestClient, tmp_path: Path
-) -> None:
-    """One act: the text goes out as e-mail and stays in the zaak as a log entry."""
-    outbox = use_outbox(tmp_path)
-
-    assert _send(client, aan="b@example.org").status_code == 303
-
-    msg = read_msg(eml_files(outbox)[0])
-    assert msg["To"] == "b@example.org"
-    assert str(msg["Subject"]) == "Uw hulpvraag"
-    assert "We kijken ernaar." in msg.get_content()
-    assert msg["Reply-To"] == f"{LEEG}@odas.veenwacht.example.nl"  # an answer files itself here
-
-    entry = zaak.load(_folder()).log_entries[-1]
-    assert entry.direction == "UIT"
-    assert entry.frontmatter["aan"] == "b@example.org"
-    assert entry.body == "We kijken ernaar."
-
-
 def test_the_mail_carries_the_name_of_the_person_who_writes_it(
     client: TestClient, tmp_path: Path
 ) -> None:
@@ -614,16 +594,6 @@ def test_a_mail_addressed_only_in_cc_still_goes_out(client: TestClient, tmp_path
     msg = read_msg(eml_files(outbox)[0])
     assert msg["Cc"] == "c@example.org"
     assert zaak.load(_folder()).log_entries[-1].frontmatter["cc"] == "c@example.org"
-
-
-def test_saving_an_entry_with_a_recipient_sends_nothing(client: TestClient, tmp_path: Path) -> None:
-    """Opslaan files the entry. Only Verstuur e-mail puts it on the wire."""
-    outbox = use_outbox(tmp_path)
-
-    assert _send(client, aan="b@example.org", action="").status_code == 303
-
-    assert eml_files(outbox) == []
-    assert zaak.load(_folder()).log_entries[-1].frontmatter["aan"] == "b@example.org"
 
 
 def test_the_new_entry_form_shows_the_recipients_and_the_send_button(

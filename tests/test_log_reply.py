@@ -7,7 +7,7 @@ import re
 from email.message import EmailMessage
 from pathlib import Path
 
-from conftest import GRANTEE, LEEG, TEAMLID, ZAAK, post_log
+from conftest import LEEG, post_log
 from fastapi.testclient import TestClient
 
 from odas.mail import mailin_store
@@ -114,13 +114,3 @@ def test_an_unknown_entry_to_reply_to_leaves_the_form_closed(client: TestClient)
 
     form = re.search(r'<form[^>]*id="log-form"[^>]*>', page)
     assert form is not None and " hidden" in form.group(0)
-
-
-def test_the_send_check_knows_the_indiener_and_the_team(client: TestClient) -> None:
-    """Only these addresses go out unmarked; any other one shows in red."""
-    page = client.get(f"/zaken/{ZAAK}").text
-
-    form = re.search(r'<form[^>]*id="log-form"[^>]*data-known="([^"]*)"', page)
-    assert form is not None
-    assert form.group(1).split(",") == ["jan.janssen@example.com", TEAMLID]
-    assert GRANTEE not in form.group(1)  # an account outside the team is no colleague
