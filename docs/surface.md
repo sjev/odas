@@ -40,7 +40,7 @@ def actor(v: Viewer) -> str:
     """The name `audit.log` records: the same identity the access rule reads."""
 ```
 
-## odas/ai.py
+## odas/ai/ai.py
 
 What a document is handed to.
 
@@ -53,6 +53,41 @@ def ask(system: str, document: str, text: str) -> str:
 
 def summarize(text: str, document: str) -> str:
     """A short Dutch summary of one document's text."""
+```
+
+## odas/ai/progress.py
+
+Progress feedback for long CLI commands, such as `odas index sync`.
+
+```python
+class Progress:
+    """Show `[i/total] label`. Use as a context manager."""
+    def __init__(self, total: int) -> None: ...
+    def update(self, label: str) -> None:
+        """Advance the count by one step and show its label."""
+    def warn(self, msg: str) -> None:
+        """Print a warning line without corrupting the live progress line."""
+```
+
+## odas/ai/summary_jobs.py
+
+The summaries that are being made right now.
+
+```python
+def state(key: str) -> str:
+    """"" when nothing is going on, BUSY while it runs, else the failure to show."""
+
+def with_state(docs: list[Document]) -> list[Document]:
+    """The same documents, with what the model is doing to each one right now."""
+
+def forget(key: str) -> None:
+    """Drop what is remembered about this document, so a row can be pressed again."""
+
+def start(document: Path, key: str, by: str) -> None:
+    """Ask for a summary of one document. Returns at once; the work runs behind it."""
+
+def write_one(document: Path, key: str, by: str) -> str:
+    """Read the text beside it, ask the model, store what came back. Raises ValueError."""
 ```
 
 ## odas/app.py
@@ -1451,20 +1486,6 @@ def list_users() -> list[User]:
     """Every pocket-id account, fetched fresh on every call."""
 ```
 
-## odas/progress.py
-
-Progress feedback for long CLI commands, such as `odas index sync`.
-
-```python
-class Progress:
-    """Show `[i/total] label`. Use as a context manager."""
-    def __init__(self, total: int) -> None: ...
-    def update(self, label: str) -> None:
-        """Advance the count by one step and show its label."""
-    def warn(self, msg: str) -> None:
-        """Print a warning line without corrupting the live progress line."""
-```
-
 ## odas/quotes.py
 
 Take the quoted earlier message out of a reply.
@@ -1849,27 +1870,6 @@ class ServerSettings(BaseModel):
     log_level: str
     host: str
     port: int
-```
-
-## odas/summary_jobs.py
-
-The summaries that are being made right now.
-
-```python
-def state(key: str) -> str:
-    """"" when nothing is going on, BUSY while it runs, else the failure to show."""
-
-def with_state(docs: list[Document]) -> list[Document]:
-    """The same documents, with what the model is doing to each one right now."""
-
-def forget(key: str) -> None:
-    """Drop what is remembered about this document, so a row can be pressed again."""
-
-def start(document: Path, key: str, by: str) -> None:
-    """Ask for a summary of one document. Returns at once; the work runs behind it."""
-
-def write_one(document: Path, key: str, by: str) -> str:
-    """Read the text beside it, ask the model, store what came back. Raises ValueError."""
 ```
 
 ## odas/templating.py

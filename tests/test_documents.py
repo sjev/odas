@@ -99,7 +99,7 @@ def use_ai(
         seen.append((document, f"{system}\n{text}"))
         return reply
 
-    monkeypatch.setattr("odas.ai.ask", fake_ask)
+    monkeypatch.setattr("odas.ai.ai.ask", fake_ask)
     return seen
 
 
@@ -539,7 +539,7 @@ def test_a_document_being_read_says_so_on_its_row(
         release.wait(10)
         return "Klaar."
 
-    monkeypatch.setattr("odas.ai.ask", slow_ask)
+    monkeypatch.setattr("odas.ai.ai.ask", slow_ask)
     documents.extract_folder(_folder())
 
     client.post(_ai_url(), follow_redirects=False)
@@ -560,7 +560,7 @@ def test_a_model_that_fails_leaves_no_summary_and_the_row_says_why(
     def broken_ask(system: str, document: str, text: str) -> str:
         raise RuntimeError("401 api key sk-geheim is invalid, request_id=req_123")
 
-    monkeypatch.setattr("odas.ai.ask", broken_ask)
+    monkeypatch.setattr("odas.ai.ai.ask", broken_ask)
     documents.extract_folder(_folder())
 
     client.post(_ai_url(), follow_redirects=False)

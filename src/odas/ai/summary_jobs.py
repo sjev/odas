@@ -17,7 +17,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
-from odas import ai, index
+from odas import index
+from odas.ai import ai
 from odas.documents import Document
 
 log = logging.getLogger(__name__)

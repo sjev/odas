@@ -24,7 +24,7 @@ def summarize(
     """Have the model summarize documents. Costs tokens: it reads what you name."""
     import logging
 
-    from odas import ai, summary_jobs
+    from odas import ai
 
     if not ai.configured():
         raise typer.BadParameter("no ai section in .app/config.yaml: nothing to summarize with")
@@ -36,7 +36,7 @@ def summarize(
             typer.echo(f"skipped (has a summary): {d.name}")
             continue
         try:
-            summary_jobs.write_one(d.path, d.key, by="cli")
+            ai.write_one(d.path, d.key, by="cli")
         except ValueError as e:
             typer.echo(f"skipped: {d.name}: {e}")
             continue
