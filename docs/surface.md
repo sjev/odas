@@ -209,7 +209,7 @@ def recent(limit: int) -> list[Event]:
 
 ## odas/auth.py
 
-Session token management and OIDC helpers.
+The session and its cookies, signed with the data dir's secret key.
 
 ```python
 def create_session_token(email: str) -> str:
@@ -218,26 +218,11 @@ def create_session_token(email: str) -> str:
 def verify_session_token(token: str) -> dict[str, Any] | None:
     """Verify the signed session token; return {email} or None."""
 
-def is_team_member(groups: list[str], group_team: str) -> bool:
-    """Is this OIDC groups claim the team group? Everyone else gets in per zaak."""
-
 def create_state_cookie(state: str, code_verifier: str) -> str:
     """Return a signed cookie value encoding OIDC state + PKCE verifier."""
 
 def verify_state_cookie(cookie_value: str, state: str) -> str | None:
     """Verify signed state cookie; return the PKCE code_verifier or None if invalid."""
-
-def pkce_pair() -> tuple[str, str]:
-    """Return (code_verifier, code_challenge) for PKCE S256."""
-
-async def get_oidc_config(issuer: str) -> dict[str, Any]:
-    """Read once per login. Held state would survive a key rotation and break it."""
-
-async def get_jwks(jwks_uri: str) -> dict[str, Any]: ...
-
-def build_auth_url(authorization_endpoint: str, client_id: str, redirect_uri: str, state: str, code_challenge: str) -> str: ...
-
-async def exchange_code(token_endpoint: str, client_id: str, client_secret: str, code: str, redirect_uri: str, code_verifier: str) -> dict[str, Any]: ...
 
 def create_profile_cookie(claims: dict[str, Any]) -> str:
     """Base64url-encode display fields from OIDC claims (unsigned, display-only)."""
@@ -247,9 +232,6 @@ def set_session_cookies(response: Any, claims: dict[str, Any], secure: bool) -> 
 
 def read_profile_cookie(value: str) -> dict[str, Any] | None:
     """Decode the profile cookie; return a dict or None on error."""
-
-def verify_id_token(id_token: str, jwks_data: dict[str, Any], client_id: str, issuer: str) -> dict[str, Any]:
-    """Decode and verify the OIDC ID token; return the claims dict."""
 ```
 
 ## odas/autoreply.py
@@ -1461,6 +1443,30 @@ def looks_like_ref(text: str) -> bool:
 
 def slugify(text: str) -> str:
     """ascii, lowercased, hyphenated, cut to MAX_NAME; '' if nothing usable."""
+```
+
+## odas/oidc.py
+
+The OIDC login with pocket-id: discovery, PKCE, code exchange and token checks.
+
+```python
+def is_team_member(groups: list[str], group_team: str) -> bool:
+    """Is this OIDC groups claim the team group? Everyone else gets in per zaak."""
+
+def pkce_pair() -> tuple[str, str]:
+    """Return (code_verifier, code_challenge) for PKCE S256."""
+
+async def get_oidc_config(issuer: str) -> dict[str, Any]:
+    """Read once per login. Held state would survive a key rotation and break it."""
+
+async def get_jwks(jwks_uri: str) -> dict[str, Any]: ...
+
+def build_auth_url(authorization_endpoint: str, client_id: str, redirect_uri: str, state: str, code_challenge: str) -> str: ...
+
+async def exchange_code(token_endpoint: str, client_id: str, client_secret: str, code: str, redirect_uri: str, code_verifier: str) -> dict[str, Any]: ...
+
+def verify_id_token(id_token: str, jwks_data: dict[str, Any], client_id: str, issuer: str) -> dict[str, Any]:
+    """Decode and verify the OIDC ID token; return the claims dict."""
 ```
 
 ## odas/pocketid.py

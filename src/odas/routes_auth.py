@@ -18,18 +18,20 @@ from odas.auth import (
     PROFILE_COOKIE_NAME,
     STATE_COOKIE_NAME,
     STATE_MAX_AGE,
-    build_auth_url,
     create_state_cookie,
+    set_session_cookies,
+    verify_state_cookie,
+)
+from odas.config import Config
+from odas.oidc import (
+    build_auth_url,
     exchange_code,
     get_jwks,
     get_oidc_config,
     is_team_member,
     pkce_pair,
-    set_session_cookies,
     verify_id_token,
-    verify_state_cookie,
 )
-from odas.config import Config
 from odas.templating import templates
 
 log = logging.getLogger(__name__)

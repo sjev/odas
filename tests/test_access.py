@@ -65,7 +65,7 @@ def test_an_unsigned_token_is_no_session(
 
 def test_team_membership_derives_from_the_configured_oidc_group() -> None:
     """One group decides one boolean. Everyone else gets in through a zaak's toegang."""
-    from odas.auth import is_team_member
+    from odas.oidc import is_team_member
 
     team = "veenwacht_team"
     assert is_team_member([team], team)
