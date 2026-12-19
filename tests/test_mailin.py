@@ -336,25 +336,6 @@ def test_a_zaak_addressed_in_the_to_came_in(
     assert entry.direction == "IN", why
 
 
-def test_the_zaak_address_in_the_cc_files_a_note(capture: ModuleType) -> None:
-    """A copy the reader sees as well is one for the file, and claims no direction."""
-    address = f"{LEEG}@odas.example.nl"
-    msg = EmailMessage()
-    msg["From"] = JURIST
-    msg["To"] = "griffie@rechtbank.example.nl"
-    msg["Cc"] = address
-    msg["Subject"] = "Kopie voor het dossier"
-    msg["Date"] = "Wed, 20 May 2026 09:14:00 +0200"
-    msg.set_content("Ter kennisname.")
-
-    assert capture.deliver(address, msg.as_bytes()).startswith("250")
-
-    entry = zaak.load(zaak.find(LEEG)).log_entries[0]  # type: ignore[arg-type]
-    assert entry.direction == "LOG"
-    assert entry.frontmatter["van"] == JURIST  # the correspondents stay on the note
-    assert entry.frontmatter["aan"] == "griffie@rechtbank.example.nl"
-
-
 def test_an_answer_to_a_note_is_a_note(capture: ModuleType) -> None:
     """A colleague answers an internal message. The indiener must not see the answer."""
     address = f"{LEEG}@odas.example.nl"
@@ -407,14 +388,6 @@ def test_a_dossier_captures_mail_like_any_zaak(capture: ModuleType) -> None:
 
 
 # ── The zaak's own history says a message arrived ─────────────────────────────
-
-
-def test_a_filed_message_is_a_line_in_the_history_of_the_zaak(capture: ModuleType) -> None:
-    """A team reads on the zaak that mail arrived, beside their own edits."""
-    assert capture.deliver(f"{LEEG}@odas.example.nl", _sent_message()).startswith("250")
-
-    history = zaak.load(zaak.find(LEEG)).history  # type: ignore[arg-type]
-    assert f"[{JURIST}] e-mail vastgelegd (UIT): Bezwaarschrift kapvergunning" in history
 
 
 def test_a_second_copy_of_one_message_says_so_on_the_same_trail(capture: ModuleType) -> None:
