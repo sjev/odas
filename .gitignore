@@ -1,15 +1,4 @@
-reference/
 temp/
-
-# A zaken/ directory anywhere is an organisation's real case documents -- except
-# one, which is invented and tracked in full: the reference corpus under
-# tests/data. Re-including the directory itself is required: git cannot rescue
-# a file whose parent directory is excluded. The demo's zaken are generated
-# live (`demo_seed.py`), never committed, so they need no line here.
-zaken/
-!tests/data/*/zaken/
-# The source package of the same name is code, not case documents.
-!src/odas/zaken/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
