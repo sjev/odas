@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from odas import wetten, wetten_fetch
 from odas.cli import app
+from odas.wetten import wetten, wetten_fetch
 from odas.zaken import schema
 
 FIXTURES = Path(__file__).parent / "data" / "wetten_fixtures"
@@ -37,7 +37,7 @@ def _fake_get(monkeypatch: pytest.MonkeyPatch) -> None:
     def get(url: str, **kwargs: object) -> _FakeResponse:
         return _FakeResponse(responses[url])
 
-    monkeypatch.setattr("odas.wetten_fetch.httpx.get", get)
+    monkeypatch.setattr("odas.wetten.wetten_fetch.httpx.get", get)
 
 
 def test_fetching_a_law_writes_its_table_of_contents_and_one_article(
@@ -265,7 +265,7 @@ def test_a_law_with_no_toestand_currently_in_force_refuses_to_guess(
     def get(url: str, **kwargs: object) -> _FakeResponse:
         return _FakeResponse(SRU_RESPONSE_NO_CURRENT)
 
-    monkeypatch.setattr("odas.wetten_fetch.httpx.get", get)
+    monkeypatch.setattr("odas.wetten.wetten_fetch.httpx.get", get)
 
     with pytest.raises(LookupError, match="BWBR0045754"):
         wetten_fetch.fetch("BWBR0045754")

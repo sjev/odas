@@ -16,7 +16,7 @@ from odas import PACKAGE_DIR, __version__, config, zaak_columns
 from odas.config import AnalyticsSettings, Config, analytics, demo, log_fields
 from odas.forms import form_sections, log_form_fields, log_mail_fields
 from odas.log_reply import mailable
-from odas.wetten_read import has_wetten
+from odas.wetten import has_wetten
 
 _BASE_DIR = PACKAGE_DIR
 

@@ -1761,7 +1761,7 @@ def token_folder(token: str) -> Path:
 def get_by(request: Request) -> str: ...
 ```
 
-## odas/wetten.py
+## odas/wetten/wetten.py
 
 Write, update and list the laws a data dir tracks: one file per article.
 
@@ -1782,7 +1782,7 @@ def tracked(root: Path) -> list[dict[str, str]]:
     """One row per tracked law: slug, plus its own `_wet.md` frontmatter."""
 ```
 
-## odas/wetten_fetch.py
+## odas/wetten/wetten_fetch.py
 
 Fetch a law from the government's register (the Basiswettenbestand) and split it into articles. Only this module knows the register's search API and XML.
 
@@ -1808,7 +1808,7 @@ def fetch(bwb_id: str) -> Law:
     """The law currently in force, split into its articles."""
 ```
 
-## odas/wetten_read.py
+## odas/wetten/wetten_read.py
 
 Reading the law text a data dir tracks: the laws, one law's table of contents, one article, and the box over every article's text.
 

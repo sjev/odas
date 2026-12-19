@@ -12,8 +12,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from odas import wetten, zaken
+from odas import zaken
 from odas.config import Config
+from odas.wetten import wetten
 from odas.zaken import terms
 
 _HOOFDSTUK = re.compile(r"^## (Hoofdstuk .+)$")

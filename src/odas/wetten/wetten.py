@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from odas import zaken
-from odas.wetten_fetch import Law, fetch
+from odas.wetten.wetten_fetch import Law, fetch
 
 
 def slug_artikel(nr: str) -> str:
