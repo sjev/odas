@@ -180,7 +180,7 @@ def create() -> Backup:
 def list_backups() -> list[Backup]:
     """Every backup on disk, newest first."""
 
-def find(name: str) -> Path | None:
+def find_backup(name: str) -> Path | None:
     """The zip with this exact name, or None. A name is never a path."""
 
 def delete(zip_path: Path) -> None:

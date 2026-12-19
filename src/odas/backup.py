@@ -93,7 +93,7 @@ def list_backups() -> list[Backup]:
     return [_read(p) for p in sorted(folder.glob("*.zip"), reverse=True)]
 
 
-def find(name: str) -> Path | None:
+def find_backup(name: str) -> Path | None:
     """The zip with this exact name, or None. A name is never a path."""
     if name != Path(name).name or not name.endswith(".zip"):
         return None

@@ -95,7 +95,7 @@ async def make_backup(request: Request, tasks: BackgroundTasks) -> RedirectRespo
 @router.get("/admin/backups/{name}", tags=["ui"])
 async def download_backup(request: Request, name: str) -> Response:
     require_admin(request)
-    path = backup.find(name)
+    path = backup.find_backup(name)
     if path is None:
         raise HTTPException(status_code=404, detail="back-up niet gevonden")
     return FileResponse(path, media_type="application/zip", filename=name)
@@ -104,7 +104,7 @@ async def download_backup(request: Request, name: str) -> Response:
 @router.post("/admin/backups/{name}/verwijderen", tags=["ui"])
 async def delete_backup(request: Request, name: str) -> RedirectResponse:
     require_admin(request)
-    path = backup.find(name)
+    path = backup.find_backup(name)
     if path is None:
         raise HTTPException(status_code=404, detail="back-up niet gevonden")
     backup.delete(path)
