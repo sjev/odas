@@ -134,7 +134,3 @@ Nothing removes bytes. A restore is a move by a person.
 `odas wetten add` and `update` fetch law text into `wetten/`. The `/wetten` pages show it.
 (check: does any flow link a case to a law article?)
 
-## Open questions for the owner
-
-1. Which flow is missing? Candidates: handover of `behandelaar`, the search box, column choice.
-2. Do flows get a check, for example one spec per flow step?
