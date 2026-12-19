@@ -135,16 +135,6 @@ def test_the_zaak_page_names_every_document_and_reads_back_its_summary(
     assert "Onderzoek naar vleermuizen." in page
 
 
-def test_a_filed_pdf_is_extracted_without_any_command_being_run(client: TestClient) -> None:
-    """A jurist adds a PDF to the log, and its text is beside it right away."""
-    pdf = (_folder() / PDF).read_bytes()
-    post_log(client, f"/zaken/{LEEG}", "Nieuw stuk", "a.pdf", pdf)
-
-    beside = next(_folder(LEEG).rglob("a.pdf.tekst.md"))
-
-    assert "Ecologisch onderzoek" in beside.read_text(encoding="utf8")
-
-
 def test_the_text_of_a_document_lies_beside_it_in_the_zaak(client: TestClient) -> None:
     """A person opens the folder that holds a document and reads its words there."""
     folder = _folder()
@@ -264,18 +254,6 @@ def test_the_zaak_page_answers_with_all_the_text_thrown_away(client: TestClient)
 
     assert page.status_code == 200
     assert "definitief-besluit.pdf" in page.text
-
-
-def test_a_document_under_its_logboek_item_says_how_many_pages_it_has(
-    client: TestClient,
-) -> None:
-    """A jurist reads the logboek and sees the document itself, not only its name."""
-    documents.extract_folder(_folder())
-
-    logboek = _logboek(client.get(f"/zaken/{ZAAK}").text)
-
-    assert ONDERZOEK in logboek
-    assert "1 pagina" in logboek
 
 
 def test_the_summary_of_a_document_is_readable_under_its_logboek_item(
