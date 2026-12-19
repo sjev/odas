@@ -1,6 +1,14 @@
 # Task: split src/odas into layer packages
 
-Status: step 0 done on 2026-12-19. The PO set the mapping. Next: step 1.
+Status: step 1 (pilot `ai`) done on 2026-12-19. Waiting for the PO: go or no-go, and question 1.
+
+## Open questions (PO)
+
+1. The store stamps the author's name from the user directory (`log_write`, `zaak_create`).
+   `users` and `pocketid` need only config. Options:
+   a. Split `access`: `identity` (`users`, `pocketid`) sits below `store`; `access` keeps
+      `access`, `auth`, `middleware`, `zaak_query`. Recommended: the code already has this shape.
+   b. Keep `access` whole. Callers pass the author's name to the store writers (~40 call sites).
 
 ## Why
 
