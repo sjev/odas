@@ -7,6 +7,7 @@ holding YAML frontmatter. This module finds and lists them; reading one whole
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from datetime import datetime
 from hmac import compare_digest
@@ -102,3 +103,10 @@ def parse_created(ts: str | None) -> datetime | None:
         return datetime.fromisoformat(ts)
     except ValueError:
         return None
+
+
+def write_text_atomic(target: Path, text: str) -> None:
+    """Write via a sibling .tmp + os.replace, so a reader never sees a half file."""
+    tmp = target.with_name(target.name + ".tmp")
+    tmp.write_text(text, encoding="utf8")
+    os.replace(tmp, target)

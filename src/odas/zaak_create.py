@@ -9,7 +9,8 @@ from odas import audit, clock, folder_store, schema, zaak
 from odas.appconfig import all_types, intake_type, type_fields, type_prefix
 from odas.config import Config
 from odas.fields import ReplyTokenField
-from odas.naming import mint_ref, slugify, write_text_atomic
+from odas.folder_store import write_text_atomic
+from odas.naming import mint_ref, slugify
 
 log = logging.getLogger(__name__)
 

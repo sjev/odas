@@ -875,6 +875,9 @@ def load_safe(folder: Path, load: Callable[[Path], T], make_error: Callable[[str
 
 def parse_created(ts: str | None) -> datetime | None:
     """Parse an ISO timestamp field ('aangemaakt', 'gewijzigd'); None if missing/malformed."""
+
+def write_text_atomic(target: Path, text: str) -> None:
+    """Write via a sibling .tmp + os.replace, so a reader never sees a half file."""
 ```
 
 ## odas/forms.py
@@ -1453,9 +1456,6 @@ def main(data_dir: Path, apply: bool, key: str) -> int: ...
 Naming helpers shared by the zaak and log writers: ids, slugs, filenames, dates.
 
 ```python
-def write_text_atomic(target: Path, text: str) -> None:
-    """Write via a sibling .tmp + os.replace, so a reader never sees a half file."""
-
 def next_letter(taken: set[str]) -> str:
     """First unused ordering letter A..Z. Falls back to Z; the caller de-dups the slug."""
 

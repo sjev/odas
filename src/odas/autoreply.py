@@ -19,7 +19,7 @@ import yaml
 from odas import audit, clock, folder_store, mail, schema, zaak
 from odas.appconfig import mailin_address
 from odas.config import Config
-from odas.naming import write_text_atomic
+from odas.folder_store import write_text_atomic
 
 log = logging.getLogger(__name__)
 

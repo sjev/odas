@@ -19,7 +19,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from odas import audit, naming, schema, zaak
+from odas import audit, folder_store, schema, zaak
 
 
 def _now() -> str:
@@ -99,7 +99,7 @@ def write_text(document: Path, key: str, pages: list[str]) -> None:
     """
     body = "\n\n".join(f"## p{i}\n\n{text}" for i, text in enumerate(pages, 1)) if pages else ""
     fm = {"document": document.name, "hash": key, "pages": len(pages), "extracted_at": _now()}
-    naming.write_text_atomic(text_path(document), schema.frontmatter(fm, body))
+    folder_store.write_text_atomic(text_path(document), schema.frontmatter(fm, body))
 
 
 def summary_path(document: Path) -> Path:
@@ -132,7 +132,7 @@ def write_summary(document: Path, key: str, text: str, by: str) -> None:
     """
     fm = {"document": document.name, "hash": key, "geschreven": _now()}
     try:
-        naming.write_text_atomic(summary_path(document), schema.frontmatter(fm, text.strip()))
+        folder_store.write_text_atomic(summary_path(document), schema.frontmatter(fm, text.strip()))
     except OSError as e:
         # The name is the document's own plus a suffix, so nothing here can shorten
         # it. Say so in words the person who pressed the button can act on.

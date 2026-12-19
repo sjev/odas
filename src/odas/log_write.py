@@ -9,8 +9,9 @@ from datetime import datetime
 from pathlib import Path
 
 from odas import clock, documents, schema, zaak
+from odas.folder_store import write_text_atomic
 from odas.index_write import parse_raw, set_flag
-from odas.naming import _parse_date, _safe_filename, next_letter, slugify, write_text_atomic
+from odas.naming import _parse_date, _safe_filename, next_letter, slugify
 
 log = logging.getLogger(__name__)
 _naming = threading.Lock()  # one process, many worker threads

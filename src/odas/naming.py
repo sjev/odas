@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import os
 import random
 import re
 import string
 import unicodedata
 from collections.abc import Callable
 from datetime import datetime
-from pathlib import Path
 
 from odas import clock, zaak
 
@@ -17,13 +15,6 @@ from odas import clock, zaak
 # 100 leaves room for the `.samenvatting.md` a document grows beside it, and for the
 # `.tmp` an atomic write adds, with headroom to spare.
 MAX_NAME = 100
-
-
-def write_text_atomic(target: Path, text: str) -> None:
-    """Write via a sibling .tmp + os.replace, so a reader never sees a half file."""
-    tmp = target.with_name(target.name + ".tmp")
-    tmp.write_text(text, encoding="utf8")
-    os.replace(tmp, target)
 
 
 def next_letter(taken: set[str]) -> str:
