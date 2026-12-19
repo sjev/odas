@@ -16,57 +16,12 @@ from markupsafe import Markup
 from odas import __version__, clock, zaak_columns
 from odas.appconfig import analytics, demo, log_fields
 from odas.config import Config
-from odas.fields import Field
+from odas.forms import form_sections, log_form_fields, log_mail_fields
 from odas.log_reply import mailable
 from odas.settings import AnalyticsSettings
 from odas.wetten_read import has_wetten
 
 _BASE_DIR = Path(__file__).resolve().parent
-
-
-def log_form_fields() -> dict[str, Field]:
-    """The log fields a person may type. The rest is read off a received message."""
-    return {k: f for k, f in log_fields().items() if "team" in f.editable}
-
-
-MAIL_KEYS = ("aan", "cc")
-
-
-def log_mail_fields() -> dict[str, Field]:
-    """The recipients, when this data dir lets a person type them. Empty = no sending."""
-    return {k: f for k, f in log_form_fields().items() if k in MAIL_KEYS}
-
-
-Section = tuple[str, list[tuple[str, Field]]]
-
-
-def form_sections(
-    fields: dict[str, Field],
-    role: str,
-    skip: list[str] | None = None,
-    locked: list[str] | None = None,
-) -> tuple[list[tuple[str, Field]], list[Section]]:
-    """(facts, sections) for a form: what the role may not edit, then what it may.
-
-    Editable fields that share a `group` stand together, at the place the group
-    first appears in the declaration. A field without one is a section of its own.
-    `locked` names fields this one page may not edit, whatever the declaration says.
-    """
-    facts, sections = [], []
-    by_group: dict[str, Section] = {}
-    for key, f in fields.items():
-        if key in (skip or []):
-            continue
-        if role not in f.editable or key in (locked or []):
-            facts.append((key, f))
-        elif not f.group:
-            sections.append(("", [(key, f)]))
-        elif f.group in by_group:
-            by_group[f.group][1].append((key, f))
-        else:
-            by_group[f.group] = (f.group, [(key, f)])
-            sections.append(by_group[f.group])
-    return facts, sections
 
 
 def _analytics_for(request: Request) -> AnalyticsSettings | None:

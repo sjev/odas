@@ -10,8 +10,9 @@ from starlette.concurrency import run_in_threadpool
 
 from odas import audit, documents, index_write, log_files, log_write, schema, zaak
 from odas.appconfig import public_fields
+from odas.forms import read_uploads
 from odas.templating import templates
-from odas.web_helpers import read_uploads, token_folder
+from odas.web_helpers import token_folder
 from odas.zaak_view import public_view, zaak_context
 
 router = APIRouter()

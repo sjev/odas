@@ -21,19 +21,19 @@ from starlette.concurrency import run_in_threadpool
 from odas import (
     audit,
     clock,
+    forms,
     log_reply,
     log_write,
     mail,
     mail_sent,
     mailin_store,
     schema,
-    templating,
     users,
     zaak,
 )
 from odas.appconfig import mailin_address
+from odas.forms import read_uploads
 from odas.templating import templates
-from odas.web_helpers import read_uploads
 from odas.zaak_view import zaak_context
 
 TEMPLATE = "log_bewerken.html"
@@ -56,7 +56,7 @@ def locked_keys(frontmatter: dict[str, str]) -> list[str]:
     A `message_id` means `bericht.eml` is filed beside the entry. The message is
     on the wire, so the editor reads those headers out, and a save cannot move them.
     """
-    return list(templating.MAIL_KEYS) if frontmatter.get("message_id") else []
+    return list(forms.MAIL_KEYS) if frontmatter.get("message_id") else []
 
 
 def log_edit_context(

@@ -9,13 +9,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import HTTPException, Request
-from starlette.datastructures import UploadFile  # the base class: accepts both flavours
 
 from odas import access, zaak
-from odas.appconfig import demo, log_fields
-
-_MAX_FILES = 150
-_MAX_FILE_BYTES = 150 * 1024 * 1024
+from odas.appconfig import demo
 
 
 def require_team(request: Request) -> None:
@@ -54,29 +50,3 @@ def token_folder(token: str) -> Path:
 
 def get_by(request: Request) -> str:
     return access.actor(access.of(request))
-
-
-async def log_values(request: Request) -> dict[str, str]:
-    """The submitted log-entry fields, taken from what `fields.log` declares.
-
-    Iterate the declared keys, never the submitted ones: an injected key is never
-    read. A key the data dir marks `editable: []` is read off a received message,
-    so it is not the form's to set and does not appear here at all.
-    """
-    form = await request.form()
-    declared = log_fields().items()
-    return {k: str(form.get(k, "")).strip() for k, f in declared if "team" in f.editable}
-
-
-async def read_uploads(files: list[UploadFile]) -> tuple[list[tuple[str, bytes]], str | None]:
-    """Read uploaded files into (name, bytes) pairs; second item is a Dutch error or None."""
-    if len(files) > _MAX_FILES:
-        return [], f"Maximaal {_MAX_FILES} bestanden."
-    docs: list[tuple[str, bytes]] = []
-    error: str | None = None
-    for f in files:
-        content = await f.read()
-        if len(content) > _MAX_FILE_BYTES:
-            error = f"'{f.filename}' is te groot (max 150 MB)."
-        docs.append((f.filename or "", content))
-    return docs, error

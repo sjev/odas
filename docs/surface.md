@@ -871,6 +871,27 @@ def parse_created(ts: str | None) -> datetime | None:
     """Parse an ISO timestamp field ('aangemaakt', 'gewijzigd'); None if missing/malformed."""
 ```
 
+## odas/forms.py
+
+Which fields a form shows, and what a submit holds: field values and uploads.
+
+```python
+def log_form_fields() -> dict[str, Field]:
+    """The log fields a person may type. The rest is read off a received message."""
+
+def log_mail_fields() -> dict[str, Field]:
+    """The recipients, when this data dir lets a person type them. Empty = no sending."""
+
+def form_sections(fields: dict[str, Field], role: str, skip: list[str] | None, locked: list[str] | None) -> tuple[list[tuple[str, Field]], list[Section]]:
+    """(facts, sections) for a form: what the role may not edit, then what it may."""
+
+async def log_values(request: Request) -> dict[str, str]:
+    """The submitted log-entry fields, taken from what `fields.log` declares."""
+
+async def read_uploads(files: list[UploadFile]) -> tuple[list[tuple[str, bytes]], str | None]:
+    """Read uploaded files into (name, bytes) pairs; second item is a Dutch error or None."""
+```
+
 ## odas/handleiding.py
 
 The Dutch manual as text: the whole page, or one section of it.
@@ -1916,15 +1937,6 @@ class ServerSettings(BaseModel):
 Shared Jinja2 environment (filters, globals) for all route modules.
 
 ```python
-def log_form_fields() -> dict[str, Field]:
-    """The log fields a person may type. The rest is read off a received message."""
-
-def log_mail_fields() -> dict[str, Field]:
-    """The recipients, when this data dir lets a person type them. Empty = no sending."""
-
-def form_sections(fields: dict[str, Field], role: str, skip: list[str] | None, locked: list[str] | None) -> tuple[list[tuple[str, Field]], list[Section]]:
-    """(facts, sections) for a form: what the role may not edit, then what it may."""
-
 def addr_name(value: str) -> str:
     """The name out of `Naam <adres>`; the value itself when it carries none."""
 
@@ -2012,12 +2024,6 @@ def token_folder(token: str) -> Path:
     """Resolve a reply token to its zaak folder. Raises 404."""
 
 def get_by(request: Request) -> str: ...
-
-async def log_values(request: Request) -> dict[str, str]:
-    """The submitted log-entry fields, taken from what `fields.log` declares."""
-
-async def read_uploads(files: list[UploadFile]) -> tuple[list[tuple[str, bytes]], str | None]:
-    """Read uploaded files into (name, bytes) pairs; second item is a Dutch error or None."""
 ```
 
 ## odas/wetten.py

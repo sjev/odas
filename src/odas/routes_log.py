@@ -8,8 +8,9 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 
 from odas import log_files, log_handlers, log_write, mail_source, mailin_store, trash, zaak
+from odas.forms import log_values
 from odas.templating import templates
-from odas.web_helpers import get_by, log_values, zaak_folder
+from odas.web_helpers import get_by, zaak_folder
 
 router = APIRouter()
 
