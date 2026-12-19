@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from odas import index, summary_jobs, zaak
+from odas import index, zaak
 
 log = logging.getLogger(__name__)
 
@@ -33,8 +33,9 @@ class Document:
     pages: int
     summary: str
     warn: bool  # a PDF that was read and confirmed to have no text layer
-    bezig: bool  # the model is reading it right now
-    fout: str  # else why the last press failed, until somebody presses again
+    # Set by summary_jobs.with_state: the job table lives in memory, not in the folder.
+    bezig: bool = False  # the model is reading it right now
+    fout: str = ""  # else why the last press failed, until somebody presses again
 
 
 def extract(path: Path) -> list[str]:
@@ -131,7 +132,6 @@ def documents_of(folder: Path, z: zaak.Zaak) -> list[Document]:
                 continue
             key = index.digest(path)
             text = index.text_of(path, key)
-            job = summary_jobs.state(key)
             out.append(
                 Document(
                     name=path.name,
@@ -142,8 +142,6 @@ def documents_of(folder: Path, z: zaak.Zaak) -> list[Document]:
                     pages=index.pages_of(path, key),
                     summary=index.summary_of(path, key) or "",
                     warn=text == "" and path.suffix.lower() == ".pdf",
-                    bezig=job == summary_jobs.BUSY,
-                    fout="" if job == summary_jobs.BUSY else job,
                 )
             )
     return out

@@ -1859,6 +1859,9 @@ The summaries that are being made right now.
 def state(key: str) -> str:
     """"" when nothing is going on, BUSY while it runs, else the failure to show."""
 
+def with_state(docs: list[Document]) -> list[Document]:
+    """The same documents, with what the model is doing to each one right now."""
+
 def forget(key: str) -> None:
     """Drop what is remembered about this document, so a row can be pressed again."""
 

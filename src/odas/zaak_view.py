@@ -11,7 +11,18 @@ from pathlib import Path
 
 from fastapi import Request
 
-from odas import access, ai, appconfig, documents, handleiding, log_reply, schema, users, zaak
+from odas import (
+    access,
+    ai,
+    appconfig,
+    documents,
+    handleiding,
+    log_reply,
+    schema,
+    summary_jobs,
+    users,
+    zaak,
+)
 from odas.fields import ToegangField, ZakenField, declared_key
 
 __all__ = [
@@ -129,7 +140,7 @@ def zaak_context(
     if public:
         z = public_view(z)
     # Read off the view, so the indiener never gets a document of an internal note.
-    docs = documents.documents_of(folder, z)
+    docs = summary_jobs.with_state(documents.documents_of(folder, z))
     ctx: dict[str, object] = {
         "zaak": z,
         "token": token,

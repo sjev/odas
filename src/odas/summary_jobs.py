@@ -14,9 +14,11 @@ from __future__ import annotations
 import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 
 from odas import ai, index
+from odas.documents import Document
 
 log = logging.getLogger(__name__)
 
@@ -32,6 +34,15 @@ def state(key: str) -> str:
     """ "" when nothing is going on, BUSY while it runs, else the failure to show."""
     with _lock:
         return _state.get(key, "")
+
+
+def with_state(docs: list[Document]) -> list[Document]:
+    """The same documents, with what the model is doing to each one right now."""
+    out = []
+    for doc in docs:
+        job = state(doc.key)
+        out.append(replace(doc, bezig=job == BUSY, fout="" if job == BUSY else job))
+    return out
 
 
 def forget(key: str) -> None:
