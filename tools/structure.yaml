@@ -1,5 +1,6 @@
 # The structure of src/odas: packages, their layer order, and one job per module.
-# tools/layers.py reads it and tests/arch enforces it. Change it only with PO approval.
+# Accepted by the PO on 2026-12-19. tools/layers.py reads it and tests/arch enforces it.
+# Change it only with PO approval.
 # A module marked `# new` does not exist yet: it is a planned split.
 
 # Top down. A package imports only packages in a lower layer, never a sibling.
