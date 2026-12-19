@@ -22,7 +22,7 @@ from odas.configload import data_root
 FILE_MODE = 0o600
 SECRETS_FILE = ".app/secrets.yaml"
 
-TEMPLATE = """\
+SECRETS_TEMPLATE = """\
 # Credentials for this data dir. Keep this file mode 0600 and out of version
 # control. Everything that is not a secret belongs in config.yaml.
 oidc_client_secret: ""

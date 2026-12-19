@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import typer
 
 if TYPE_CHECKING:
-    from .appconfig import Field
+    from .fields import Field
 
 app = typer.Typer(help="Inspect and validate the data dir's schema.", no_args_is_help=True)
 
@@ -99,7 +99,7 @@ def init(
 
     from . import appsecrets
     from .config import Config
-    from .configload import TEMPLATE
+    from .configload import CONFIG_TEMPLATE
 
     config = Config()
     config.ensure_dirs()
@@ -109,14 +109,14 @@ def init(
         typer.echo(f"{target} already exists; use --force to overwrite.")
         raise typer.Exit(code=1)
     # Copied verbatim, comments and all: the file is meant to be read and edited.
-    target.write_text(TEMPLATE.read_text(encoding="utf8"), encoding="utf8")
+    target.write_text(CONFIG_TEMPLATE.read_text(encoding="utf8"), encoding="utf8")
     typer.echo(f"Written: {target}")
 
     # Never covered by --force: a rerun that wiped a credential would take the
     # deployment down, and the schema is the only thing --force is about.
     secrets = appsecrets.secrets_path()
     if not secrets.exists():
-        secrets.write_text(appsecrets.TEMPLATE, encoding="utf8")
+        secrets.write_text(appsecrets.SECRETS_TEMPLATE, encoding="utf8")
         os.chmod(secrets, appsecrets.FILE_MODE)
         typer.echo(f"Written: {secrets}")
 

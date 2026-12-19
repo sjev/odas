@@ -186,9 +186,9 @@ def fake_directory(
 
 def use_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **org: Any) -> Path:
     """An empty data dir holding the shipped template, with `org` keys overridden."""
-    from odas.configload import TEMPLATE
+    from odas.configload import CONFIG_TEMPLATE
 
-    config = yaml.safe_load(TEMPLATE.read_text(encoding="utf8"))
+    config = yaml.safe_load(CONFIG_TEMPLATE.read_text(encoding="utf8"))
     config.setdefault("org", {}).update(org)
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
     write_config(tmp_path, config)

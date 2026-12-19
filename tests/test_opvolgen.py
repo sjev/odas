@@ -113,9 +113,9 @@ def test_the_indiener_does_not_see_the_flag(client: TestClient) -> None:
 def _start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, declared: bool) -> str:
     """Start the app on the shipped template, with or without its flag; return the log."""
     from odas.app import create_app
-    from odas.configload import TEMPLATE
+    from odas.configload import CONFIG_TEMPLATE
 
-    config = yaml.safe_load(TEMPLATE.read_text(encoding="utf8"))
+    config = yaml.safe_load(CONFIG_TEMPLATE.read_text(encoding="utf8"))
     if not declared:
         for fields in config["types"].values():
             fields.pop("opvolgen", None)

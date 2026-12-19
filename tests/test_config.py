@@ -25,7 +25,7 @@ from odas.appconfig import (
 from odas.fields import FIELD_TYPES, SoortField
 
 # The shipped template, unexpanded, as a new data dir receives it.
-_TEMPLATE: dict[str, Any] = yaml.safe_load(configload.TEMPLATE.read_text(encoding="utf8"))
+_TEMPLATE: dict[str, Any] = yaml.safe_load(configload.CONFIG_TEMPLATE.read_text(encoding="utf8"))
 BASE_TYPES: dict[str, dict[str, Any]] = _TEMPLATE["types"]
 LOG_FIELDS: dict[str, Any] = _TEMPLATE["fields"]
 

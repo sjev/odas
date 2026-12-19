@@ -5,7 +5,7 @@ A data dir owns its schema: `$ODAS_DATA_DIR/.app/config.yaml` declares the
 complete. Nothing is merged onto it and nothing merges behind it -- what the
 file does not declare does not exist for this organisation.
 
-`odas init` writes a new data dir its first config from TEMPLATE.
+`odas init` writes a new data dir its first config from CONFIG_TEMPLATE.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typing import Any
 
 import yaml
 
-TEMPLATE = Path(__file__).resolve().parent / "builtin" / "generic.yaml"
+CONFIG_TEMPLATE = Path(__file__).resolve().parent / "builtin" / "generic.yaml"
 SITE_FILE = ".app/config.yaml"
 
 MISSING_HINT = (
