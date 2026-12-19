@@ -42,7 +42,9 @@ def defaults() -> dict[str, Field]:
     A name no type declares falls out, so a deleted field breaks no page.
     """
     offered = _offered()
-    keys = [k for k in get_config().org.columns if k in offered] or [k for k in FALLBACK if k in offered]
+    keys = [k for k in get_config().org.columns if k in offered] or [
+        k for k in FALLBACK if k in offered
+    ]
     return {k: offered[k] for k in keys}
 
 
