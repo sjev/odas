@@ -1,7 +1,7 @@
 # Task: split src/odas into layer packages
 
-Status: plan drafted with the PO on 2026-12-19. Open questions are not yet answered.
-Confirm them with the PO before step 1.
+Status: plan updated with the PO on 2026-12-19. Open questions are not yet answered.
+Step 0 needs no answers. Confirm the open questions with the PO before step 1.
 
 ## Why
 
@@ -10,7 +10,7 @@ Confirm them with the PO before step 1.
 The PO cannot keep an overview. A large surface is the smell; the fix is a boundary.
 
 Measured (name match, so an upper bound): only ~167 names are used across the
-proposed packages.
+proposed packages. Step 0 replaces these with exact numbers.
 
 | Package | Public now | Used by another package |
 |---|---|---|
@@ -23,61 +23,142 @@ proposed packages.
 
 ## Goal
 
-Reduce the public surface to the names that cross a layer boundary, and enforce that boundary.
+Reduce the public surface to the names that cross a layer boundary, and enforce
+that boundary with tests.
+
+## Principles
+
+- **One source of truth.** The layering decision lives in `tools/layers.toml`.
+  The checker, the mover, the arch tests and the generated docs all read it.
+  Nothing else repeats the mapping.
+- **Decisions are executable.** The layer rules are tests in `tests/arch/`.
+  A violation is a red build, not a stale document.
+- **The why sits next to the rule.** Each arch test has a docstring with
+  context, decision and consequences, and a failure message that points to it.
+- **Docs are generated.** `docs/surface.md` and the layer table come from code.
+- **Decide first, then move.** To try a design option, edit `layers.toml` and
+  rerun the checker. Never move code to find out.
+- **The PO owns decisions.** Do not edit `tools/layers.toml` or `tests/arch/`
+  without PO approval. Propose changes instead.
+
+## The decision file
+
+`tools/layers.toml`, first draft. Globs match module names in the flat package.
+
+```toml
+# Higher layers may import lower layers. Never upward.
+# Packages in the same layer are independent of each other.
+order = [["cli", "web"], ["mail"], ["ai"], ["store"], ["config"]]
+
+[packages]
+config = ["appconfig", "appsecrets", "configload", "config", "settings", "schema",
+          "typeregistry", "clock", "logging", "dataversion", "migrations"]
+store  = ["zaak*", "index*", "log_write", "log_files", "folder_store", "audit", "trash",
+          "documents", "naming", "quotes", "users", "htmltext", "backup", "fields",
+          "wetten*", "access"]
+ai     = ["ai", "summary_jobs", "progress"]
+mail   = ["mail*", "mailin*", "autoreply", "log_reply"]
+web    = ["app", "server", "middleware", "auth", "pocketid", "templating", "web_helpers",
+          "zaak_view", "edit_handlers", "log_handlers", "upload_log", "handleiding",
+          "intake_*", "routes_*"]
+cli    = ["cli*", "demo_seed*"]
+
+# __main__ stays at the root.
+root = ["__main__"]
+```
 
 ## Approach
 
-1. Group modules into six packages: `config`, `store`, `ai`, `mail`, `web`, `cli`. Move only, no logic change.
-2. Each package `__init__.py` re-exports its public API. Everything else is package-private.
-3. Code in another package imports only from the package: `from odas.store import ...`.
-4. import-linter enforces the layers: `cli | web` → `mail` → `ai` → `store` → `config`.
-   No upward import. No import into another package's modules.
-5. `tools/surface.py` lists only package exports, routes and CLI commands.
-6. A separate plan redesigns the store API, after the move. Target: under 30 names.
-7. No underscore pass. The package exports define what is public.
+### Step 0: dry run (no moves)
 
-## Structure
+1. Write `tools/layers.toml` as above.
+2. Write `tools/layers.py`: loads the toml, maps any module (flat or moved) to its
+   package, and returns violations from a grimp import graph. Rules:
+   - every module maps to exactly one package (no orphans, no doubles)
+   - no import goes to a higher layer or to a sibling in the same layer
+   - other packages import only `odas.<pkg>`, never `odas.<pkg>.<module>`
+     (this rule applies after the move)
+3. Write `tools/check_layers.py`: runs `tools/layers.py` on the current flat
+   package and prints a report:
+   - every upward or sibling import, with file and line
+   - per package: the exact names other packages import
+   - likely cycles once `__init__` re-exports exist
+4. Report to the PO. Use the report to answer open questions 1 and 2.
+   Change the mapping, not the code. Rerun until the PO accepts the mapping.
 
-```
-src/odas/
-  config/   appconfig, appsecrets, configload, config, settings, schema, typeregistry, clock, logging, dataversion, migrations/
-  store/    zaak*, index*, log_write, log_files, folder_store, audit, trash, documents, naming, quotes, users, htmltext, backup, fields/, wetten*
-  ai/       ai, summary_jobs, progress
-  mail/     mail*, mailin*, autoreply, log_reply
-  web/      app, server, middleware, auth, pocketid, access, templating, web_helpers, zaak_view, edit_handlers, log_handlers, upload_log, handleiding, intake_*, routes_*
-  cli/      cli*, demo_seed*, __main__ stays at the root
-.importlinter   layer and independence contracts
-```
+### Step 1: pilot `ai`
 
-New dependency: `import-linter` (dev group). The PO agreed to it in principle; confirm.
+1. Write `tools/move.py`: reads `layers.toml`, runs `git mv`, rewrites imports,
+   `monkeypatch.setattr` paths and the `pyproject.toml` entry point.
+   It must be idempotent. The PO reviews the script before it runs.
+2. Move `ai` only. Fix the `documents` → `summary_jobs` upward import.
+3. Add `ai/__init__.py` with the names from the step 0 report.
+4. Add `tests/arch/test_layers.py`. It calls `tools/layers.py` and asserts no
+   violations. Docstring:
+   - Context: the PO must keep the system in one head; the flat surface is too large.
+   - Decision: six layer packages, order from `layers.toml`, import only from the package.
+   - Consequence: package `__init__` exports are the public API.
+5. `inv ci` green. Report: time spent, fixes the script missed, monkeypatch issues.
+   The PO decides go or no-go for the rest.
+
+### Step 2: remaining packages
+
+One commit per package, bottom up: `config`, `store`, `mail`, `web`, `cli`.
+Use `tools/move.py`. `inv ci` green after each.
+
+### Step 3: generated docs
+
+1. `tools/surface.py` lists only package exports, routes and CLI commands.
+2. `tools/surface.py` also renders the layer table from `layers.toml` into
+   `docs/surface.md`. `ARCHITECTURE.md` links to it instead of repeating it.
+
+### Later (separate plan)
+
+Redesign the store API. Target: under 30 names.
 
 ## Out of scope
 
-Any behaviour change. The store API redesign (step 6). URLs, CLI verbs and disk layout stay identical.
+Any behaviour change. The store API redesign. URLs, CLI verbs and disk layout stay identical.
+No underscore pass: the package exports define what is public.
+
+## Rules for tests
+
+- Patch where a name is used (`odas.web.app.send_mail`), not where it is re-exported.
+  Patching a re-export changes nothing for the module that uses the name.
+- Do not edit `tests/arch/` or `tools/layers.toml` without PO approval.
 
 ## Known obstacles
 
 - `store/documents` imports `ai/summary_jobs`: an upward import. One of them must move.
-- `templating` (web) imports `log_reply` (mail): allowed. Check the others with import-linter, not by hand.
-- Tests: ~45 `monkeypatch.setattr` calls and ~52 imports name module paths. Update them all.
+- `templating` (web) imports `log_reply` (mail): allowed. Step 0 checks the rest.
+- Tests: ~45 `monkeypatch.setattr` calls and ~52 imports name module paths. `tools/move.py` rewrites them.
 - `__init__` re-exports can create import cycles, most likely between `config` and `store`.
-- The `odas` console-script entry point in `pyproject.toml` names a module path. Update it.
+  Step 0 reports them.
+- The `odas` console-script entry point in `pyproject.toml` names a module path.
 
 ## Open questions (ask the PO)
 
-1. Is `access` web or store? Recommendation: store, because access is decided from the case.
+1. Is `access` web or store? Draft: store, because access is decided from the case.
+   Decide with the step 0 report.
 2. Should `wetten` be its own package? It looks like a separate feature.
+   Decide with the step 0 report.
 3. One commit per package, `inv ci` green after each? Recommendation: yes.
+4. New dev dependency: `grimp`, used directly in `tests/arch/`. This replaces the
+   `.importlinter` file, so the mapping exists only in `layers.toml`.
+   The PO agreed to import-linter in principle; confirm the switch.
 
 ## Done when
 
-- `inv ci` passes, including `tests/test_surface.py` and the import-linter contracts.
-- `docs/surface.md` lists only package exports, routes and CLI commands. Report its new line count.
-- `ARCHITECTURE.md` diagram layers match the packages. Keep the file under 100 lines.
+- `inv ci` passes, including `tests/test_surface.py` and `tests/arch/`.
+- Every module maps to exactly one package in `layers.toml`.
+- `docs/surface.md` lists only package exports, routes, CLI commands and the
+  layer table. Report its new line count.
+- `ARCHITECTURE.md` stays under 100 lines and does not repeat the mapping.
 
 ## Context for the agent
 
-- Read `CLAUDE.md`, `ARCHITECTURE.md` and `tools/surface.py` first. Read other modules only when a move breaks them.
+- Read `CLAUDE.md`, `ARCHITECTURE.md` and `tools/surface.py` first. Read other
+  modules only when the step 0 report or a move points to them.
 - Uncommitted at handover: the invariants rewrite in `ARCHITECTURE.md`, `tools/surface.py`,
   `docs/surface.md`, `tests/test_surface.py`, the `inv surface` task, `pythonpath` in `pyproject.toml`.
   Ask the PO to commit these before you start, so the move is a clean diff.
