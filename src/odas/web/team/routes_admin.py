@@ -10,8 +10,8 @@ from starlette.concurrency import run_in_threadpool
 
 from odas import mail, zaken
 from odas.config import Config, smtp
-from odas.templating import templates
-from odas.web_helpers import require_admin
+from odas.web.core.templating import templates
+from odas.web.core.web_helpers import require_admin
 
 router = APIRouter()
 

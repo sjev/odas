@@ -27,13 +27,13 @@ def serve(
     """Run the FastAPI web server (uvicorn)."""
     import os
 
-    from odas import server
+    from odas import web
 
     # A real data dir points the identity provider back at the deployed host, so
     # a local run has to answer for itself who is signed in.
     if no_auth:
         os.environ["ODAS_TEST_MODE"] = "1"
-    server.main(port=port)
+    web.main(port=port)
 
 
 def mailin() -> None:

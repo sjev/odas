@@ -185,15 +185,6 @@ def write_one(document: Path, key: str, by: str) -> str:
     """Read the text beside it, ask the model, store what came back. Raises ValueError."""
 ```
 
-## odas/app.py
-
-FastAPI application — wiring only (mounts, middleware, routers).
-
-```python
-def create_app() -> FastAPI:
-    """Build the app for the data dir's config; intake/inzien are opt-in per org."""
-```
-
 ## odas/cli.py
 
 Command-line interface for odas.
@@ -1080,142 +1071,6 @@ def woo_verzoek(today: date, termijn_days: int) -> str:
     """The Woo-verzoek: a partial disclosure, one attachment, its own summary."""
 ```
 
-## odas/edit_handlers.py
-
-The index.md editor: the context its page needs, and the POST that saves it.
-
-```python
-def context(folder: Path, ref: str, fm: dict[str, str], body: str, raw: str, reopen_raw: bool, error: str | None, v: access.Viewer) -> dict[str, object]:
-    """Everything the editor page draws."""
-
-def form_context(folder: Path, ref: str, v: access.Viewer) -> dict[str, object]:
-    """Context for the GET editor form, read from the file as it stands."""
-
-async def handle_edit_submit(request: Request, folder: Path, ref: str, by: str) -> Response:
-    """Handle the POST for both raw-text and form-field edit modes."""
-```
-
-## odas/forms.py
-
-Which fields a form shows, and what a submit holds: field values and uploads.
-
-```python
-def log_form_fields() -> dict[str, Field]:
-    """The log fields a person may type. The rest is read off a received message."""
-
-def log_mail_fields() -> dict[str, Field]:
-    """The recipients, when this data dir lets a person type them. Empty = no sending."""
-
-def form_sections(fields: dict[str, Field], role: str, skip: list[str] | None, locked: list[str] | None) -> tuple[list[tuple[str, Field]], list[Section]]:
-    """(facts, sections) for a form: what the role may not edit, then what it may."""
-
-async def log_values(request: Request) -> dict[str, str]:
-    """The submitted log-entry fields, taken from what `fields.log` declares."""
-
-async def read_uploads(files: list[UploadFile]) -> tuple[list[tuple[str, bytes]], str | None]:
-    """Read uploaded files into (name, bytes) pairs; second item is a Dutch error or None."""
-```
-
-## odas/handleiding.py
-
-The Dutch manual as text: the whole page, or one section of it.
-
-```python
-def body() -> Markup: ...
-
-def section(heading: str) -> Markup:
-    """One section, without its heading. Empty when the manual has no such one."""
-```
-
-## odas/intake_answers.py
-
-What an intake submission holds, and what blocks it.
-
-```python
-def email_key(fields: dict[str, Field]) -> str:
-    """The key holding the address the confirmation goes to; "" if the type asks for none."""
-
-def from_json(part: str) -> dict[str, str]:
-    """The answers of a data dir's own page, flat, as the builtin form posts them."""
-
-def check(values: dict[str, str], fields: dict[str, Field]) -> dict[str, str]:
-    """A Dutch message per key that blocks this submission; empty when it may go on."""
-```
-
-## odas/intake_guard.py
-
-Cheap defences for the public intake: bots, mail abuse, and stray file types.
-
-```python
-def is_bot(honeypot: str, elapsed: str) -> bool:
-    """True when the hidden field holds text or the page went back too fast."""
-
-def bad_file(docs: list[tuple[str, bytes]]) -> str | None:
-    """A Dutch message for the first document of a type not accepted; None if all pass."""
-
-def may_mail(to: str, now: float | None) -> bool:
-    """Count a confirmation to `to`; False once the day's allowance is spent."""
-
-def reset() -> None: ...
-```
-
-## odas/log_files.py
-
-One file of one log entry: where it lies on disk, and how it is served.
-
-```python
-def entry_file(folder: Path, entry_name: str, filename: str) -> Path:
-    """One file of one log entry, and nothing outside that entry's own folder."""
-
-def serve(folder: Path, entry_name: str, filename: str) -> FileResponse:
-    """The file itself, inline so the browser previews it."""
-```
-
-## odas/log_handlers.py
-
-Log-entry CRUD: the flow behind the routes in `routes_log`.
-
-```python
-def find_entry(folder: Path, entry_name: str) -> zaken.LogEntry | None:
-    """Look an entry up by name. A trailing `.md` is tolerated: identity is the stem."""
-
-def audit_entry(folder: Path, by: str, verb: str, direction: str, label: str) -> None:
-    """One audit line per log entry made, changed or removed."""
-
-def locked_keys(frontmatter: dict[str, str]) -> list[str]:
-    """The recipients of an entry that carries the message itself."""
-
-def log_edit_context(folder: Path, ref: str, entry_name: str, raw: str, error: str | None) -> dict[str, object]:
-    """Context for the log-entry editor form."""
-
-def kept_attachments(folder: Path, entry: zaken.LogEntry, remove: list[str]) -> list[tuple[str, bytes]]:
-    """The files an entry still holds, as bytes, so a later send can carry them."""
-
-async def send_entry(ref: str, velden: dict[str, str], body: str, by: str, attachments: list[tuple[str, bytes]] | None) -> EmailMessage:
-    """Put a typed entry on the wire. Raises `mail.MailError`, in words a person reads."""
-
-async def handle_log_create(request: Request, folder: Path, ref: str, *, direction: str, entry_date: str, velden: dict[str, str], body: str, documenten: list[UploadFile], by: str, send: bool) -> Response:
-    """Make one log entry. A refused save comes back on the zaak page it was typed on."""
-
-async def handle_log_edit(request: Request, folder: Path, ref: str, entry_name: str, *, velden: dict[str, str], body: str, documenten: list[UploadFile], verwijder: list[str], by: str, direction: str, send: bool) -> Response:
-    """Change one log entry. A refused save comes back in the entry editor."""
-```
-
-## odas/log_reply.py
-
-A reply to a mail entry: the new-entry form, addressed as a mail client would.
-
-```python
-def mailable(entry: LogEntry) -> bool:
-    """An entry holds an address to answer. A typed note names its writer, not an address."""
-
-def reply_form(entry: LogEntry) -> dict[str, str]:
-    """The form values of the answer. Our own mail goes to its recipients again."""
-
-def known_addresses(z: Zaak) -> str:
-    """The addresses the send check does not mark: the zaak's own and the team's."""
-```
-
 ## odas/mail/autoreply.py
 
 The holiday autoreply: one message the team sets, sent back to whoever writes in.
@@ -1417,30 +1272,6 @@ def strip_quote(body: str) -> tuple[str, int]:
     """The body without the message it quotes, and how many lines that cost."""
 ```
 
-## odas/overview.py
-
-The case list: narrowing by the search box, the order, and the tab counts.
-
-```python
-def status_options() -> list[tuple[str, str]]:
-    """(value, label) per status declared; empty when none is."""
-
-def narrow(zaken: list[Zaak], q: str, sort: str) -> list[Zaak]:
-    """Cut an already-scanned, access-filtered list by the box and the order."""
-
-def of_soort(zaken: list[Zaak], soort: str) -> list[Zaak]:
-    """One page's rows. Empty is every soort; `overig` is every retired one."""
-
-def soort_counts(zaken: list[Zaak], chosen: str) -> list[tuple[str, str, int]]:
-    """(soort, label, count) per soort that has zaken: the entries on offer."""
-
-def tab_counts(zaken: list[Zaak], found: list[Zaak], chosen: str) -> list[tuple[str, str, int]]:
-    """(soort, label, count) per tab. The unnarrowed list decides which tabs stand; the narrowed one only counts."""
-
-def open_soort(zaken: list[Zaak], picked: str) -> str:
-    """The tab the page opens on: the one a person picked, else the first with zaken."""
-```
-
 ## odas/progress.py
 
 Progress feedback for long CLI commands, such as `odas index sync`.
@@ -1455,31 +1286,7 @@ class Progress:
         """Print a warning line without corrupting the live progress line."""
 ```
 
-## odas/routes_admin.py
-
-The Admin page: a test mail, the autoreply, back-ups, and the audit and log tails. Team only.
-
-```python
-@router.get('/admin', tags=['ui'])
-async def admin_page(request: Request, sent: str, bewaard: str) -> Response: ...
-
-@router.post('/admin/testmail', tags=['ui'])
-async def send_testmail(request: Request, template: str, to: str) -> RedirectResponse: ...
-
-@router.post('/admin/autoreply', tags=['ui'])
-async def save_autoreply(request: Request, onderwerp: str, tekst: str, aan: str | None) -> RedirectResponse: ...
-
-@router.post('/admin/backup', tags=['ui'])
-async def make_backup(request: Request, tasks: BackgroundTasks) -> RedirectResponse: ...
-
-@router.get('/admin/backups/{name}', tags=['ui'])
-async def download_backup(request: Request, name: str) -> Response: ...
-
-@router.post('/admin/backups/{name}/verwijderen', tags=['ui'])
-async def delete_backup(request: Request, name: str) -> RedirectResponse: ...
-```
-
-## odas/routes_api.py
+## odas/web/api/routes_api.py
 
 JSON API for the AI import agent: create zaken and log entries.
 
@@ -1510,7 +1317,37 @@ def create_log_entry(ref: str, payload: LogEntryIn) -> dict[str, str]:
     """Add a log entry (optionally with base64 attachments) to an existing zaak."""
 ```
 
-## odas/routes_auth.py
+## odas/web/core/app.py
+
+FastAPI application — wiring only (mounts, middleware, routers).
+
+```python
+def create_app() -> FastAPI:
+    """Build the app for the data dir's config; intake/inzien are opt-in per org."""
+```
+
+## odas/web/core/forms.py
+
+Which fields a form shows, and what a submit holds: field values and uploads.
+
+```python
+def log_form_fields() -> dict[str, Field]:
+    """The log fields a person may type. The rest is read off a received message."""
+
+def log_mail_fields() -> dict[str, Field]:
+    """The recipients, when this data dir lets a person type them. Empty = no sending."""
+
+def form_sections(fields: dict[str, Field], role: str, skip: list[str] | None, locked: list[str] | None) -> tuple[list[tuple[str, Field]], list[Section]]:
+    """(facts, sections) for a form: what the role may not edit, then what it may."""
+
+async def log_values(request: Request) -> dict[str, str]:
+    """The submitted log-entry fields, taken from what `fields.log` declares."""
+
+async def read_uploads(files: list[UploadFile]) -> tuple[list[tuple[str, bytes]], str | None]:
+    """Read uploaded files into (name, bytes) pairs; second item is a Dutch error or None."""
+```
+
+## odas/web/core/routes_auth.py
 
 Auth routes: OIDC login, callback, logout.
 
@@ -1525,53 +1362,113 @@ async def auth_callback(request: Request, code: str, state: str, error: str) -> 
 async def logout(request: Request) -> RedirectResponse: ...
 ```
 
-## odas/routes_handleiding.py
+## odas/web/core/server.py
 
-The Dutch manual, served directly from its one Markdown source file.
-
-```python
-@router.get('/handleiding', tags=['ui'])
-async def handleiding_page(request: Request) -> Response:
-    """One compact page for everyone who has signed in."""
-```
-
-## odas/routes_intake.py
-
-The public intake form, built from the type that declares `public_intake`.
+Entry point: run the FastAPI app with uvicorn.
 
 ```python
-@router.get('/', tags=['ui'])
-@router.get('/indienen', tags=['ui'])
-async def intake_form(request: Request) -> Response: ...
-
-@router.post('/indienen', tags=['ui'])
-async def intake_submit(request: Request) -> Response: ...
+def main(port: int | None) -> None: ...
 ```
 
-## odas/routes_inzien.py
+## odas/web/core/templating.py
 
-Public indiener pages: reply-token view, reply POST, own-fields editor.
+Shared Jinja2 environment (filters, globals) for all route modules.
 
 ```python
-@router.get('/inzien-{token}', tags=['public'])
-async def inzien(request: Request, token: str, sent: str) -> Response: ...
+def addr_name(value: str) -> str:
+    """The name out of `Naam <adres>`; the value itself when it carries none."""
 
-@router.post('/inzien-{token}', tags=['public'])
-async def reply_submit(request: Request, token: str, naam: str, onderwerp: str, bericht: str, documenten: list[UploadFile]) -> Response: ...
-
-@router.get('/inzien-{token}/log/{entry_name}/bijlage/{filename}', tags=['public'])
-async def inzien_attachment(token: str, entry_name: str, filename: str) -> Response:
-    """A document of a log item the indiener can see."""
-
-@router.get('/inzien-{token}/bewerken', tags=['public'])
-async def inzien_edit_form(request: Request, token: str) -> Response: ...
-
-@router.post('/inzien-{token}/bewerken', tags=['public'])
-async def inzien_edit(request: Request, token: str) -> Response:
-    """Indiener edits a small whitelist of fields; other fields stay untouched."""
+def fmt_date(value: Any) -> str:
+    """Format an ISO date/datetime (or string) as 'YYYY.MM.DD'."""
 ```
 
-## odas/routes_log.py
+## odas/web/core/upload_log.py
+
+One log line per upload: how much arrived, how long it took, from what browser.
+
+```python
+class UploadLogMiddleware:
+    """Log every multipart POST; a client that leaves halfway is one WARNING line."""
+    def __init__(self, app: ASGIApp) -> None: ...
+```
+
+## odas/web/core/web_helpers.py
+
+Request-level helpers shared by the route modules: who is asking, and may they.
+
+```python
+def require_team(request: Request) -> None: ...
+
+def require_admin(request: Request) -> None:
+    """The team, outside a demonstration. There every visitor is the team, and the logs hold the addresses of the others who mailed it."""
+
+def zaak_folder(request: Request, zaak_id: str) -> Path:
+    """Resolve zaak_id to its folder, enforcing access."""
+
+def token_folder(token: str) -> Path:
+    """Resolve a reply token to its zaak folder. Raises 404."""
+
+def get_by(request: Request) -> str: ...
+```
+
+## odas/web/log/log_files.py
+
+One file of one log entry: where it lies on disk, and how it is served.
+
+```python
+def entry_file(folder: Path, entry_name: str, filename: str) -> Path:
+    """One file of one log entry, and nothing outside that entry's own folder."""
+
+def serve(folder: Path, entry_name: str, filename: str) -> FileResponse:
+    """The file itself, inline so the browser previews it."""
+```
+
+## odas/web/log/log_handlers.py
+
+Log-entry CRUD: the flow behind the routes in `routes_log`.
+
+```python
+def find_entry(folder: Path, entry_name: str) -> zaken.LogEntry | None:
+    """Look an entry up by name. A trailing `.md` is tolerated: identity is the stem."""
+
+def audit_entry(folder: Path, by: str, verb: str, direction: str, label: str) -> None:
+    """One audit line per log entry made, changed or removed."""
+
+def locked_keys(frontmatter: dict[str, str]) -> list[str]:
+    """The recipients of an entry that carries the message itself."""
+
+def log_edit_context(folder: Path, ref: str, entry_name: str, raw: str, error: str | None) -> dict[str, object]:
+    """Context for the log-entry editor form."""
+
+def kept_attachments(folder: Path, entry: zaken.LogEntry, remove: list[str]) -> list[tuple[str, bytes]]:
+    """The files an entry still holds, as bytes, so a later send can carry them."""
+
+async def send_entry(ref: str, velden: dict[str, str], body: str, by: str, attachments: list[tuple[str, bytes]] | None) -> EmailMessage:
+    """Put a typed entry on the wire. Raises `mail.MailError`, in words a person reads."""
+
+async def handle_log_create(request: Request, folder: Path, ref: str, *, direction: str, entry_date: str, velden: dict[str, str], body: str, documenten: list[UploadFile], by: str, send: bool) -> Response:
+    """Make one log entry. A refused save comes back on the zaak page it was typed on."""
+
+async def handle_log_edit(request: Request, folder: Path, ref: str, entry_name: str, *, velden: dict[str, str], body: str, documenten: list[UploadFile], verwijder: list[str], by: str, direction: str, send: bool) -> Response:
+    """Change one log entry. A refused save comes back in the entry editor."""
+```
+
+## odas/web/log/log_reply.py
+
+A reply to a mail entry: the new-entry form, addressed as a mail client would.
+
+```python
+def mailable(entry: LogEntry) -> bool:
+    """An entry holds an address to answer. A typed note names its writer, not an address."""
+
+def reply_form(entry: LogEntry) -> dict[str, str]:
+    """The form values of the answer. Our own mail goes to its recipients again."""
+
+def known_addresses(z: Zaak) -> str:
+    """The addresses the send check does not mark: the zaak's own and the team's."""
+```
+
+## odas/web/log/routes_log.py
 
 Zaak log-entry routes: the URLs and the auth; the flow is in log_handlers.
 
@@ -1601,36 +1498,96 @@ async def log_attachment(request: Request, ref: str, entry_name: str, filename: 
 async def log_edit_submit(request: Request, ref: str, entry_name: str, body: str, direction: str, action: str, documenten: list[UploadFile], verwijder: list[str]) -> Response: ...
 ```
 
-## odas/routes_summary.py
+## odas/web/public/intake_answers.py
 
-Asking for the summary of one document.
-
-```python
-@router.post(ADDRESS, tags=['ui'])
-async def summary_start(request: Request, ref: str, entry_name: str, filename: str) -> Response:
-    """Ask the model to read one document. Comes back at once; the work runs behind it."""
-
-@router.get(ADDRESS, tags=['ui'])
-async def summary_state(request: Request, ref: str, entry_name: str, filename: str) -> Response:
-    """What this document's summary is doing, for the page that is waiting on it."""
-```
-
-## odas/routes_team.py
-
-The internal pages: who is on the team, what the app logged.
+What an intake submission holds, and what blocks it.
 
 ```python
-@router.get('/log', tags=['ui'])
-async def view_log(request: Request) -> Response: ...
+def email_key(fields: dict[str, Field]) -> str:
+    """The key holding the address the confirmation goes to; "" if the type asks for none."""
 
-@router.get('/log/mail', tags=['ui'])
-async def view_mail_log(request: Request) -> Response: ...
+def from_json(part: str) -> dict[str, str]:
+    """The answers of a data dir's own page, flat, as the builtin form posts them."""
 
-@router.get('/team', tags=['ui'])
-async def team_page(request: Request) -> Response: ...
+def check(values: dict[str, str], fields: dict[str, Field]) -> dict[str, str]:
+    """A Dutch message per key that blocks this submission; empty when it may go on."""
 ```
 
-## odas/routes_wetten.py
+## odas/web/public/intake_guard.py
+
+Cheap defences for the public intake: bots, mail abuse, and stray file types.
+
+```python
+def is_bot(honeypot: str, elapsed: str) -> bool:
+    """True when the hidden field holds text or the page went back too fast."""
+
+def bad_file(docs: list[tuple[str, bytes]]) -> str | None:
+    """A Dutch message for the first document of a type not accepted; None if all pass."""
+
+def may_mail(to: str, now: float | None) -> bool:
+    """Count a confirmation to `to`; False once the day's allowance is spent."""
+
+def reset() -> None: ...
+```
+
+## odas/web/public/routes_intake.py
+
+The public intake form, built from the type that declares `public_intake`.
+
+```python
+@router.get('/', tags=['ui'])
+@router.get('/indienen', tags=['ui'])
+async def intake_form(request: Request) -> Response: ...
+
+@router.post('/indienen', tags=['ui'])
+async def intake_submit(request: Request) -> Response: ...
+```
+
+## odas/web/public/routes_inzien.py
+
+Public indiener pages: reply-token view, reply POST, own-fields editor.
+
+```python
+@router.get('/inzien-{token}', tags=['public'])
+async def inzien(request: Request, token: str, sent: str) -> Response: ...
+
+@router.post('/inzien-{token}', tags=['public'])
+async def reply_submit(request: Request, token: str, naam: str, onderwerp: str, bericht: str, documenten: list[UploadFile]) -> Response: ...
+
+@router.get('/inzien-{token}/log/{entry_name}/bijlage/{filename}', tags=['public'])
+async def inzien_attachment(token: str, entry_name: str, filename: str) -> Response:
+    """A document of a log item the indiener can see."""
+
+@router.get('/inzien-{token}/bewerken', tags=['public'])
+async def inzien_edit_form(request: Request, token: str) -> Response: ...
+
+@router.post('/inzien-{token}/bewerken', tags=['public'])
+async def inzien_edit(request: Request, token: str) -> Response:
+    """Indiener edits a small whitelist of fields; other fields stay untouched."""
+```
+
+## odas/web/reference/handleiding.py
+
+The Dutch manual as text: the whole page, or one section of it.
+
+```python
+def body() -> Markup: ...
+
+def section(heading: str) -> Markup:
+    """One section, without its heading. Empty when the manual has no such one."""
+```
+
+## odas/web/reference/routes_handleiding.py
+
+The Dutch manual, served directly from its one Markdown source file.
+
+```python
+@router.get('/handleiding', tags=['ui'])
+async def handleiding_page(request: Request) -> Response:
+    """One compact page for everyone who has signed in."""
+```
+
+## odas/web/reference/routes_wetten.py
 
 Wetten routes: the tracked laws, one law's table of contents, one article.
 
@@ -1648,7 +1605,99 @@ async def artikel_view(request: Request, slug: str, name: str) -> Response:
     """One article: its text, its own date, and the way back to its source."""
 ```
 
-## odas/routes_zaak.py
+## odas/web/team/routes_admin.py
+
+The Admin page: a test mail, the autoreply, back-ups, and the audit and log tails. Team only.
+
+```python
+@router.get('/admin', tags=['ui'])
+async def admin_page(request: Request, sent: str, bewaard: str) -> Response: ...
+
+@router.post('/admin/testmail', tags=['ui'])
+async def send_testmail(request: Request, template: str, to: str) -> RedirectResponse: ...
+
+@router.post('/admin/autoreply', tags=['ui'])
+async def save_autoreply(request: Request, onderwerp: str, tekst: str, aan: str | None) -> RedirectResponse: ...
+
+@router.post('/admin/backup', tags=['ui'])
+async def make_backup(request: Request, tasks: BackgroundTasks) -> RedirectResponse: ...
+
+@router.get('/admin/backups/{name}', tags=['ui'])
+async def download_backup(request: Request, name: str) -> Response: ...
+
+@router.post('/admin/backups/{name}/verwijderen', tags=['ui'])
+async def delete_backup(request: Request, name: str) -> RedirectResponse: ...
+```
+
+## odas/web/team/routes_team.py
+
+The internal pages: who is on the team, what the app logged.
+
+```python
+@router.get('/log', tags=['ui'])
+async def view_log(request: Request) -> Response: ...
+
+@router.get('/log/mail', tags=['ui'])
+async def view_mail_log(request: Request) -> Response: ...
+
+@router.get('/team', tags=['ui'])
+async def team_page(request: Request) -> Response: ...
+```
+
+## odas/web/zaken/edit_handlers.py
+
+The index.md editor: the context its page needs, and the POST that saves it.
+
+```python
+def context(folder: Path, ref: str, fm: dict[str, str], body: str, raw: str, reopen_raw: bool, error: str | None, v: access.Viewer) -> dict[str, object]:
+    """Everything the editor page draws."""
+
+def form_context(folder: Path, ref: str, v: access.Viewer) -> dict[str, object]:
+    """Context for the GET editor form, read from the file as it stands."""
+
+async def handle_edit_submit(request: Request, folder: Path, ref: str, by: str) -> Response:
+    """Handle the POST for both raw-text and form-field edit modes."""
+```
+
+## odas/web/zaken/overview.py
+
+The case list: narrowing by the search box, the order, and the tab counts.
+
+```python
+def status_options() -> list[tuple[str, str]]:
+    """(value, label) per status declared; empty when none is."""
+
+def narrow(zaken: list[Zaak], q: str, sort: str) -> list[Zaak]:
+    """Cut an already-scanned, access-filtered list by the box and the order."""
+
+def of_soort(zaken: list[Zaak], soort: str) -> list[Zaak]:
+    """One page's rows. Empty is every soort; `overig` is every retired one."""
+
+def soort_counts(zaken: list[Zaak], chosen: str) -> list[tuple[str, str, int]]:
+    """(soort, label, count) per soort that has zaken: the entries on offer."""
+
+def tab_counts(zaken: list[Zaak], found: list[Zaak], chosen: str) -> list[tuple[str, str, int]]:
+    """(soort, label, count) per tab. The unnarrowed list decides which tabs stand; the narrowed one only counts."""
+
+def open_soort(zaken: list[Zaak], picked: str) -> str:
+    """The tab the page opens on: the one a person picked, else the first with zaken."""
+```
+
+## odas/web/zaken/routes_summary.py
+
+Asking for the summary of one document.
+
+```python
+@router.post(ADDRESS, tags=['ui'])
+async def summary_start(request: Request, ref: str, entry_name: str, filename: str) -> Response:
+    """Ask the model to read one document. Comes back at once; the work runs behind it."""
+
+@router.get(ADDRESS, tags=['ui'])
+async def summary_state(request: Request, ref: str, entry_name: str, filename: str) -> Response:
+    """What this document's summary is doing, for the page that is waiting on it."""
+```
+
+## odas/web/zaken/routes_zaak.py
 
 Zaak routes: list, detail view, export.
 
@@ -1692,7 +1741,7 @@ async def zaak_export_text(request: Request, zaak_id: str) -> Response: ...
 async def zaak_view(request: Request, zaak_id: str) -> Response: ...
 ```
 
-## odas/routes_zaak_edit.py
+## odas/web/zaken/routes_zaak_edit.py
 
 Zaak index.md editor routes (team only): the flow itself is in edit_handlers.
 
@@ -1712,53 +1761,68 @@ async def zaak_relatie(request: Request, zaak_id: str, key: str, ref: str, actie
     """Add or remove a member of a `zaken` field. The picker is the only writer."""
 ```
 
-## odas/server.py
+## odas/web/zaken/zaak_columns.py
 
-Entry point: run the FastAPI app with uvicorn.
+The overview columns: which a person may pick, which they picked, how a header orders.
 
 ```python
-def main(port: int | None) -> None: ...
+def defaults() -> dict[str, Field]:
+    """The table before a person picks: what `org.columns` names, in that order."""
+
+def candidates() -> dict[str, Field]:
+    """Every field on offer, the default columns first: one order rules the page."""
+
+def chosen(cookie: str) -> dict[str, Field]:
+    """The picked columns in the order on offer. A key the config dropped falls out, and a choice with nothing left shows the defaults: the table never goes blank."""
+
+def headers(params: dict[str, str], sort: str) -> dict[str, tuple[str, str]]:
+    """Sort key -> (the address its header opens, the arrow it shows)."""
+
+def same_site(back: str) -> str:
+    """A return address: a path on this site, never another host."""
+
+def remember(response: Response, columns: list[str], secure: bool) -> None: ...
 ```
 
-## odas/templating.py
+## odas/web/zaken/zaak_text.py
 
-Shared Jinja2 environment (filters, globals) for all route modules.
+A zaak as one Markdown text, for a person to paste into an AI tool.
 
 ```python
-def addr_name(value: str) -> str:
-    """The name out of `Naam <adres>`; the value itself when it carries none."""
-
-def fmt_date(value: Any) -> str:
-    """Format an ISO date/datetime (or string) as 'YYYY.MM.DD'."""
+def render(folder: Path) -> str:
+    """The case text: reading key, then Gegevens, Samenvatting and Logboek."""
 ```
 
-## odas/upload_log.py
+## odas/web/zaken/zaak_view.py
 
-One log line per upload: how much arrived, how long it took, from what browser.
-
-```python
-class UploadLogMiddleware:
-    """Log every multipart POST; a client that leaves halfway is one WARNING line."""
-    def __init__(self, app: ASGIApp) -> None: ...
-```
-
-## odas/web_helpers.py
-
-Request-level helpers shared by the route modules: who is asking, and may they.
+Template context for the zaak page: the read view, the public view, the editor.
 
 ```python
-def require_team(request: Request) -> None: ...
+def public_view(z: zaken.Zaak) -> zaken.Zaak:
+    """Indiener-safe copy: no internal notes, no audit history."""
 
-def require_admin(request: Request) -> None:
-    """The team, outside a demonstration. There every visitor is the team, and the logs hold the addresses of the others who mailed it."""
+def edit_context(z: zaken.Zaak) -> dict[str, object]:
+    """Behandelaar/toegang dropdown data, for the editor."""
 
-def zaak_folder(request: Request, zaak_id: str) -> Path:
-    """Resolve zaak_id to its folder, enforcing access."""
+def relation_key(z: zaken.Zaak) -> str:
+    """The declared key of this zaak's ZakenField, or "" when it has none."""
 
-def token_folder(token: str) -> Path:
-    """Resolve a reply token to its zaak folder. Raises 404."""
+def relation_zaken(z: zaken.Zaak) -> list[zaken.Zaak]:
+    """The zaken this one groups, loaded; an unresolvable ref becomes an error row."""
 
-def get_by(request: Request) -> str: ...
+def relation_opties(z: zaken.Zaak, members: list[zaken.Zaak], v: access.Viewer) -> list[str]:
+    """Each zaak this viewer could still add, as "ref · titel · status", newest first."""
+
+def chosen_ref(text: str) -> str:
+    """The ref at the start of a picked option, or the ref typed alone."""
+
+def zaak_label(z: zaken.Zaak) -> str: ...
+
+def mail_footer(ref: str, inzien_url: str, gebruiker: str) -> str:
+    """The closing line this data dir offers under a typed message, or "" for none."""
+
+def zaak_context(request: Request, folder: Path, public: bool, **extra: object) -> dict[str, object]:
+    """Build zaak template context; the indiener gets a filtered view + reply form."""
 ```
 
 ## odas/wetten/wetten.py
@@ -1854,70 +1918,6 @@ def article(slug: str, name: str) -> tuple[dict[str, str], str] | None:
 
 def search(q: str, slug: str) -> list[tuple[dict[str, str], list[Hit]]]:
     """The articles that carry every term, grouped by their law."""
-```
-
-## odas/zaak_columns.py
-
-The overview columns: which a person may pick, which they picked, how a header orders.
-
-```python
-def defaults() -> dict[str, Field]:
-    """The table before a person picks: what `org.columns` names, in that order."""
-
-def candidates() -> dict[str, Field]:
-    """Every field on offer, the default columns first: one order rules the page."""
-
-def chosen(cookie: str) -> dict[str, Field]:
-    """The picked columns in the order on offer. A key the config dropped falls out, and a choice with nothing left shows the defaults: the table never goes blank."""
-
-def headers(params: dict[str, str], sort: str) -> dict[str, tuple[str, str]]:
-    """Sort key -> (the address its header opens, the arrow it shows)."""
-
-def same_site(back: str) -> str:
-    """A return address: a path on this site, never another host."""
-
-def remember(response: Response, columns: list[str], secure: bool) -> None: ...
-```
-
-## odas/zaak_text.py
-
-A zaak as one Markdown text, for a person to paste into an AI tool.
-
-```python
-def render(folder: Path) -> str:
-    """The case text: reading key, then Gegevens, Samenvatting and Logboek."""
-```
-
-## odas/zaak_view.py
-
-Template context for the zaak page: the read view, the public view, the editor.
-
-```python
-def public_view(z: zaken.Zaak) -> zaken.Zaak:
-    """Indiener-safe copy: no internal notes, no audit history."""
-
-def edit_context(z: zaken.Zaak) -> dict[str, object]:
-    """Behandelaar/toegang dropdown data, for the editor."""
-
-def relation_key(z: zaken.Zaak) -> str:
-    """The declared key of this zaak's ZakenField, or "" when it has none."""
-
-def relation_zaken(z: zaken.Zaak) -> list[zaken.Zaak]:
-    """The zaken this one groups, loaded; an unresolvable ref becomes an error row."""
-
-def relation_opties(z: zaken.Zaak, members: list[zaken.Zaak], v: access.Viewer) -> list[str]:
-    """Each zaak this viewer could still add, as "ref · titel · status", newest first."""
-
-def chosen_ref(text: str) -> str:
-    """The ref at the start of a picked option, or the ref typed alone."""
-
-def zaak_label(z: zaken.Zaak) -> str: ...
-
-def mail_footer(ref: str, inzien_url: str, gebruiker: str) -> str:
-    """The closing line this data dir offers under a typed message, or "" for none."""
-
-def zaak_context(request: Request, folder: Path, public: bool, **extra: object) -> dict[str, object]:
-    """Build zaak template context; the indiener gets a filtered view + reply form."""
 ```
 
 ## odas/zaken/audit.py

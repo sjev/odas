@@ -27,7 +27,7 @@ def add(
     from datetime import date
 
     from odas import access, zaken
-    from odas.log_handlers import audit_entry
+    from odas.web import audit_entry
     from odas.zaken import parse_raw
 
     folder = zaken.find(ref)

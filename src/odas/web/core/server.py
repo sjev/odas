@@ -20,4 +20,4 @@ def _settings() -> ServerSettings:
 
 def main(port: int | None = None) -> None:
     settings = _settings()
-    uvicorn.run("odas.app:app", host=settings.host, port=port or settings.port)
+    uvicorn.run("odas.web.core.app:app", host=settings.host, port=port or settings.port)

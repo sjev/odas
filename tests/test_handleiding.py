@@ -74,7 +74,7 @@ def test_a_person_who_did_not_sign_in_does_not_read_the_handleiding(
     """The ordinary sign-in gate is the only one, and it is not opened here."""
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
-    from odas.app import app
+    from odas.web.core.app import app
 
     with TestClient(app) as c:
         r = c.get("/handleiding", follow_redirects=False)

@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
 from odas import wetten
-from odas.templating import templates
+from odas.web.core.templating import templates
 
 router = APIRouter()
 

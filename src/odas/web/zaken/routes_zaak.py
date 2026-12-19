@@ -9,11 +9,14 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import RedirectResponse, Response, StreamingResponse
 
-from odas import access, handleiding, log_reply, overview, zaak_columns, zaak_text, zaken
+from odas import access, zaken
 from odas.config import all_types, default_type_name, type_label
-from odas.templating import templates
-from odas.web_helpers import get_by, require_team, zaak_folder
-from odas.zaak_view import zaak_context
+from odas.web.core.templating import templates
+from odas.web.core.web_helpers import get_by, require_team, zaak_folder
+from odas.web.log import log_reply
+from odas.web.reference import handleiding
+from odas.web.zaken import overview, zaak_columns, zaak_text
+from odas.web.zaken.zaak_view import zaak_context
 
 router = APIRouter()
 

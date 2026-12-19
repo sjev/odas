@@ -10,13 +10,13 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from odas.upload_log import UploadLogMiddleware
+from odas.web.core.upload_log import UploadLogMiddleware
 
 
 @pytest.fixture
 def upload_log(caplog: pytest.LogCaptureFixture) -> Iterator[pytest.LogCaptureFixture]:
     """The middleware's own lines. `setup_logging` stops propagation to the root logger."""
-    logger = logging.getLogger("odas.upload_log")
+    logger = logging.getLogger("odas.web.core.upload_log")
     logger.addHandler(caplog.handler)
     caplog.set_level(logging.INFO, logger=logger.name)
     yield caplog

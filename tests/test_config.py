@@ -231,7 +231,7 @@ def test_each_start_of_the_app_opens_a_marked_section_in_its_log(
     """An operator reads app.log and sees where a run starts, and which release runs."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
     from odas import __version__
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     log_file = tmp_path / ".app" / "logs" / "app.log"
     create_app()
@@ -257,7 +257,7 @@ def test_the_server_reads_its_host_and_port_from_the_configuration_file(
     seen: dict[str, Any] = {}
     monkeypatch.setattr("uvicorn.run", lambda app, **kwargs: seen.update(kwargs))
 
-    from odas import server
+    from odas.web.core import server
 
     server.main()
     assert (seen["host"], seen["port"]) == ("127.0.0.1", 9123)
@@ -640,7 +640,7 @@ def test_a_column_that_no_type_declares_is_left_out(
         },
     )
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
-    from odas import zaak_columns
+    from odas.web.zaken import zaak_columns
 
     assert list(zaak_columns.defaults()) == ["gewijzigd", "status"]
 

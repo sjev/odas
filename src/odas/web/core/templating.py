@@ -12,10 +12,11 @@ from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from odas import PACKAGE_DIR, __version__, config, zaak_columns
+from odas import PACKAGE_DIR, __version__, config
 from odas.config import AnalyticsSettings, Config, analytics, demo, log_fields
-from odas.forms import form_sections, log_form_fields, log_mail_fields
-from odas.log_reply import mailable
+from odas.web.core.forms import form_sections, log_form_fields, log_mail_fields
+from odas.web.log.log_reply import mailable
+from odas.web.zaken import zaak_columns
 from odas.wetten import has_wetten
 
 _BASE_DIR = PACKAGE_DIR

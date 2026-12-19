@@ -670,9 +670,9 @@ def _serve(monkeypatch: pytest.MonkeyPatch, *args: str) -> dict[str, object]:
         seen["port"] = port
         seen["bypass"] = os.getenv("ODAS_TEST_MODE")
 
-    from odas import server
+    from odas import web
 
-    monkeypatch.setattr(server, "main", fake_main)
+    monkeypatch.setattr(web, "main", fake_main)
     result = CliRunner().invoke(app, ["serve", *args])
     assert result.exit_code == 0, result.output
     return seen

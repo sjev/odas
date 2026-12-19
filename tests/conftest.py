@@ -217,9 +217,9 @@ def fresh_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[No
     a developer's real `data/` never leaks in and an unconfigured test still has
     a schema to work against.
     """
-    from odas import intake_guard
     from odas.config.appconfig import get_config
     from odas.config.appsecrets import get_secrets
+    from odas.web.public import intake_guard
 
     intake_guard.reset()  # confirmation counts are per process
     use_config(tmp_path, monkeypatch)
@@ -235,7 +235,7 @@ def _client(profile: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> It
     fake_users(monkeypatch, TEAMLID, others=(GRANTEE,))
 
     # Imported here, after the env is set, so the app picks up this test's profile.
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         yield c
@@ -300,7 +300,7 @@ def demo_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Tes
     """A public demo: nobody signs in, and there is no user directory to ask."""
     use_demo_seed(tmp_path, monkeypatch)
 
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         yield c
@@ -314,7 +314,7 @@ def grantee_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[
     fake_users(monkeypatch, TEAMLID, others=(GRANTEE,))
 
     from odas.access.auth import COOKIE_NAME, create_session_token
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         c.cookies.set(COOKIE_NAME, create_session_token(GRANTEE))

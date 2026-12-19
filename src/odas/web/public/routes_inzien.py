@@ -8,12 +8,13 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, log_files, zaken
+from odas import access, zaken
 from odas.config import public_fields
-from odas.forms import read_uploads
-from odas.templating import templates
-from odas.web_helpers import token_folder
-from odas.zaak_view import public_view, zaak_context
+from odas.web.core.forms import read_uploads
+from odas.web.core.templating import templates
+from odas.web.core.web_helpers import token_folder
+from odas.web.log import log_files
+from odas.web.zaken.zaak_view import public_view, zaak_context
 
 router = APIRouter()
 

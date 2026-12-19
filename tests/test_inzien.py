@@ -157,7 +157,7 @@ def _anon_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     """A browser with no cookie at all: the middleware is really in the way."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     return TestClient(create_app())
 

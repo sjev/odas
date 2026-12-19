@@ -21,19 +21,19 @@ from odas.config import (
     setup_logging,
     startup_banner,
 )
-from odas.routes_admin import router as admin_router
-from odas.routes_api import router as api_router
-from odas.routes_auth import router as auth_router
-from odas.routes_handleiding import router as handleiding_router
-from odas.routes_intake import router as intake_router
-from odas.routes_inzien import router as inzien_router
-from odas.routes_log import router as log_router
-from odas.routes_summary import router as summary_router
-from odas.routes_team import router as team_router
-from odas.routes_wetten import router as wetten_router
-from odas.routes_zaak import router as zaak_router
-from odas.routes_zaak_edit import router as zaak_edit_router
-from odas.upload_log import UploadLogMiddleware
+from odas.web.api.routes_api import router as api_router
+from odas.web.core.routes_auth import router as auth_router
+from odas.web.core.upload_log import UploadLogMiddleware
+from odas.web.log.routes_log import router as log_router
+from odas.web.public.routes_intake import router as intake_router
+from odas.web.public.routes_inzien import router as inzien_router
+from odas.web.reference.routes_handleiding import router as handleiding_router
+from odas.web.reference.routes_wetten import router as wetten_router
+from odas.web.team.routes_admin import router as admin_router
+from odas.web.team.routes_team import router as team_router
+from odas.web.zaken.routes_summary import router as summary_router
+from odas.web.zaken.routes_zaak import router as zaak_router
+from odas.web.zaken.routes_zaak_edit import router as zaak_edit_router
 
 _BASE_DIR = PACKAGE_DIR
 log = logging.getLogger(__name__)

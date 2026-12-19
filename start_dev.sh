@@ -24,4 +24,4 @@ if [ ! -d "$ODAS_DATA_DIR/.app" ]; then
     cp -r tests/data/veenwacht/. "$ODAS_DATA_DIR/"
 fi
 
-uv run fastapi dev --port 8000 src/odas/app.py
+uv run fastapi dev --port 8000 src/odas/web/core/app.py

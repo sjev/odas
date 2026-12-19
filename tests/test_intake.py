@@ -24,7 +24,7 @@ from conftest import (
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
-from odas.intake_answers import TITEL_MAX
+from odas.web.public.intake_answers import TITEL_MAX
 from odas.zaken import naming, zaak, zaak_create
 
 
@@ -261,8 +261,8 @@ def test_a_type_without_a_reply_token_never_gets_one(
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
     write_config(tmp_path, {"types": {"discussion": {}}, "fields": LOG_FIELDS})
 
-    from odas.app import create_app
     from odas.config.appconfig import get_config
+    from odas.web.core.app import create_app
 
     get_config.cache_clear()
     with TestClient(create_app()) as c:

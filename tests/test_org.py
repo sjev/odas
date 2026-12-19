@@ -41,7 +41,7 @@ def test_a_type_declaring_public_intake_is_what_opens_the_public_form(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """The public form exists because a type claims it, never because a flag is set."""
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     use_config(tmp_path, monkeypatch)  # the plain template: no type claims intake
     paths = _paths(create_app())

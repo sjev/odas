@@ -13,8 +13,8 @@ from fastapi.responses import RedirectResponse, Response
 
 from odas import access, zaken
 from odas.config import ToegangField, declared_key
-from odas.templating import templates
-from odas.zaak_view import edit_context
+from odas.web.core.templating import templates
+from odas.web.zaken.zaak_view import edit_context
 
 TEMPLATE = "zaak_bewerken.html"
 

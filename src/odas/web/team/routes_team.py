@@ -7,8 +7,8 @@ from fastapi.responses import Response
 
 from odas import access
 from odas.config import Config
-from odas.templating import templates
-from odas.web_helpers import require_admin, require_team
+from odas.web.core.templating import templates
+from odas.web.core.web_helpers import require_admin, require_team
 
 router = APIRouter()
 

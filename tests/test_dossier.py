@@ -23,8 +23,8 @@ from conftest import (
 from fastapi.testclient import TestClient
 from test_overzicht import rows
 
-from odas import web_helpers
-from odas.zaak_view import relation_zaken
+from odas.web.core import web_helpers
+from odas.web.zaken.zaak_view import relation_zaken
 from odas.zaken import index_write, zaak
 
 

@@ -5,8 +5,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 from fastapi.responses import Response
 
-from odas import handleiding
-from odas.templating import templates
+from odas.web.core.templating import templates
+from odas.web.reference import handleiding
 
 router = APIRouter()
 

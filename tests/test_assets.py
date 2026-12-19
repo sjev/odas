@@ -117,7 +117,7 @@ def test_a_data_dir_serves_its_own_assets(tmp_path: Path, monkeypatch: pytest.Mo
     """The logo of an org is a file in its data dir, and a stranger may load it."""
     from conftest import use_example_data
 
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)

@@ -18,11 +18,13 @@ from fastapi import HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, config, forms, log_reply, mail, zaken
+from odas import access, config, mail, zaken
 from odas.config import mailin_address
-from odas.forms import read_uploads
-from odas.templating import templates
-from odas.zaak_view import zaak_context
+from odas.web.core import forms
+from odas.web.core.forms import read_uploads
+from odas.web.core.templating import templates
+from odas.web.log import log_reply
+from odas.web.zaken.zaak_view import zaak_context
 
 TEMPLATE = "log_bewerken.html"
 

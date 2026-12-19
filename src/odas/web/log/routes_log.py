@@ -7,10 +7,11 @@ from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 
-from odas import log_files, log_handlers, mail, zaken
-from odas.forms import log_values
-from odas.templating import templates
-from odas.web_helpers import get_by, zaak_folder
+from odas import mail, zaken
+from odas.web.core.forms import log_values
+from odas.web.core.templating import templates
+from odas.web.core.web_helpers import get_by, zaak_folder
+from odas.web.log import log_files, log_handlers
 
 router = APIRouter()
 

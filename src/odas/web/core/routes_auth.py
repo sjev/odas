@@ -29,7 +29,7 @@ from odas.access import (
 )
 from odas.config import Config, demo
 from odas.config import oidc as oidc_settings
-from odas.templating import templates
+from odas.web.core.templating import templates
 
 log = logging.getLogger(__name__)
 

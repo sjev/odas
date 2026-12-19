@@ -15,8 +15,8 @@ import pytest
 from conftest import LEEG, set_mail_send, use_outbox
 from fastapi.testclient import TestClient
 
-from odas import intake_guard
 from odas.mail import mail
+from odas.web.public import intake_guard
 from odas.zaken import log_write, zaak
 
 BASE = f"/zaken/{LEEG}"

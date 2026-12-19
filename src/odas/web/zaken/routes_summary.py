@@ -13,7 +13,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 
 from odas import ai, zaken
-from odas.web_helpers import get_by, require_team, zaak_folder
+from odas.web.core.web_helpers import get_by, require_team, zaak_folder
 
 router = APIRouter()
 

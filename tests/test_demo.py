@@ -162,7 +162,7 @@ def test_a_visitor_may_not_make_more_zaken_than_the_demo_allows(
     config["demo"]["max_zaken"] = 4  # the seed already holds four
     write_config(tmp_path, config)
 
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         answer = c.post("/zaken", data={"titel": "Een vijfde zaak", "soort": "procedure"})

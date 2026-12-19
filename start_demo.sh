@@ -31,4 +31,4 @@ fi
 
 echo "Demo at http://localhost:8001 -- nobody signs in, everyone shares the zaken."
 echo "Reset it with: ODAS_DATA_DIR=$ODAS_DATA_DIR uv run odas demo reset"
-uv run fastapi dev --port 8001 src/odas/app.py
+uv run fastapi dev --port 8001 src/odas/web/core/app.py

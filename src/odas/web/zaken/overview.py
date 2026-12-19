@@ -14,7 +14,6 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
-from odas import zaak_columns
 from odas.config import (
     RefField,
     RefListField,
@@ -23,6 +22,7 @@ from odas.config import (
     type_fields,
     type_label,
 )
+from odas.web.zaken import zaak_columns
 from odas.zaken import Zaak, terms
 
 

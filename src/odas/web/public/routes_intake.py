@@ -20,11 +20,19 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile  # what request.form() actually yields
 
-from odas import intake_guard, mail, zaken
+from odas import mail, zaken
 from odas.config import Config, Field, intake_type, mailin_address, public_fields
-from odas.forms import read_uploads
-from odas.intake_answers import OMSCHRIJVING, TITEL, TITEL_MAX, check, email_key, from_json
-from odas.templating import templates
+from odas.web.core.forms import read_uploads
+from odas.web.core.templating import templates
+from odas.web.public import intake_guard
+from odas.web.public.intake_answers import (
+    OMSCHRIJVING,
+    TITEL,
+    TITEL_MAX,
+    check,
+    email_key,
+    from_json,
+)
 
 log = logging.getLogger(__name__)
 router = APIRouter()

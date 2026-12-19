@@ -5,11 +5,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 
-from odas import access, edit_handlers, zaken
+from odas import access, zaken
 from odas.config import ZakenField
-from odas.templating import templates
-from odas.web_helpers import get_by, zaak_folder
-from odas.zaak_view import chosen_ref, zaak_context
+from odas.web.core.templating import templates
+from odas.web.core.web_helpers import get_by, zaak_folder
+from odas.web.zaken import edit_handlers
+from odas.web.zaken.zaak_view import chosen_ref, zaak_context
 
 router = APIRouter()
 

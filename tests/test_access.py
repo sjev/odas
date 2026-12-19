@@ -78,7 +78,7 @@ def test_team_membership_derives_from_the_configured_oidc_group() -> None:
 def test_no_session_redirects_to_login(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
-    from odas.app import app
+    from odas.web.core.app import app
 
     with TestClient(app) as c:
         r = c.get("/zaken", follow_redirects=False)
@@ -92,7 +92,7 @@ def test_a_search_engine_is_told_to_stay_out_without_a_session(
     """A crawler gets a plain no, not a login page it asks for again and again."""
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         r = c.get("/robots.txt", follow_redirects=False)
@@ -106,7 +106,7 @@ def test_an_ai_assistant_reads_the_llms_txt_the_data_dir_ships(
     """A person's AI assistant reads how to prepare a hulpvraag, without a session."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         r = c.get("/llms.txt", follow_redirects=False)
@@ -120,7 +120,7 @@ def test_a_data_dir_without_llms_txt_answers_404_not_a_login(
 ) -> None:
     """The file is the organisation's own; without it there is nothing to read."""
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         assert c.get("/llms.txt", follow_redirects=False).status_code == 404
@@ -135,7 +135,7 @@ def test_a_path_the_app_does_not_serve_is_a_404_not_a_login(
     """Browsers, phones and scanners ask for these on their own; no person is signing in."""
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         r = c.get(path, follow_redirects=False)
@@ -149,7 +149,7 @@ def test_an_unknown_zaak_still_asks_for_a_login(
     """A stranger cannot tell a zaak that exists from one that does not."""
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         r = c.get("/zaken/zk-00000", follow_redirects=False)
@@ -165,7 +165,7 @@ def test_a_signed_in_user_with_no_grant_sees_an_empty_list(
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     fake_users(monkeypatch, others=("nobody@example.org",))
     from odas.access.auth import COOKIE_NAME, create_session_token
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         c.cookies.set(COOKIE_NAME, create_session_token("nobody@example.org"))
@@ -180,7 +180,7 @@ def test_the_json_api_is_locked_outside_test_mode(
 ) -> None:
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
-    from odas.app import app
+    from odas.web.core.app import app
 
     payload = {"titel": "Test", "omschrijving": "Test.", "velden": {"contact_email": "x@e.org"}}
     with TestClient(app) as c:
@@ -226,7 +226,7 @@ def test_leaving_the_team_group_takes_effect_on_the_very_next_request(
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     from odas.access.auth import COOKIE_NAME, create_session_token
     from odas.access.users import User
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     email = "tess@example.org"
     directory = [User(first_name="Tess", last_name="Berg", email=email, is_team=True)]
@@ -248,7 +248,7 @@ def test_an_unreachable_directory_answers_503_rather_than_an_empty_desk(
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
     from odas.access.auth import COOKIE_NAME, create_session_token
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     def unreachable() -> list[object]:
         raise ConnectionError("pocket-id unreachable")
@@ -269,7 +269,7 @@ def test_a_token_link_still_opens_while_the_directory_is_down(
     link must not depend on it being up."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     token = token_of(ZAAK)
 
@@ -309,7 +309,7 @@ def test_a_local_run_without_sign_in_never_asks_the_directory(
         raise RuntimeError("403 Forbidden")
 
     monkeypatch.setattr(pocketid, "_fetch_users", refused)
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         r = c.get(f"/zaken/{ZAAK}/bewerken")
@@ -582,7 +582,7 @@ def test_the_token_page_needs_no_session(tmp_path: Path, monkeypatch: pytest.Mon
     """Indieners have no login, so the token pages must work with no cookie at all."""
     use_example_data("veenwacht", tmp_path, monkeypatch)
     monkeypatch.delenv("ODAS_TEST_MODE", raising=False)
-    from odas.app import create_app
+    from odas.web.core.app import create_app
 
     with TestClient(create_app()) as c:
         token = zaak.load(zaak.find(ZAAK)).token  # type: ignore[arg-type]
