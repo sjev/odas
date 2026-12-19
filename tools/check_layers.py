@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Print the layer report for src/odas: violations, cross-package names, cycles.
 
-A dry run: it reads `tools/layers.toml` and changes nothing. To try a design
-option, edit the toml and run again. Run: `uv run python -m tools.check_layers`.
-Pass another toml path to try a proposal without touching the decision file.
+A dry run: it reads `tools/structure.yaml` and changes nothing. To try a design
+option, pass another yaml path. Run: `uv run python -m tools.check_layers [path]`.
 """
 
 from __future__ import annotations
@@ -13,36 +12,47 @@ from collections import defaultdict
 from pathlib import Path
 
 from tools.import_graph import ROOT, TOP, Import, module_files, scan_imports
-from tools.layers import LAYERS_TOML, Layers, Violation, check, load_layers, packages_of
+from tools.layers import (
+    STRUCTURE_YAML,
+    Structure,
+    Violation,
+    check,
+    load_structure,
+    package_of,
+    planned,
+)
 
 
-def owner(module: str, layers: Layers) -> str | None:
-    owners = packages_of(module, layers)
-    return owners[0] if len(owners) == 1 else None
-
-
-def crossing(imports: list[Import], layers: Layers) -> list[tuple[str, str, Import]]:
+def crossing(imports: list[Import], structure: Structure) -> list[tuple[str, str, Import]]:
     """Imports between two different packages, as (source, target, import)."""
     found = []
     for imp in imports:
         if imp.imported == TOP:
             continue
-        source = owner(imp.importer, layers)
-        target = owner(imp.imported, layers)
+        source = package_of(imp.importer, structure)
+        target = package_of(imp.imported, structure)
         if source and target and source != target:
             found.append((source, target, imp))
     return found
 
 
-def mapping_section(layers: Layers) -> list[str]:
+def mapping_section(structure: Structure) -> list[str]:
     members: dict[str, list[str]] = defaultdict(list)
     for module in module_files():
         if module != TOP:
-            members[owner(module, layers) or "?"].append(module.removeprefix("odas."))
+            members[package_of(module, structure) or "?"].append(module.removeprefix("odas."))
     lines = ["## Mapping", ""]
     for package in sorted(members):
         modules = members[package]
         lines.append(f"- **{package}** ({len(modules)}): {', '.join(modules)}")
+    return [*lines, ""]
+
+
+def planned_section(structure: Structure) -> list[str]:
+    names = planned(structure)
+    lines = [f"## Planned modules, not written yet ({len(names)})", ""]
+    for name in names:
+        lines.append(f"- {structure.owner[name]}.{name}: {structure.job[name]}")
     return [*lines, ""]
 
 
@@ -114,13 +124,14 @@ def graph_section(cross: list[tuple[str, str, Import]]) -> list[str]:
 
 
 def main() -> None:
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else LAYERS_TOML
-    layers = load_layers(path)
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else STRUCTURE_YAML
+    structure = load_structure(path)
     imports = scan_imports()
-    cross = crossing(imports, layers)
+    cross = crossing(imports, structure)
     lines = ["# Layer report", "", f"Decision file: `{path}`", ""]
-    lines += mapping_section(layers)
-    lines += violation_section(check(layers))
+    lines += mapping_section(structure)
+    lines += violation_section(check(structure))
+    lines += planned_section(structure)
     lines += graph_section(cross)
     lines += cycle_section(cross)
     lines += names_section(cross)

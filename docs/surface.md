@@ -55,20 +55,6 @@ def summarize(text: str, document: str) -> str:
     """A short Dutch summary of one document's text."""
 ```
 
-## odas/ai/progress.py
-
-Progress feedback for long CLI commands, such as `odas index sync`.
-
-```python
-class Progress:
-    """Show `[i/total] label`. Use as a context manager."""
-    def __init__(self, total: int) -> None: ...
-    def update(self, label: str) -> None:
-        """Advance the count by one step and show its label."""
-    def warn(self, msg: str) -> None:
-        """Print a warning line without corrupting the live progress line."""
-```
-
 ## odas/ai/summary_jobs.py
 
 The summaries that are being made right now.
@@ -1484,6 +1470,20 @@ Read team users from pocket-id (the single source of truth).
 ```python
 def list_users() -> list[User]:
     """Every pocket-id account, fetched fresh on every call."""
+```
+
+## odas/progress.py
+
+Progress feedback for long CLI commands, such as `odas index sync`.
+
+```python
+class Progress:
+    """Show `[i/total] label`. Use as a context manager."""
+    def __init__(self, total: int) -> None: ...
+    def update(self, label: str) -> None:
+        """Advance the count by one step and show its label."""
+    def warn(self, msg: str) -> None:
+        """Print a warning line without corrupting the live progress line."""
 ```
 
 ## odas/quotes.py

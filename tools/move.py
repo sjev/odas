@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Move one layer package out of the flat src/odas, as tools/layers.toml maps it.
+"""Move one layer package out of the flat src/odas, as tools/structure.yaml places it.
 
 Run on a clean tree: `uv run python -m tools.move ai`. It runs `git mv`, writes
 the package `__init__.py`, rewrites imports, patch paths and the entry point,
@@ -14,9 +14,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from tools.check_layers import crossing, owner
+from tools.check_layers import crossing
 from tools.import_graph import ROOT, SRC, TOP, module_files, module_name, scan_imports
-from tools.layers import Layers, load_layers, packages_of
+from tools.layers import Structure, load_structure, package_of
 from tools.source_rewrite import Move, rewrite_source, string_edit
 
 PACKAGE_DIR = SRC / TOP
@@ -28,13 +28,13 @@ def git(*args: str) -> str:
     return done.stdout
 
 
-def flat_entries(package: str, layers: Layers) -> list[Path]:
+def flat_entries(package: str, structure: Structure) -> list[Path]:
     """The top-level modules and subpackages of src/odas that belong to `package`."""
     found = []
     for path in sorted(PACKAGE_DIR.iterdir()):
         is_module = path.suffix == ".py" and path.stem not in ("__init__", "__main__")
         is_subpackage = (path / "__init__.py").is_file()
-        if (is_module or is_subpackage) and packages_of(f"{TOP}.{path.stem}", layers) == [package]:
+        if (is_module or is_subpackage) and package_of(f"{TOP}.{path.stem}", structure) == package:
             found.append(path)
     return found
 
@@ -46,10 +46,10 @@ def new_path(path: Path, entries: list[Path], package: str) -> Path:
     return path
 
 
-def exports(package: str, layers: Layers) -> dict[str, list[str]]:
+def exports(package: str, structure: Structure) -> dict[str, list[str]]:
     """Module -> names that other packages use. Exits on a name two modules export."""
     by_module: dict[str, set[str]] = defaultdict(set)
-    for _, target, imp in crossing(scan_imports(), layers):
+    for _, target, imp in crossing(scan_imports(), structure):
         if target == package and imp.names:
             by_module[imp.imported].update(imp.names)
     sources: dict[str, list[str]] = defaultdict(list)
@@ -82,27 +82,27 @@ def source_files() -> list[Path]:
 
 def main() -> None:
     package = sys.argv[1]
-    layers = load_layers()
-    if package not in layers.packages:
-        sys.exit(f"{package} is not a package in tools/layers.toml")
+    structure = load_structure()
+    if package not in structure.about:
+        sys.exit(f"{package} is not a package in tools/structure.yaml")
     if (PACKAGE_DIR / package / "__init__.py").exists():
         print(f"odas.{package} is already moved")
         return
     if git("status", "--porcelain"):
         sys.exit("the tree has changes: commit or stash them first")
-    entries = flat_entries(package, layers)
+    entries = flat_entries(package, structure)
     modules = {
         name: f"{TOP}.{package}.{name.removeprefix(TOP + '.')}"
         for name, path in module_files().items()
         if new_path(path, entries, package) != path
     }
     move = Move(package=package, modules=modules)
-    names = exports(package, layers)
+    names = exports(package, structure)
 
     rewritten: dict[Path, str] = {}
     for path in source_files():
         if path.is_relative_to(PACKAGE_DIR):
-            deep_ok = owner(module_name(path, SRC), layers) == package
+            deep_ok = package_of(module_name(path, SRC), structure) == package
         else:
             deep_ok = True
         result = rewrite_source(path.read_text(encoding="utf8"), move, deep_ok)
