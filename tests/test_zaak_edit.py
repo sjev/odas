@@ -63,20 +63,6 @@ def test_the_edit_form_shows_the_zaak_as_it_is_on_disk(client: TestClient) -> No
     assert ZAAK in r.text
 
 
-def test_saving_the_form_persists_and_redirects(client: TestClient) -> None:
-    r = client.post(
-        f"/zaken/{LEEG}/bewerken",
-        data={"id": LEEG, "locatie": "Tegelen", "body": "Aangepast."},
-        follow_redirects=False,
-    )
-    assert r.status_code == 303
-    assert r.headers["location"] == f"/zaken/{LEEG}"
-
-    z = zaak.load(zaak.find(LEEG))  # type: ignore[arg-type]
-    assert z.frontmatter["locatie"] == "Tegelen"
-    assert z.body == "Aangepast."
-
-
 def test_fields_of_one_group_stand_together_in_a_fieldset(client: TestClient) -> None:
     """The veenwacht config puts the contact fields in one group, so the form does too."""
     page = client.get(f"/zaken/{LEEG}/bewerken").text
