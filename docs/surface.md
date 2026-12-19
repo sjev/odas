@@ -85,107 +85,6 @@ def create_app() -> FastAPI:
     """Build the app for the data dir's config; intake/inzien are opt-in per org."""
 ```
 
-## odas/appconfig.py
-
-The resolved configuration, and the small set of questions the code asks it.
-
-```python
-class AppConfig(BaseModel):
-    """Resolved configuration. Frozen: config is an input, never runtime state."""
-    model_config = ...
-    version: int
-    org: OrgProfile
-    oidc: OidcSettings
-    smtp: SmtpSettings
-    mailin: MailinSettings
-    ai: AiSettings | None
-    analytics: AnalyticsSettings | None
-    demo: DemoSettings | None
-    server: ServerSettings
-    fields: dict[str, Fields]
-    types: TypeRegistry
-    intake_type: str
-    prefixes: dict[str, str]
-
-@lru_cache(maxsize=1)
-def get_config() -> AppConfig:
-    """The resolved config. Cached: edits to config.yaml need a restart."""
-
-def oidc() -> OidcSettings: ...
-
-def smtp() -> SmtpSettings: ...
-
-def mailin() -> MailinSettings: ...
-
-def mailin_address(ref: str) -> str:
-    """The address that files a message on this zaak, or "" when capture is off."""
-
-def ai() -> AiSettings | None:
-    """What summaries are made with, or None when this data dir asks for none."""
-
-def analytics() -> AnalyticsSettings | None:
-    """The visitor counter this data dir declares, or None when it counts nothing."""
-
-def demo() -> DemoSettings | None:
-    """The demonstration this data dir declares, or None when it is a real one."""
-
-def server() -> ServerSettings: ...
-
-def all_types() -> dict[str, Fields]: ...
-
-def type_fields(name: str) -> dict[str, Field]:
-    """The named type's fields; an unknown name yields just the base fields."""
-
-def org() -> OrgProfile:
-    """Branding, and the columns the overview starts with."""
-
-def public_fields(soort: str) -> dict[str, Field]:
-    """The fields a public visitor may fill in, in declaration order."""
-
-def intake_type() -> str:
-    """The soort the public form creates, or "" when no type declares `public_intake`."""
-
-def type_prefix(name: str) -> str:
-    """The two letters in front of a new ref of this soort."""
-
-def default_type_name() -> str:
-    """The first declared type, or "" if there are none."""
-
-def grouping_type() -> str:
-    """The soort that groups other zaken, or "" when no type declares one."""
-
-def type_label(name: str) -> str: ...
-
-def field_for_key(fields: dict[str, Field], key: str) -> Field | None:
-    """Reverse lookup: the field whose `disk_keys(declared_key)` contains `key`."""
-
-def log_fields() -> dict[str, Field]: ...
-```
-
-## odas/appsecrets.py
-
-Read the data dir's secrets.
-
-```python
-class AppSecrets(BaseModel):
-    """The credentials a deployment supplies. Empty means "not configured"."""
-    model_config = ...
-    oidc_client_secret: str
-    pocket_id_api_key: str
-    smtp_pass: str
-    ai_api_key: str
-
-def secrets_path(data_dir: str | None) -> Path:
-    """Where this data dir keeps its credentials."""
-
-@lru_cache(maxsize=1)
-def get_secrets() -> AppSecrets:
-    """The data dir's credentials. Cached: edits need a restart, like the config."""
-
-def require(name: str) -> str:
-    """A credential the caller cannot work without."""
-```
-
 ## odas/audit.py
 
 Audit log: append timestamped action lines to each zaak's audit.log, and read every zaak's back as one list.
@@ -437,7 +336,108 @@ def check() -> None:
     """Validate the zaken database; exit non-zero if any zaak has problems."""
 ```
 
-## odas/clock.py
+## odas/config/appconfig.py
+
+The resolved configuration, and the small set of questions the code asks it.
+
+```python
+class AppConfig(BaseModel):
+    """Resolved configuration. Frozen: config is an input, never runtime state."""
+    model_config = ...
+    version: int
+    org: OrgProfile
+    oidc: OidcSettings
+    smtp: SmtpSettings
+    mailin: MailinSettings
+    ai: AiSettings | None
+    analytics: AnalyticsSettings | None
+    demo: DemoSettings | None
+    server: ServerSettings
+    fields: dict[str, Fields]
+    types: TypeRegistry
+    intake_type: str
+    prefixes: dict[str, str]
+
+@lru_cache(maxsize=1)
+def get_config() -> AppConfig:
+    """The resolved config. Cached: edits to config.yaml need a restart."""
+
+def oidc() -> OidcSettings: ...
+
+def smtp() -> SmtpSettings: ...
+
+def mailin() -> MailinSettings: ...
+
+def mailin_address(ref: str) -> str:
+    """The address that files a message on this zaak, or "" when capture is off."""
+
+def ai() -> AiSettings | None:
+    """What summaries are made with, or None when this data dir asks for none."""
+
+def analytics() -> AnalyticsSettings | None:
+    """The visitor counter this data dir declares, or None when it counts nothing."""
+
+def demo() -> DemoSettings | None:
+    """The demonstration this data dir declares, or None when it is a real one."""
+
+def server() -> ServerSettings: ...
+
+def all_types() -> dict[str, Fields]: ...
+
+def type_fields(name: str) -> dict[str, Field]:
+    """The named type's fields; an unknown name yields just the base fields."""
+
+def org() -> OrgProfile:
+    """Branding, and the columns the overview starts with."""
+
+def public_fields(soort: str) -> dict[str, Field]:
+    """The fields a public visitor may fill in, in declaration order."""
+
+def intake_type() -> str:
+    """The soort the public form creates, or "" when no type declares `public_intake`."""
+
+def type_prefix(name: str) -> str:
+    """The two letters in front of a new ref of this soort."""
+
+def default_type_name() -> str:
+    """The first declared type, or "" if there are none."""
+
+def grouping_type() -> str:
+    """The soort that groups other zaken, or "" when no type declares one."""
+
+def type_label(name: str) -> str: ...
+
+def field_for_key(fields: dict[str, Field], key: str) -> Field | None:
+    """Reverse lookup: the field whose `disk_keys(declared_key)` contains `key`."""
+
+def log_fields() -> dict[str, Field]: ...
+```
+
+## odas/config/appsecrets.py
+
+Read the data dir's secrets.
+
+```python
+class AppSecrets(BaseModel):
+    """The credentials a deployment supplies. Empty means "not configured"."""
+    model_config = ...
+    oidc_client_secret: str
+    pocket_id_api_key: str
+    smtp_pass: str
+    ai_api_key: str
+
+def secrets_path(data_dir: str | None) -> Path:
+    """Where this data dir keeps its credentials."""
+
+@lru_cache(maxsize=1)
+def get_secrets() -> AppSecrets:
+    """The data dir's credentials. Cached: edits need a restart, like the config."""
+
+def require(name: str) -> str:
+    """A credential the caller cannot work without."""
+```
+
+## odas/config/clock.py
 
 The clock of the org: `org.timezone`, whatever zone the server runs in.
 
@@ -453,7 +453,7 @@ def stamp(moment: datetime | None) -> str:
     """The moment in UTC, ISO to the second: the disk holds one clock, the page shows the org's."""
 ```
 
-## odas/config.py
+## odas/config/config.py
 
 Where things are on disk, plus the two environment variables ODAS still reads.
 
@@ -498,7 +498,7 @@ class Config:
         """Create the writable state dir. Called once at startup, not per read."""
 ```
 
-## odas/configload.py
+## odas/config/configload.py
 
 Read the data dir's schema.
 
@@ -513,7 +513,7 @@ def resolve(data_dir: str | None) -> dict[str, Any]:
     """The data dir's schema, as a plain dict."""
 ```
 
-## odas/dataversion.py
+## odas/config/dataversion.py
 
 Data/app compatibility.
 
@@ -523,6 +523,506 @@ def read_version(data_dir: str | None) -> int | None:
 
 def ensure() -> None:
     """Serve this data dir at layout DATA_VERSION, migrating it first if it is behind."""
+```
+
+## odas/config/fields/__init__.py
+
+Field kinds: one module per component, `FIELD_TYPES` names them all.
+
+```python
+def declared_key(fields: dict[str, Field], kind: type[Field]) -> str:
+    """The disk key of the first field of this kind, or "" when a type declares none."""
+```
+
+## odas/config/fields/base.py
+
+The contract every field kind implements.
+
+```python
+class Option(BaseModel):
+    """One allowed value of an enum field: stored value, UI label, badge style."""
+    model_config = ...
+    value: str
+    label: str
+    css: str
+
+class Field(BaseModel):
+    """One frontmatter field: how it serializes, validates, and renders."""
+    model_config = ...
+    label: str
+    hint: str
+    group: str
+    required: bool
+    public_required: bool
+    public: bool
+    editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
+    options: Annotated[list[Option], BeforeValidator(_as_options)]
+    type: ClassVar[str]
+    widget: ClassVar[str]
+    multi: ClassVar[bool]
+    extra_keys: ClassVar[tuple[str, ...]]
+    overview: ClassVar[bool]
+    ondisk: ClassVar[bool]
+    def required_for(self, role: str) -> bool:
+        """Whether a form shown to `role` may be submitted with this field empty."""
+    @property
+    def values(self) -> list[str]: ...
+    def disk_keys(self, key: str) -> tuple[str, ...]: ...
+    def comment(self, key: str) -> str:
+        """The inline `# ...` hint written next to this disk key."""
+    def check(self, key: str, fm: dict[str, str]) -> None: ...
+    def cell(self, zaak: object, key: str) -> str:
+        """The closed overview row's value. Any kind may be a column, so read the key."""
+    def sort_key(self, key: str, fm: dict[str, str]) -> tuple[int, Any]:
+        """Where this field puts a zaak in an order. A zaak with no value comes last."""
+    def initial(self) -> str: ...
+```
+
+## odas/config/fields/basic.py
+
+The kinds that are a widget choice and nothing more.
+
+```python
+class StrField(Field):
+    ...
+
+class TextField(Field):
+    ...
+
+class EmailField(Field):
+    """One address. The kind owns the check, so a form cannot accept what disk refuses."""
+    def check(self, key: str, fm: dict[str, str]) -> None: ...
+
+class DateField(Field):
+    ...
+
+class DateTimeField(Field):
+    ...
+
+class RefField(Field):
+    ...
+
+class EnumField(Field):
+    ...
+
+class BoolField(Field):
+    """A tick box. `ja` when ticked, empty when not: an unticked box posts nothing."""
+    def check(self, key: str, fm: dict[str, str]) -> None: ...
+
+class EmailListField(Field):
+    ...
+
+class StrListField(Field):
+    ...
+
+class RefListField(Field):
+    ...
+```
+
+## odas/config/fields/flag.py
+
+The `flag` kind: the work waits for the team. Markup in templates/fields/flag.html.
+
+```python
+class FlagField(BoolField):
+    """An IN sets it; only a person clears it, with the tick box on the zaak page."""
+    overview = ...
+    hint: str
+    editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
+```
+
+## odas/config/fields/latlon.py
+
+The `latlon` kind: a place. Markup and map dialog in templates/fields/latlon.html.
+
+```python
+class LatLonField(Field):
+    """A location, held as free text, as `lat,lon`, or in degrees as Google Maps gives it."""
+    def coords(self, value: str) -> tuple[float, float] | None:
+        """(lat, lon) of a pinned location; None when the value is free text."""
+    def point(self, value: str) -> str:
+        """`lat,lon` in decimals for the map; "" when the value is free text."""
+```
+
+## odas/config/fields/soort.py
+
+The `soort` kind: the type-registry key carried by every zaak.
+
+```python
+class SoortField(Field):
+    """The type-registry key on every zaak: `soort`. Must name a known type."""
+    def check(self, key: str, fm: dict[str, str]) -> None: ...
+```
+
+## odas/config/fields/status.py
+
+The `status` kind: where a zaak stands. Markup in templates/fields/status.html.
+
+```python
+class StatusField(EnumField):
+    """Where a zaak stands. Owns the badge: the label and css come off its options."""
+    def badge(self, value: str) -> tuple[str, str]:
+        """(label, css class) for a stored value; an unknown value shows as itself."""
+    def cell(self, z: object, key: str) -> str: ...
+    def sort_key(self, key: str, fm: dict[str, str]) -> tuple[int, int]:
+        """A workflow order, not an alphabet: the declaration decides what comes first."""
+```
+
+## odas/config/fields/termijn.py
+
+The `termijn` kind: a legal deadline. Markup in templates/fields/termijn.html.
+
+```python
+class TermijnField(Field):
+    """A legal deadline: one field owning two disk keys, a date and its kind."""
+    extra_keys = ...
+    def due(self, fm: dict[str, str]) -> str: ...
+    def kind(self, fm: dict[str, str]) -> str: ...
+    def days_remaining(self, fm: dict[str, str]) -> int | None:
+        """Days until the deadline; None when unset or unparseable."""
+    def sort_key(self, key: str, fm: dict[str, str]) -> tuple[int, int]:
+        """Future/today first (soonest first), then past, then no deadline at all."""
+    def check(self, key: str, fm: dict[str, str]) -> None: ...
+    def comment(self, key: str) -> str: ...
+    def cell(self, z: object, key: str) -> str: ...
+```
+
+## odas/config/fields/toegang.py
+
+The `toegang` kind: who may open a zaak. Markup in templates/fields/toegang.html.
+
+```python
+class ToegangField(EmailListField):
+    """The e-mails granted access to one zaak. *This field is the access grant*: a type that does not declare one carries no grant, so only the team gets in."""
+    overview = ...
+    def emails(self, value: str) -> set[str]: ...
+```
+
+## odas/config/fields/token.py
+
+The token kinds, including the capability token behind /inzien-<token>.
+
+```python
+class TokenField(Field):
+    overview = ...
+
+class ReplyTokenField(TokenField):
+    """The capability token behind /inzien-<token>."""
+    type = ...
+    ondisk = ...
+    editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
+    @staticmethod
+    def mint() -> str: ...
+```
+
+## odas/config/fields/user.py
+
+The `user` kind: a team member, picked from pocket-id.
+
+```python
+class UserField(Field):
+    ...
+```
+
+## odas/config/fields/zaken.py
+
+The `zaken` kind: what makes a zaak a dossier. Markup in templates/fields/zaken.html.
+
+```python
+class ZakenField(RefListField):
+    """Refs to other zaken -- what makes a zaak a dossier."""
+    editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
+    def refs(self, value: str) -> list[str]: ...
+    def add(self, value: str, ref: str) -> str: ...
+    def remove(self, value: str, ref: str) -> str: ...
+```
+
+## odas/config/logging.py
+
+Logging setup.
+
+```python
+def setup_logging(name: str) -> logging.Logger:
+    """Point the `odas` logger at `.app/logs/{name}.log`; level from `server.log_level`."""
+
+def startup_banner(title: str, facts: dict[str, object]) -> None:
+    """Open a run's section in the log: one log file holds many restarts."""
+```
+
+## odas/config/migrations/__init__.py
+
+Bring a data dir up to the layout this app needs.
+
+```python
+def plan(here: int, there: int) -> list[int]:
+    """The layouts to step off, in order. Empty when the data dir is current."""
+
+def backup(data_dir: Path) -> Path:
+    """Copy every file a migration can write into a new backup folder."""
+
+def prune(data_dir: Path) -> None:
+    """A backup holds changed files only, so it stays small. Drop them after a month."""
+
+def run(data_dir: Path, here: int, there: int, apply: bool) -> Path | None:
+    """Run every step from `here` to `there`. Returns the backup folder, if it wrote."""
+```
+
+## odas/config/migrations/migrate_columns_to_org.py
+
+Layout 10 -> 11: the organisation names its overview columns in one list.
+
+```python
+def columns_of(text: str) -> list[str]:
+    """The columns this config showed, in the order the table showed them."""
+
+def migrate_config(config: Path, apply: bool) -> int:
+    """Name the columns under `org:`, drop the flags, and stamp version 11."""
+
+def main(data_dir: Path, apply: bool) -> int: ...
+```
+
+## odas/config/migrations/migrate_experts_to_toegang.py
+
+Layout 4 → 5: the `experts` field becomes `toegang`, and `group_experts` goes.
+
+```python
+def migrate_zaak(index: Path, apply: bool) -> int:
+    """Rename the `experts:` frontmatter key and refresh its trailing comment."""
+
+def migrate_config(config: Path, apply: bool) -> int:
+    """Rename the field and its type, drop `group_experts`, and stamp version 5."""
+
+def main(data_dir: Path, apply: bool) -> None: ...
+```
+
+## odas/config/migrations/migrate_flag_unanswered.py
+
+Layout 12 → 13: a zaak carries its own flag.
+
+```python
+def folders(data_dir: Path) -> list[Path]:
+    """Every record folder that holds an index.md, in both stores."""
+
+def came_in_last(folder: Path) -> bool:
+    """The old rule: the newest entry, by date then letter, is an IN."""
+
+def flag_record(folder: Path, apply: bool) -> int:
+    """Put `opvolgen: ja` last in the frontmatter; the next save puts it in its place."""
+
+def stamp(config: Path, apply: bool) -> int: ...
+
+def main(data_dir: Path, apply: bool) -> int: ...
+```
+
+## odas/config/migrations/migrate_mail_capture.py
+
+Layout 5 → 6: ODAS stops sending correspondence and starts capturing it.
+
+```python
+def log_entries(data_dir: Path) -> list[Path]:
+    """Every log entry's text file: flat `<stem>.md` and `<stem>/index.md` alike."""
+
+def migrate_entry(path: Path, apply: bool) -> int:
+    """Drop `bcc:` and `verzonden:`; the app no longer sends, so neither has meaning."""
+
+def migrate_config(config: Path, apply: bool) -> int:
+    """Replace the mail keys in `fields.log` and stamp version 6."""
+
+def main(data_dir: Path, apply: bool) -> None: ...
+```
+
+## odas/config/migrations/migrate_stamp_gewijzigd.py
+
+Layout 9 → 10: every record carries the moment it last changed.
+
+```python
+def folders(data_dir: Path) -> list[Path]:
+    """Every record folder that holds an index.md, in both stores."""
+
+def last_change(folder: Path, head: str) -> str:
+    """The time of the last audit line, else the date of intake, else ""."""
+
+def stamp_record(folder: Path, apply: bool) -> int:
+    """Put `gewijzigd:` right after `aangemaakt:`, where the next save puts it anyway."""
+
+def stamp(config: Path, apply: bool) -> int: ...
+
+def main(data_dir: Path, apply: bool) -> int: ...
+```
+
+## odas/config/migrations/migrate_stamp_log_times.py
+
+Layout 11 → 12: a log entry carries the moment it happened.
+
+```python
+def mail_entries(data_dir: Path) -> list[Path]:
+    """Every log entry folder that keeps the message it was filed from."""
+
+def sent_at(raw: bytes) -> str:
+    """The moment the letter was sent, in UTC as the app writes it; "" when unreadable."""
+
+def stamp_entry(entry: Path, apply: bool) -> int:
+    """Put `aangemaakt:` first, where the next save puts it anyway."""
+
+def stamp(config: Path, apply: bool) -> int: ...
+
+def main(data_dir: Path, apply: bool) -> int: ...
+```
+
+## odas/config/migrations/migrate_summaries_to_zaak.py
+
+Layout 6 → 7: a summary moves out of the cache and into the zaak.
+
+```python
+def digest(path: Path) -> str: ...
+
+def split_frontmatter(text: str) -> tuple[dict[str, str], str]: ...
+
+def documents(data_dir: Path) -> list[Path]:
+    """Every attachment of every zaak, deleted ones included: a summary of a zaak in the prullenbak is worth as much as the zaak itself."""
+
+def place(document: Path, cached: Path, apply: bool) -> int:
+    """Write one sidecar beside its document, carrying the hash it was read from."""
+
+def stamp(config: Path, apply: bool) -> int: ...
+
+def main(data_dir: Path, apply: bool) -> None: ...
+```
+
+## odas/config/migrations/migrate_text_to_zaak.py
+
+Layout 7 → 8: the text of a document moves out of the cache and beside it.
+
+```python
+def digest(path: Path) -> str: ...
+
+def split_frontmatter(text: str) -> tuple[dict[str, str], str]: ...
+
+def documents(data_dir: Path) -> list[Path]:
+    """Every attachment of every zaak, deleted ones included: the text of a zaak in the prullenbak is worth as much as the zaak itself."""
+
+def place(document: Path, cached: Path, apply: bool) -> int:
+    """Write one sidecar beside its document, carrying the hash it was read from."""
+
+def stamp(config: Path, apply: bool) -> int: ...
+
+def main(data_dir: Path, apply: bool) -> None: ...
+```
+
+## odas/config/migrations/migrate_token_to_file.py
+
+Layout 8 → 9: the reply token moves out of the case record.
+
+```python
+def token_line(key: str) -> re.Pattern[str]:
+    """`<key>: <value>` on its own frontmatter line, with any trailing comment."""
+
+def folders(data_dir: Path) -> list[Path]:
+    """Every record folder that holds an index.md, in both stores."""
+
+def move(folder: Path, pattern: re.Pattern[str], apply: bool) -> int:
+    """Lift the token out of one index.md and into its own file."""
+
+def stamp(config: Path, apply: bool) -> int: ...
+
+def main(data_dir: Path, apply: bool, key: str) -> int: ...
+```
+
+## odas/config/settings.py
+
+The settings sections of `$ODAS_DATA_DIR/.app/config.yaml`.
+
+```python
+class OrgProfile(BaseModel):
+    """Branding and feature flags."""
+    model_config = ...
+    display_name: str
+    app_title: str
+    favicon: str
+    logo: str
+    columns: list[str]
+    timezone: str
+
+class OidcSettings(BaseModel):
+    """The identity provider. `client_secret` is a secret and is not declared here."""
+    model_config = ...
+    issuer: str
+    client_id: str
+    redirect_uri: str
+    group_team: str
+
+class AiSettings(BaseModel):
+    """What the app hands a document to. Declaring the section turns the button on."""
+    model_config = ...
+    base_url: str
+    model: str
+    max_tokens: int
+    timeout: int
+    prompt: str
+
+class AnalyticsSettings(BaseModel):
+    """The visitor counter this data dir sends pageviews to."""
+    model_config = ...
+    src: str
+    website_id: str
+
+class MailTemplate(BaseModel):
+    """One message this organisation sends, in its own words."""
+    model_config = ...
+    onderwerp: str
+    tekst: str
+
+class SmtpSettings(BaseModel):
+    """Mail transport. `smtp_pass` is a secret and is not declared here."""
+    model_config = ...
+    host: str
+    port: int
+    sender: str
+    user: str
+    footer: str
+    templates: dict[str, MailTemplate]
+
+class MailinSettings(BaseModel):
+    """Mail capture: the addresses this instance answers for on port 25."""
+    model_config = ...
+    domains: tuple[str, ...]
+    port: int
+    max_bytes: int
+
+class DemoUser(BaseModel):
+    """One person the seeded zaken of a demo name. `name` is "First Last"."""
+    model_config = ...
+    name: str
+    email: str
+    team: bool
+
+class DemoSettings(BaseModel):
+    """A data dir that is open to the public on purpose. Declaring it turns the whole demonstration on: nobody signs in, everyone shares one sandbox, and the clock empties it."""
+    model_config = ...
+    actor: str
+    name: str
+    reset: str
+    max_zaken: int
+    users: tuple[DemoUser, ...]
+
+class ServerSettings(BaseModel):
+    """How the process runs."""
+    model_config = ...
+    log_level: str
+    host: str
+    port: int
+```
+
+## odas/config/typeregistry.py
+
+Resolve the `types:` registry before any field is parsed.
+
+```python
+def resolve(raw: Any) -> tuple[Any, str, dict[str, str]]:
+    """Return the registry with `extends` applied, the intake type, and the ref prefixes."""
+
+def as_fields(value: Any) -> Any:
+    """Expand every field in a section and default its label from the key."""
 ```
 
 ## odas/demo_seed.py
@@ -630,218 +1130,6 @@ def form_context(folder: Path, ref: str, v: access.Viewer) -> dict[str, object]:
 
 async def handle_edit_submit(request: Request, folder: Path, ref: str, by: str) -> Response:
     """Handle the POST for both raw-text and form-field edit modes."""
-```
-
-## odas/fields/__init__.py
-
-Field kinds: one module per component, `FIELD_TYPES` names them all.
-
-```python
-def declared_key(fields: dict[str, Field], kind: type[Field]) -> str:
-    """The disk key of the first field of this kind, or "" when a type declares none."""
-```
-
-## odas/fields/base.py
-
-The contract every field kind implements.
-
-```python
-class Option(BaseModel):
-    """One allowed value of an enum field: stored value, UI label, badge style."""
-    model_config = ...
-    value: str
-    label: str
-    css: str
-
-class Field(BaseModel):
-    """One frontmatter field: how it serializes, validates, and renders."""
-    model_config = ...
-    label: str
-    hint: str
-    group: str
-    required: bool
-    public_required: bool
-    public: bool
-    editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
-    options: Annotated[list[Option], BeforeValidator(_as_options)]
-    type: ClassVar[str]
-    widget: ClassVar[str]
-    multi: ClassVar[bool]
-    extra_keys: ClassVar[tuple[str, ...]]
-    overview: ClassVar[bool]
-    ondisk: ClassVar[bool]
-    def required_for(self, role: str) -> bool:
-        """Whether a form shown to `role` may be submitted with this field empty."""
-    @property
-    def values(self) -> list[str]: ...
-    def disk_keys(self, key: str) -> tuple[str, ...]: ...
-    def comment(self, key: str) -> str:
-        """The inline `# ...` hint written next to this disk key."""
-    def check(self, key: str, fm: dict[str, str]) -> None: ...
-    def cell(self, zaak: object, key: str) -> str:
-        """The closed overview row's value. Any kind may be a column, so read the key."""
-    def sort_key(self, key: str, fm: dict[str, str]) -> tuple[int, Any]:
-        """Where this field puts a zaak in an order. A zaak with no value comes last."""
-    def initial(self) -> str: ...
-```
-
-## odas/fields/basic.py
-
-The kinds that are a widget choice and nothing more.
-
-```python
-class StrField(Field):
-    ...
-
-class TextField(Field):
-    ...
-
-class EmailField(Field):
-    """One address. The kind owns the check, so a form cannot accept what disk refuses."""
-    def check(self, key: str, fm: dict[str, str]) -> None: ...
-
-class DateField(Field):
-    ...
-
-class DateTimeField(Field):
-    ...
-
-class RefField(Field):
-    ...
-
-class EnumField(Field):
-    ...
-
-class BoolField(Field):
-    """A tick box. `ja` when ticked, empty when not: an unticked box posts nothing."""
-    def check(self, key: str, fm: dict[str, str]) -> None: ...
-
-class EmailListField(Field):
-    ...
-
-class StrListField(Field):
-    ...
-
-class RefListField(Field):
-    ...
-```
-
-## odas/fields/flag.py
-
-The `flag` kind: the work waits for the team. Markup in templates/fields/flag.html.
-
-```python
-class FlagField(BoolField):
-    """An IN sets it; only a person clears it, with the tick box on the zaak page."""
-    overview = ...
-    hint: str
-    editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
-```
-
-## odas/fields/latlon.py
-
-The `latlon` kind: a place. Markup and map dialog in templates/fields/latlon.html.
-
-```python
-class LatLonField(Field):
-    """A location, held as free text, as `lat,lon`, or in degrees as Google Maps gives it."""
-    def coords(self, value: str) -> tuple[float, float] | None:
-        """(lat, lon) of a pinned location; None when the value is free text."""
-    def point(self, value: str) -> str:
-        """`lat,lon` in decimals for the map; "" when the value is free text."""
-```
-
-## odas/fields/soort.py
-
-The `soort` kind: the type-registry key carried by every zaak.
-
-```python
-class SoortField(Field):
-    """The type-registry key on every zaak: `soort`. Must name a known type."""
-    def check(self, key: str, fm: dict[str, str]) -> None: ...
-```
-
-## odas/fields/status.py
-
-The `status` kind: where a zaak stands. Markup in templates/fields/status.html.
-
-```python
-class StatusField(EnumField):
-    """Where a zaak stands. Owns the badge: the label and css come off its options."""
-    def badge(self, value: str) -> tuple[str, str]:
-        """(label, css class) for a stored value; an unknown value shows as itself."""
-    def cell(self, z: object, key: str) -> str: ...
-    def sort_key(self, key: str, fm: dict[str, str]) -> tuple[int, int]:
-        """A workflow order, not an alphabet: the declaration decides what comes first."""
-```
-
-## odas/fields/termijn.py
-
-The `termijn` kind: a legal deadline. Markup in templates/fields/termijn.html.
-
-```python
-class TermijnField(Field):
-    """A legal deadline: one field owning two disk keys, a date and its kind."""
-    extra_keys = ...
-    def due(self, fm: dict[str, str]) -> str: ...
-    def kind(self, fm: dict[str, str]) -> str: ...
-    def days_remaining(self, fm: dict[str, str]) -> int | None:
-        """Days until the deadline; None when unset or unparseable."""
-    def sort_key(self, key: str, fm: dict[str, str]) -> tuple[int, int]:
-        """Future/today first (soonest first), then past, then no deadline at all."""
-    def check(self, key: str, fm: dict[str, str]) -> None: ...
-    def comment(self, key: str) -> str: ...
-    def cell(self, z: object, key: str) -> str: ...
-```
-
-## odas/fields/toegang.py
-
-The `toegang` kind: who may open a zaak. Markup in templates/fields/toegang.html.
-
-```python
-class ToegangField(EmailListField):
-    """The e-mails granted access to one zaak. *This field is the access grant*: a type that does not declare one carries no grant, so only the team gets in."""
-    overview = ...
-    def emails(self, value: str) -> set[str]: ...
-```
-
-## odas/fields/token.py
-
-The token kinds, including the capability token behind /inzien-<token>.
-
-```python
-class TokenField(Field):
-    overview = ...
-
-class ReplyTokenField(TokenField):
-    """The capability token behind /inzien-<token>."""
-    type = ...
-    ondisk = ...
-    editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
-    @staticmethod
-    def mint() -> str: ...
-```
-
-## odas/fields/user.py
-
-The `user` kind: a team member, picked from pocket-id.
-
-```python
-class UserField(Field):
-    ...
-```
-
-## odas/fields/zaken.py
-
-The `zaken` kind: what makes a zaak a dossier. Markup in templates/fields/zaken.html.
-
-```python
-class ZakenField(RefListField):
-    """Refs to other zaken -- what makes a zaak a dossier."""
-    editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
-    def refs(self, value: str) -> list[str]: ...
-    def add(self, value: str, ref: str) -> str: ...
-    def remove(self, value: str, ref: str) -> str: ...
 ```
 
 ## odas/folder_store.py
@@ -1093,18 +1381,6 @@ def update_log_entry(folder: Path, name: str, raw_text: str, attachments: list[t
     """Re-write an existing log entry's text and optionally add/remove attachments."""
 ```
 
-## odas/logging.py
-
-Logging setup.
-
-```python
-def setup_logging(name: str) -> logging.Logger:
-    """Point the `odas` logger at `.app/logs/{name}.log`; level from `server.log_level`."""
-
-def startup_banner(title: str, facts: dict[str, object]) -> None:
-    """Open a run's section in the log: one log file holds many restarts."""
-```
-
 ## odas/mail.py
 
 What this app puts on the wire, and in whose words.
@@ -1270,185 +1546,6 @@ class AuthMiddleware(BaseHTTPMiddleware):
     """Check the session cookie on all requests except public paths."""
     def __init__(self, app: ASGIApp) -> None: ...
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response: ...
-```
-
-## odas/migrations/__init__.py
-
-Bring a data dir up to the layout this app needs.
-
-```python
-def plan(here: int, there: int) -> list[int]:
-    """The layouts to step off, in order. Empty when the data dir is current."""
-
-def backup(data_dir: Path) -> Path:
-    """Copy every file a migration can write into a new backup folder."""
-
-def prune(data_dir: Path) -> None:
-    """A backup holds changed files only, so it stays small. Drop them after a month."""
-
-def run(data_dir: Path, here: int, there: int, apply: bool) -> Path | None:
-    """Run every step from `here` to `there`. Returns the backup folder, if it wrote."""
-```
-
-## odas/migrations/migrate_columns_to_org.py
-
-Layout 10 -> 11: the organisation names its overview columns in one list.
-
-```python
-def columns_of(text: str) -> list[str]:
-    """The columns this config showed, in the order the table showed them."""
-
-def migrate_config(config: Path, apply: bool) -> int:
-    """Name the columns under `org:`, drop the flags, and stamp version 11."""
-
-def main(data_dir: Path, apply: bool) -> int: ...
-```
-
-## odas/migrations/migrate_experts_to_toegang.py
-
-Layout 4 → 5: the `experts` field becomes `toegang`, and `group_experts` goes.
-
-```python
-def migrate_zaak(index: Path, apply: bool) -> int:
-    """Rename the `experts:` frontmatter key and refresh its trailing comment."""
-
-def migrate_config(config: Path, apply: bool) -> int:
-    """Rename the field and its type, drop `group_experts`, and stamp version 5."""
-
-def main(data_dir: Path, apply: bool) -> None: ...
-```
-
-## odas/migrations/migrate_flag_unanswered.py
-
-Layout 12 → 13: a zaak carries its own flag.
-
-```python
-def folders(data_dir: Path) -> list[Path]:
-    """Every record folder that holds an index.md, in both stores."""
-
-def came_in_last(folder: Path) -> bool:
-    """The old rule: the newest entry, by date then letter, is an IN."""
-
-def flag_record(folder: Path, apply: bool) -> int:
-    """Put `opvolgen: ja` last in the frontmatter; the next save puts it in its place."""
-
-def stamp(config: Path, apply: bool) -> int: ...
-
-def main(data_dir: Path, apply: bool) -> int: ...
-```
-
-## odas/migrations/migrate_mail_capture.py
-
-Layout 5 → 6: ODAS stops sending correspondence and starts capturing it.
-
-```python
-def log_entries(data_dir: Path) -> list[Path]:
-    """Every log entry's text file: flat `<stem>.md` and `<stem>/index.md` alike."""
-
-def migrate_entry(path: Path, apply: bool) -> int:
-    """Drop `bcc:` and `verzonden:`; the app no longer sends, so neither has meaning."""
-
-def migrate_config(config: Path, apply: bool) -> int:
-    """Replace the mail keys in `fields.log` and stamp version 6."""
-
-def main(data_dir: Path, apply: bool) -> None: ...
-```
-
-## odas/migrations/migrate_stamp_gewijzigd.py
-
-Layout 9 → 10: every record carries the moment it last changed.
-
-```python
-def folders(data_dir: Path) -> list[Path]:
-    """Every record folder that holds an index.md, in both stores."""
-
-def last_change(folder: Path, head: str) -> str:
-    """The time of the last audit line, else the date of intake, else ""."""
-
-def stamp_record(folder: Path, apply: bool) -> int:
-    """Put `gewijzigd:` right after `aangemaakt:`, where the next save puts it anyway."""
-
-def stamp(config: Path, apply: bool) -> int: ...
-
-def main(data_dir: Path, apply: bool) -> int: ...
-```
-
-## odas/migrations/migrate_stamp_log_times.py
-
-Layout 11 → 12: a log entry carries the moment it happened.
-
-```python
-def mail_entries(data_dir: Path) -> list[Path]:
-    """Every log entry folder that keeps the message it was filed from."""
-
-def sent_at(raw: bytes) -> str:
-    """The moment the letter was sent, in UTC as the app writes it; "" when unreadable."""
-
-def stamp_entry(entry: Path, apply: bool) -> int:
-    """Put `aangemaakt:` first, where the next save puts it anyway."""
-
-def stamp(config: Path, apply: bool) -> int: ...
-
-def main(data_dir: Path, apply: bool) -> int: ...
-```
-
-## odas/migrations/migrate_summaries_to_zaak.py
-
-Layout 6 → 7: a summary moves out of the cache and into the zaak.
-
-```python
-def digest(path: Path) -> str: ...
-
-def split_frontmatter(text: str) -> tuple[dict[str, str], str]: ...
-
-def documents(data_dir: Path) -> list[Path]:
-    """Every attachment of every zaak, deleted ones included: a summary of a zaak in the prullenbak is worth as much as the zaak itself."""
-
-def place(document: Path, cached: Path, apply: bool) -> int:
-    """Write one sidecar beside its document, carrying the hash it was read from."""
-
-def stamp(config: Path, apply: bool) -> int: ...
-
-def main(data_dir: Path, apply: bool) -> None: ...
-```
-
-## odas/migrations/migrate_text_to_zaak.py
-
-Layout 7 → 8: the text of a document moves out of the cache and beside it.
-
-```python
-def digest(path: Path) -> str: ...
-
-def split_frontmatter(text: str) -> tuple[dict[str, str], str]: ...
-
-def documents(data_dir: Path) -> list[Path]:
-    """Every attachment of every zaak, deleted ones included: the text of a zaak in the prullenbak is worth as much as the zaak itself."""
-
-def place(document: Path, cached: Path, apply: bool) -> int:
-    """Write one sidecar beside its document, carrying the hash it was read from."""
-
-def stamp(config: Path, apply: bool) -> int: ...
-
-def main(data_dir: Path, apply: bool) -> None: ...
-```
-
-## odas/migrations/migrate_token_to_file.py
-
-Layout 8 → 9: the reply token moves out of the case record.
-
-```python
-def token_line(key: str) -> re.Pattern[str]:
-    """`<key>: <value>` on its own frontmatter line, with any trailing comment."""
-
-def folders(data_dir: Path) -> list[Path]:
-    """Every record folder that holds an index.md, in both stores."""
-
-def move(folder: Path, pattern: re.Pattern[str], apply: bool) -> int:
-    """Lift the token out of one index.md and into its own file."""
-
-def stamp(config: Path, apply: bool) -> int: ...
-
-def main(data_dir: Path, apply: bool, key: str) -> int: ...
 ```
 
 ## odas/naming.py
@@ -1853,91 +1950,6 @@ Entry point: run the FastAPI app with uvicorn.
 def main(port: int | None) -> None: ...
 ```
 
-## odas/settings.py
-
-The settings sections of `$ODAS_DATA_DIR/.app/config.yaml`.
-
-```python
-class OrgProfile(BaseModel):
-    """Branding and feature flags."""
-    model_config = ...
-    display_name: str
-    app_title: str
-    favicon: str
-    logo: str
-    columns: list[str]
-    timezone: str
-
-class OidcSettings(BaseModel):
-    """The identity provider. `client_secret` is a secret and is not declared here."""
-    model_config = ...
-    issuer: str
-    client_id: str
-    redirect_uri: str
-    group_team: str
-
-class AiSettings(BaseModel):
-    """What the app hands a document to. Declaring the section turns the button on."""
-    model_config = ...
-    base_url: str
-    model: str
-    max_tokens: int
-    timeout: int
-    prompt: str
-
-class AnalyticsSettings(BaseModel):
-    """The visitor counter this data dir sends pageviews to."""
-    model_config = ...
-    src: str
-    website_id: str
-
-class MailTemplate(BaseModel):
-    """One message this organisation sends, in its own words."""
-    model_config = ...
-    onderwerp: str
-    tekst: str
-
-class SmtpSettings(BaseModel):
-    """Mail transport. `smtp_pass` is a secret and is not declared here."""
-    model_config = ...
-    host: str
-    port: int
-    sender: str
-    user: str
-    footer: str
-    templates: dict[str, MailTemplate]
-
-class MailinSettings(BaseModel):
-    """Mail capture: the addresses this instance answers for on port 25."""
-    model_config = ...
-    domains: tuple[str, ...]
-    port: int
-    max_bytes: int
-
-class DemoUser(BaseModel):
-    """One person the seeded zaken of a demo name. `name` is "First Last"."""
-    model_config = ...
-    name: str
-    email: str
-    team: bool
-
-class DemoSettings(BaseModel):
-    """A data dir that is open to the public on purpose. Declaring it turns the whole demonstration on: nobody signs in, everyone shares one sandbox, and the clock empties it."""
-    model_config = ...
-    actor: str
-    name: str
-    reset: str
-    max_zaken: int
-    users: tuple[DemoUser, ...]
-
-class ServerSettings(BaseModel):
-    """How the process runs."""
-    model_config = ...
-    log_level: str
-    host: str
-    port: int
-```
-
 ## odas/templating.py
 
 Shared Jinja2 environment (filters, globals) for all route modules.
@@ -1963,18 +1975,6 @@ def trash_log_entry(folder: Path, name: str) -> Path:
 
 def trash_zaak(folder: Path) -> Path:
     """Move a whole zaak folder, audit trail and all, into the data dir's prullenbak."""
-```
-
-## odas/typeregistry.py
-
-Resolve the `types:` registry before any field is parsed.
-
-```python
-def resolve(raw: Any) -> tuple[Any, str, dict[str, str]]:
-    """Return the registry with `extends` applied, the intake type, and the ref prefixes."""
-
-def as_fields(value: Any) -> Any:
-    """Expand every field in a section and default its label from the key."""
 ```
 
 ## odas/upload_log.py

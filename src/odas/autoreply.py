@@ -16,9 +16,8 @@ from pathlib import Path
 
 import yaml
 
-from odas import audit, clock, folder_store, mail, schema, zaak
-from odas.appconfig import mailin_address
-from odas.config import Config
+from odas import audit, config, folder_store, mail, schema, zaak
+from odas.config import Config, mailin_address
 from odas.folder_store import write_text_atomic
 
 log = logging.getLogger(__name__)
@@ -99,7 +98,7 @@ def _sent_today(folder: Path, line: str) -> bool:
     trail = folder / zaak.AUDIT_FILE
     if not trail.is_file():
         return False
-    today = f"{clock.now():%Y-%m-%d}"
+    today = f"{config.now():%Y-%m-%d}"
     for raw in trail.read_text(encoding="utf8").splitlines():
         match = audit.LINE.match(raw)
         if match is None:

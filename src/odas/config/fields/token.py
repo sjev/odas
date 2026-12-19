@@ -7,7 +7,7 @@ from typing import Annotated
 
 from pydantic import BeforeValidator
 
-from odas.fields.base import Field, _as_editable
+from odas.config.fields.base import Field, _as_editable
 
 
 class TokenField(Field):

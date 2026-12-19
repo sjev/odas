@@ -18,7 +18,7 @@ def _level() -> str:
     Logging must not be what reports a bad config: `dataversion.ensure()` runs
     later and says what is actually wrong.
     """
-    from odas.appconfig import server
+    from odas.config.appconfig import server
 
     try:
         return server().log_level.upper()
@@ -32,7 +32,7 @@ def setup_logging(name: str) -> logging.Logger:
     `name` is the entry point (`app` or `mail`), not the logger: every module logs
     to a child of `odas`, and each process writes a file of its own.
     """
-    from odas.config import Config
+    from odas.config.config import Config
 
     config = Config()
     config.ensure_dirs()  # first writer of .app/ wins; everything after assumes it exists
@@ -54,8 +54,8 @@ def setup_logging(name: str) -> logging.Logger:
 def startup_banner(title: str, facts: dict[str, object]) -> None:
     """Open a run's section in the log: one log file holds many restarts."""
     from odas import __version__
-    from odas.config import Config
-    from odas.dataversion import DATA_VERSION
+    from odas.config.config import Config
+    from odas.config.dataversion import DATA_VERSION
 
     log = logging.getLogger(LOGGER)
     rows = {

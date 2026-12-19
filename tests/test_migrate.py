@@ -15,8 +15,9 @@ from types import ModuleType
 
 import pytest
 
-from odas import dataversion, migrations, schema
-from odas.migrations import (
+from odas import schema
+from odas.config import dataversion, migrations
+from odas.config.migrations import (
     migrate_columns_to_org,
     migrate_flag_unanswered,
     migrate_stamp_gewijzigd,
@@ -377,7 +378,7 @@ def test_the_stamp_migration_stamps_the_layout_revision_and_is_idempotent(layout
 
 
 def _point_at(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from odas.appconfig import get_config
+    from odas.config.appconfig import get_config
 
     monkeypatch.setenv("ODAS_DATA_DIR", str(root))
     get_config.cache_clear()
@@ -398,7 +399,7 @@ def test_a_migration_at_start_is_written_to_the_log(
     layout8: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """An operator reads app.log and sees the layouts the start went through, and the backup."""
-    from odas.logging import setup_logging
+    from odas.config.logging import setup_logging
 
     _point_at(layout8, monkeypatch)
     setup_logging("app")
@@ -414,7 +415,7 @@ def test_a_failed_migration_at_start_is_written_to_the_log(
     layout8: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The container stops; the log still says which step broke, and where to revert from."""
-    from odas.logging import setup_logging
+    from odas.config.logging import setup_logging
 
     def broken(data_dir: Path, apply: bool) -> None:
         raise ValueError("unreadable index.md")

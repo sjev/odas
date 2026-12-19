@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from datetime import datetime
 from email.utils import parseaddr
-from pathlib import Path
 from typing import Any
 
 import markdown as _md
@@ -13,15 +12,13 @@ from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from odas import __version__, clock, zaak_columns
-from odas.appconfig import analytics, demo, log_fields
-from odas.config import Config
+from odas import PACKAGE_DIR, __version__, config, zaak_columns
+from odas.config import AnalyticsSettings, Config, analytics, demo, log_fields
 from odas.forms import form_sections, log_form_fields, log_mail_fields
 from odas.log_reply import mailable
-from odas.settings import AnalyticsSettings
 from odas.wetten_read import has_wetten
 
-_BASE_DIR = Path(__file__).resolve().parent
+_BASE_DIR = PACKAGE_DIR
 
 
 def _analytics_for(request: Request) -> AnalyticsSettings | None:
@@ -66,7 +63,7 @@ def fmt_date(value: Any) -> str:
         except ValueError:
             return str(value)
     if dt.tzinfo is not None:  # a stamp in UTC: the day is the one on the clock of the org
-        dt = clock.local(dt)
+        dt = config.local(dt)
     return f"{dt.year}.{dt.month:02d}.{dt.day:02d}"
 
 

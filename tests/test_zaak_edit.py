@@ -16,7 +16,8 @@ from conftest import GRANTEE, LEEG, ZAAK, leave_behind, rename_field, write_conf
 from fastapi.testclient import TestClient
 from markupsafe import escape
 
-from odas import clock, index_write, zaak
+from odas import index_write, zaak
+from odas.config import clock
 
 
 def retype(tmp_path: Path, **fields: object) -> None:
@@ -294,7 +295,7 @@ def test_only_a_location_that_reads_as_coordinates_gets_a_map(
 
 
 def _prullenbak() -> Path:
-    from odas.config import Config
+    from odas.config.config import Config
 
     return Config().prullenbak_dir
 

@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict
 
-from odas.configload import data_root
+from odas.config.configload import data_root
 
 FILE_MODE = 0o600
 SECRETS_FILE = ".app/secrets.yaml"

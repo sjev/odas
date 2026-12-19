@@ -9,7 +9,7 @@ import unicodedata
 from collections.abc import Callable
 from datetime import datetime
 
-from odas import clock, zaak
+from odas import config, zaak
 
 # A volume that encrypts its filenames allows no more than 143 characters per name.
 # 100 leaves room for the `.samenvatting.md` a document grows beside it, and for the
@@ -66,7 +66,7 @@ def _parse_date(value: str) -> str:
     """Validate a JJJJ-MM-DD date string, defaulting to today. Raises ValueError (Dutch)."""
     value = (value or "").strip()
     if not value:
-        return clock.now().strftime("%Y-%m-%d")
+        return config.now().strftime("%Y-%m-%d")
     try:
         return datetime.strptime(value, "%Y-%m-%d").strftime("%Y-%m-%d")
     except ValueError:

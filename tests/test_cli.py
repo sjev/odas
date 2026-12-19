@@ -9,8 +9,8 @@ import pytest
 from conftest import write_config
 from typer.testing import CliRunner
 
-from odas import dataversion, migrations
 from odas.cli import app
+from odas.config import dataversion, migrations
 
 
 def _write_version(tmp_path: Path, version: object) -> None:

@@ -9,9 +9,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from odas.appconfig import get_config
-from odas.configload import data_root
-from odas.settings import OrgProfile
+from odas.config.appconfig import get_config
+from odas.config.configload import data_root
+from odas.config.settings import OrgProfile
 
 
 class Config:

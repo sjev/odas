@@ -13,8 +13,14 @@ from pathlib import Path
 import yaml
 
 from odas import audit, schema, zaak
-from odas.appconfig import default_type_name, field_for_key, type_fields
-from odas.fields import FlagField, StatusField, declared_key
+from odas.config import (
+    FlagField,
+    StatusField,
+    declared_key,
+    default_type_name,
+    field_for_key,
+    type_fields,
+)
 from odas.zaak_create import write_index
 
 log = logging.getLogger(__name__)

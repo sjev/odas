@@ -23,7 +23,7 @@ from odas import (
     zaak_query,
     zaak_text,
 )
-from odas.appconfig import all_types, default_type_name, type_label
+from odas.config import all_types, default_type_name, type_label
 from odas.templating import templates
 from odas.web_helpers import get_by, require_team, zaak_folder
 from odas.zaak_view import zaak_context

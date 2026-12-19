@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import typer
 
-from odas.fields import ToegangField, TokenField
+from odas.config import ToegangField, TokenField
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -148,7 +148,7 @@ def list_() -> None:
 def files(ref: str = typer.Argument(..., help="The zaak to read")) -> None:
     """Print the path of every document of a zaak. A dossier adds those of its zaken."""
     from odas import documents, zaak
-    from odas.fields import ZakenField
+    from odas.config import ZakenField
 
     folder = zaak.find(ref)
     if folder is None:
@@ -174,9 +174,9 @@ def files(ref: str = typer.Argument(..., help="The zaak to read")) -> None:
 
 def check() -> None:
     """Validate the zaken database; exit non-zero if any zaak has problems."""
-    from odas import dataversion, zaak_check
+    from odas import config, zaak_check
 
-    dataversion.ensure()
+    config.ensure()
     problems = zaak_check.check_all()
     for p in problems:
         typer.echo(f"{p.path}: {p.message}")

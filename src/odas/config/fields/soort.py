@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from odas.fields.base import Field
+from odas.config.fields.base import Field
 
 
 class SoortField(Field):
@@ -12,7 +12,7 @@ class SoortField(Field):
 
     def check(self, key: str, fm: dict[str, str]) -> None:
         super().check(key, fm)
-        from odas.appconfig import all_types  # one deliberate cycle, confined here
+        from odas.config.appconfig import all_types  # one deliberate cycle, confined here
 
         value = (fm.get(key) or "").strip()
         if value and value not in all_types():

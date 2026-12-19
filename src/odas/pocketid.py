@@ -6,8 +6,8 @@ import logging
 
 import httpx2 as httpx
 
-from odas import appsecrets
-from odas.appconfig import oidc
+from odas import config
+from odas.config import oidc
 from odas.users import User
 
 log = logging.getLogger(__name__)
@@ -21,7 +21,7 @@ def _is_team(group_names: set[str]) -> bool:
 
 def _fetch_users() -> list[User]:
     cfg = oidc()
-    api_key = appsecrets.get_secrets().pocket_id_api_key
+    api_key = config.get_secrets().pocket_id_api_key
     if not cfg.issuer or not api_key:
         # This data dir declares no directory. That is a state, not a failure:
         # there is nobody to list, and so nobody is in the team group. An outage

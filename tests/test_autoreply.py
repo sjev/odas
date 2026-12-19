@@ -13,9 +13,10 @@ import pytest
 from conftest import eml_files, read_msg, use_example_data, use_outbox
 from fastapi.testclient import TestClient
 
-from odas import autoreply, clock, folder_store, mail, mailin, zaak_create
+from odas import autoreply, folder_store, mail, mailin, zaak_create
 from odas.autoreply import Autoreply
-from odas.config import Config
+from odas.config import clock
+from odas.config.config import Config
 
 SENDER = "indiener@example.org"
 HOLIDAY = Autoreply(

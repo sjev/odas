@@ -20,10 +20,8 @@ from datetime import datetime
 from email.message import EmailMessage
 from pathlib import Path
 
-from odas import appsecrets
-from odas.appconfig import smtp
-from odas.config import Config
-from odas.settings import SmtpSettings
+from odas import config
+from odas.config import Config, SmtpSettings, smtp
 
 log = logging.getLogger(__name__)
 
@@ -70,7 +68,7 @@ def _to_relay(settings: SmtpSettings, msg: EmailMessage) -> str:
             if settings.user and not encrypted:
                 return f"{settings.host} biedt geen STARTTLS, dus het wachtwoord gaat niet mee."
             if settings.user:
-                server.login(settings.user, appsecrets.require("smtp_pass"))
+                server.login(settings.user, config.require("smtp_pass"))
             refused = server.send_message(msg)
     except Exception as e:
         log.exception(f"Relay {settings.host} did not take the message")

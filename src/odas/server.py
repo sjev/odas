@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import uvicorn
 
-from odas.settings import ServerSettings
+from odas.config import ServerSettings
 
 
 def _settings() -> ServerSettings:
     """Where to listen. Neutral defaults while the config is missing or broken:
     the app's own startup check reports what is wrong, once it is running."""
-    from odas.appconfig import server
+    from odas.config import server
 
     try:
         return server()

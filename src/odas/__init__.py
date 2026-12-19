@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+# Templates, static files and `builtin/` live here, whatever package reads them.
+PACKAGE_DIR = Path(__file__).resolve().parent
+
 try:
     from setuptools_scm import get_version
 

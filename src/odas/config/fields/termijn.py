@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from odas.fields.base import Field
+from odas.config.fields.base import Field
 
 
 class TermijnField(Field):

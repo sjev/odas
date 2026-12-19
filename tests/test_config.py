@@ -12,8 +12,8 @@ from conftest import SOLO_ZAAK, VMS_ZAAK, use_config, use_example_data, write_co
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from odas import configload
-from odas.appconfig import (
+from odas.config import configload
+from odas.config.appconfig import (
     AppConfig,
     Field,
     field_for_key,
@@ -22,7 +22,7 @@ from odas.appconfig import (
     type_fields,
     type_prefix,
 )
-from odas.fields import FIELD_TYPES, SoortField
+from odas.config.fields import FIELD_TYPES, SoortField
 
 # The shipped template, unexpanded, as a new data dir receives it.
 _TEMPLATE: dict[str, Any] = yaml.safe_load(configload.CONFIG_TEMPLATE.read_text(encoding="utf8"))
@@ -196,7 +196,7 @@ def test_the_log_level_comes_from_the_configuration_file(
         tmp_path, {"server": {"log_level": "DEBUG"}, "fields": LOG_FIELDS, "types": BASE_TYPES}
     )
     monkeypatch.setenv("LOG_LEVEL", "CRITICAL")
-    from odas.logging import setup_logging
+    from odas.config.logging import setup_logging
 
     assert setup_logging("test-level").level == logging.DEBUG
 
@@ -209,14 +209,14 @@ def test_logging_still_starts_when_the_data_dir_has_no_configuration(
     empty.mkdir()
     monkeypatch.setenv("ODAS_DATA_DIR", str(empty))
     get_config.cache_clear()
-    from odas.logging import setup_logging
+    from odas.config.logging import setup_logging
 
     assert setup_logging("test-noconfig").level == logging.INFO
 
 
 def test_an_error_the_web_server_reports_lands_in_the_app_log(tmp_path: Path) -> None:
     """A failed request's stack trace shows on the Admin page, not only in the container log."""
-    from odas.logging import setup_logging
+    from odas.config.logging import setup_logging
 
     setup_logging("app")
     logging.getLogger("uvicorn.error").error("Exception in ASGI application")

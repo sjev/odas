@@ -58,7 +58,7 @@ def use_example_data(profile: str, tmp_path: Path, monkeypatch: pytest.MonkeyPat
     shutil.copytree(EXAMPLE_DATA / profile, tmp_path, dirs_exist_ok=True)
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
 
-    from odas.appconfig import get_config
+    from odas.config.appconfig import get_config
 
     get_config.cache_clear()  # the example data carries its own schema and version
     return tmp_path
@@ -70,7 +70,7 @@ def write_config(tmp_path: Path, config: dict[str, Any] | str) -> Path:
     A dict gets the current `version:` unless it sets one, so a test about fields
     does not have to restate the layout revision.
     """
-    from odas.dataversion import DATA_VERSION
+    from odas.config.dataversion import DATA_VERSION
 
     site = tmp_path / ".app"
     site.mkdir(parents=True, exist_ok=True)
@@ -81,7 +81,7 @@ def write_config(tmp_path: Path, config: dict[str, Any] | str) -> Path:
     text = config if isinstance(config, str) else yaml.safe_dump(config, sort_keys=False)
     target.write_text(text, encoding="utf8")
 
-    from odas.appconfig import get_config
+    from odas.config.appconfig import get_config
 
     get_config.cache_clear()
     return target
@@ -95,7 +95,7 @@ def write_secrets(tmp_path: Path, secrets: dict[str, Any] | str) -> Path:
     text = secrets if isinstance(secrets, str) else yaml.safe_dump(secrets)
     target.write_text(text, encoding="utf8")
 
-    from odas.appsecrets import get_secrets
+    from odas.config.appsecrets import get_secrets
 
     get_secrets.cache_clear()
     return target
@@ -186,7 +186,7 @@ def fake_directory(
 
 def use_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **org: Any) -> Path:
     """An empty data dir holding the shipped template, with `org` keys overridden."""
-    from odas.configload import CONFIG_TEMPLATE
+    from odas.config.configload import CONFIG_TEMPLATE
 
     config = yaml.safe_load(CONFIG_TEMPLATE.read_text(encoding="utf8"))
     config.setdefault("org", {}).update(org)
@@ -204,8 +204,8 @@ def fresh_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[No
     a schema to work against.
     """
     from odas import intake_guard
-    from odas.appconfig import get_config
-    from odas.appsecrets import get_secrets
+    from odas.config.appconfig import get_config
+    from odas.config.appsecrets import get_secrets
 
     intake_guard.reset()  # confirmation counts are per process
     use_config(tmp_path, monkeypatch)
@@ -274,7 +274,7 @@ def use_demo_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr("odas.demo_seed.fetch_wetten", fake_fetch_wetten)
 
     from odas import cli_demo
-    from odas.appconfig import get_config
+    from odas.config.appconfig import get_config
 
     cli_demo.init()
     get_config.cache_clear()

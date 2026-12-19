@@ -9,7 +9,7 @@ from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from odas import audit, documents, index_write, log_files, log_write, schema, users, zaak
-from odas.appconfig import public_fields
+from odas.config import public_fields
 from odas.forms import read_uploads
 from odas.templating import templates
 from odas.web_helpers import token_folder

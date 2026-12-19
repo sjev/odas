@@ -9,8 +9,7 @@ from fastapi.responses import FileResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from odas import audit, autoreply, backup, mail
-from odas.appconfig import smtp
-from odas.config import Config
+from odas.config import Config, smtp
 from odas.templating import templates
 from odas.web_helpers import require_admin
 

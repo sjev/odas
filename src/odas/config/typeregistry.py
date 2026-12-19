@@ -32,7 +32,7 @@ from typing import Annotated, Any
 
 from pydantic import BeforeValidator
 
-from odas.fields import FIELD_TYPES, Field
+from odas.config.fields import FIELD_TYPES, Field
 
 EXTENDS = "extends"
 PUBLIC_INTAKE = "public_intake"

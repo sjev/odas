@@ -1,6 +1,6 @@
 # scripts/
 
-The app migrates its own data dir at start: `src/odas/migrations/`. It backs up
+The app migrates its own data dir at start: `src/odas/config/migrations/`. It backs up
 every file a step can touch to `.backups/<timestamp>/`, and runs the steps in
 order up to `DATA_VERSION`. `odas upgrade` shows the plan; `odas upgrade --apply`
 writes.

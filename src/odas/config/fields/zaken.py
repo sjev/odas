@@ -6,8 +6,8 @@ from typing import Annotated
 
 from pydantic import BeforeValidator
 
-from odas.fields.base import _as_editable
-from odas.fields.basic import RefListField
+from odas.config.fields.base import _as_editable
+from odas.config.fields.basic import RefListField
 
 
 class ZakenField(RefListField):

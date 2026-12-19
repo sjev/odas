@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from test_overzicht import MARK, row_of
 
 from odas import zaak
-from odas.config import Config
+from odas.config.config import Config
 
 LATER = "2026-07-01"  # after every log entry in the example data
 
@@ -113,7 +113,7 @@ def test_the_indiener_does_not_see_the_flag(client: TestClient) -> None:
 def _start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, declared: bool) -> str:
     """Start the app on the shipped template, with or without its flag; return the log."""
     from odas.app import create_app
-    from odas.configload import CONFIG_TEMPLATE
+    from odas.config.configload import CONFIG_TEMPLATE
 
     config = yaml.safe_load(CONFIG_TEMPLATE.read_text(encoding="utf8"))
     if not declared:

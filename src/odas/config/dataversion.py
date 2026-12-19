@@ -20,7 +20,7 @@ import fcntl
 import logging
 from pathlib import Path
 
-from odas import appconfig, configload, migrations
+from odas.config import appconfig, configload, migrations
 
 DATA_VERSION = 13
 

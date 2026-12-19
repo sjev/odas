@@ -9,9 +9,7 @@ from urllib.parse import urlencode, urlsplit, urlunsplit
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse, Response
 
-from odas import appsecrets
-from odas.appconfig import demo
-from odas.appconfig import oidc as oidc_settings
+from odas import config
 from odas.auth import (
     COOKIE_NAME,
     NEXT_COOKIE_NAME,
@@ -22,7 +20,8 @@ from odas.auth import (
     set_session_cookies,
     verify_state_cookie,
 )
-from odas.config import Config
+from odas.config import Config, demo
+from odas.config import oidc as oidc_settings
 from odas.oidc import (
     build_auth_url,
     exchange_code,
@@ -117,7 +116,7 @@ async def auth_callback(
         tokens = await exchange_code(
             oidc["token_endpoint"],
             settings.client_id,
-            appsecrets.require("oidc_client_secret"),
+            config.require("oidc_client_secret"),
             code,
             settings.redirect_uri,
             code_verifier,

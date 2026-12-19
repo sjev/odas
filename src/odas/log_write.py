@@ -8,7 +8,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-from odas import clock, documents, schema, zaak
+from odas import config, documents, schema, zaak
 from odas.folder_store import write_text_atomic
 from odas.index_write import parse_raw, set_flag
 from odas.naming import _parse_date, _safe_filename, next_letter, slugify
@@ -49,7 +49,7 @@ def _write_log_dir(
     # person who typed it is the sender.
     if "van" in schema.log_fields() and not fm.get("van"):
         fm = {**fm, "van": author}
-    fm = {**fm, "aangemaakt": clock.stamp(at)}
+    fm = {**fm, "aangemaakt": config.stamp(at)}
     log_dir = folder / "log"
     log_dir.mkdir(exist_ok=True)
     text = schema.dump(fm, body, schema.log_fields())

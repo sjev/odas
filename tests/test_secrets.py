@@ -11,8 +11,8 @@ from conftest import LOG_FIELDS, write_config, write_secrets
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
-from odas import appsecrets
 from odas.cli import app as cli
+from odas.config import appsecrets
 
 
 def test_a_secret_is_read_from_the_data_dir(tmp_path: Path) -> None:

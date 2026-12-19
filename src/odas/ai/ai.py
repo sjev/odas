@@ -17,8 +17,8 @@ from __future__ import annotations
 
 import logging
 
-from odas import appconfig, appsecrets
-from odas.settings import AiSettings
+from odas import config
+from odas.config import AiSettings
 
 log = logging.getLogger(__name__)
 
@@ -45,11 +45,11 @@ Schrijf gewone zinnen: geen koppen, geen opsommingen."""
 
 def configured() -> bool:
     """Whether this data dir asks for summaries at all."""
-    return appconfig.ai() is not None
+    return config.ai() is not None
 
 
 def _settings() -> AiSettings:
-    settings = appconfig.ai()
+    settings = config.ai()
     if settings is None:
         raise ValueError("Deze data dir heeft geen ai-sectie in .app/config.yaml.")
     return settings
@@ -64,7 +64,7 @@ def ask(system: str, document: str, text: str) -> str:
 
     settings = _settings()
     client = openai.OpenAI(
-        api_key=appsecrets.require("ai_api_key"),
+        api_key=config.require("ai_api_key"),
         base_url=settings.base_url or None,
         timeout=float(settings.timeout),
     )

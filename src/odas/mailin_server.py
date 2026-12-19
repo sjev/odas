@@ -15,10 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from odas import mailin, naming, zaak
-from odas.appconfig import mailin as mailin_config
-from odas.config import Config
-from odas.logging import startup_banner
-from odas.settings import MailinSettings
+from odas.config import Config, MailinSettings, startup_banner
+from odas.config import mailin as mailin_config
 
 log = logging.getLogger(__name__)
 

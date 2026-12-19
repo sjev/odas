@@ -7,13 +7,14 @@ so the manual and the screen cannot drift apart.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 import markdown
 import nh3
 from markupsafe import Markup
 
-SOURCE = Path(__file__).resolve().parent / "builtin" / "handleiding.md"
+from odas import PACKAGE_DIR
+
+SOURCE = PACKAGE_DIR / "builtin" / "handleiding.md"
 
 
 def _render(source: str) -> Markup:

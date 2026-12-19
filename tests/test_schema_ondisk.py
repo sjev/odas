@@ -9,7 +9,7 @@ import yaml
 from conftest import VMS_ZAAK, use_config, use_example_data, write_config
 
 from odas import zaak, zaak_check, zaak_create
-from odas.appconfig import get_config
+from odas.config.appconfig import get_config
 
 
 def test_example_data_is_a_valid_data_dir_on_its_own(

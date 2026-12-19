@@ -20,7 +20,7 @@ from starlette.concurrency import run_in_threadpool
 
 from odas import (
     audit,
-    clock,
+    config,
     forms,
     log_reply,
     log_write,
@@ -31,7 +31,7 @@ from odas import (
     users,
     zaak,
 )
-from odas.appconfig import mailin_address
+from odas.config import mailin_address
 from odas.forms import read_uploads
 from odas.templating import templates
 from odas.zaak_view import zaak_context
@@ -232,7 +232,7 @@ async def handle_log_edit(
     locked = locked_keys(existing.frontmatter)
     fm = {**existing.frontmatter, **{k: v for k, v in velden.items() if k not in locked}}
     # Only a person's edit counts: a line the app adds itself changes no one's words.
-    fm["gewijzigd"] = clock.stamp()
+    fm["gewijzigd"] = config.stamp()
     docs, error = await read_uploads([f for f in documenten if f.filename])
 
     # The wire first, as on a new entry. A page that has gone stale may ask to

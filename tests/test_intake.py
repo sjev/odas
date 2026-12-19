@@ -255,7 +255,7 @@ def test_a_type_without_a_reply_token_never_gets_one(
     write_config(tmp_path, {"types": {"discussion": {}}, "fields": LOG_FIELDS})
 
     from odas.app import create_app
-    from odas.appconfig import get_config
+    from odas.config.appconfig import get_config
 
     get_config.cache_clear()
     with TestClient(create_app()) as c:

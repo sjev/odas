@@ -15,8 +15,14 @@ from datetime import datetime
 from typing import Any
 
 from odas import zaak, zaak_columns
-from odas.appconfig import all_types, default_type_name, type_fields, type_label
-from odas.fields import RefField, RefListField
+from odas.config import (
+    RefField,
+    RefListField,
+    all_types,
+    default_type_name,
+    type_fields,
+    type_label,
+)
 from odas.search import terms
 
 

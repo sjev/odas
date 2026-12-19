@@ -11,7 +11,7 @@ from pathlib import Path
 from fastapi import HTTPException, Request
 
 from odas import access, zaak
-from odas.appconfig import demo
+from odas.config import demo
 
 
 def require_team(request: Request) -> None:

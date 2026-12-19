@@ -6,7 +6,7 @@ never disagree. Before the first step writes, `backup()` copies every file a
 migration can touch into `.backups/<timestamp>/`. That is Markdown, YAML and the
 token files only, so the backup stays small.
 
-The app runs this at start (`odas.dataversion.ensure`). `odas upgrade` runs it by
+The app runs this at start (`odas.config.dataversion.ensure`). `odas upgrade` runs it by
 hand, dry by default. Only migrations that still have a volume to run against
 live here; a migration every deployment has run is deleted, and git history keeps
 it.
@@ -20,7 +20,7 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
-from odas.migrations import (
+from odas.config.migrations import (
     migrate_columns_to_org,
     migrate_experts_to_toegang,
     migrate_flag_unanswered,

@@ -11,8 +11,7 @@ from typing import Any
 
 import yaml
 
-from odas.appconfig import log_fields
-from odas.fields import Field, Option
+from odas.config import Field, Option, log_fields
 
 __all__ = [
     "Field",

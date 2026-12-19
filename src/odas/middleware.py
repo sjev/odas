@@ -12,14 +12,13 @@ from starlette.routing import Match
 from starlette.types import ASGIApp
 
 from odas import users
-from odas.appconfig import demo, intake_type
 from odas.auth import (
     COOKIE_NAME,
     PROFILE_COOKIE_NAME,
     read_profile_cookie,
     verify_session_token,
 )
-from odas.config import Config
+from odas.config import Config, demo, intake_type
 
 log = logging.getLogger(__name__)
 

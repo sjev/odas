@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pydantic import model_validator
 
-from odas.fields.base import Option
-from odas.fields.basic import EnumField
+from odas.config.fields.base import Option
+from odas.config.fields.basic import EnumField
 
 # The generic vocabulary, used when a config names `status` without listing values.
 DEFAULT_STATUS = (

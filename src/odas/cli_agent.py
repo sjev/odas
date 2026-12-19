@@ -13,7 +13,9 @@ from pathlib import Path
 
 import typer
 
-TEMPLATES = Path(__file__).resolve().parent / "builtin" / "agent"
+from odas import PACKAGE_DIR
+
+TEMPLATES = PACKAGE_DIR / "builtin" / "agent"
 # (what ships in the package, where it lands on the volume)
 FILES = (
     ("CLAUDE.md", Path("CLAUDE.md")),
@@ -49,14 +51,14 @@ def init(force: bool = typer.Option(False, help="Overwrite what is already there
 
 def _layout_line() -> str:
     """What the app wants, what the folder declares, and whether they agree."""
-    from odas import dataversion
-    from odas.configload import config_path
+    from odas import config
+    from odas.config import config_path
 
-    want = dataversion.DATA_VERSION
+    want = config.DATA_VERSION
     if not config_path().is_file():
         # No schema is not a stale volume: pointing the migration hint at it misleads.
         return f"{want} (app); this is not a data dir yet, run `odas init`"
-    have = dataversion.read_version()
+    have = config.read_version()
     if have == want:
         return f"{want}"
     return f"{want} (app) / {have or 'none'} (data) -- run `odas upgrade`"
@@ -77,9 +79,7 @@ def info() -> None:
     import os
 
     from odas import __version__
-    from odas.appsecrets import secrets_path
-    from odas.config import Config
-    from odas.configload import config_path
+    from odas.config import Config, config_path, secrets_path
 
     root = Config().root
     source = "ODAS_DATA_DIR" if os.getenv("ODAS_DATA_DIR") else "cwd"

@@ -247,7 +247,7 @@ def test_the_seed_declares_the_layout_this_app_wants(
 ) -> None:
     """A seed that shipped against an older layout would refuse to start."""
     use_demo_seed(tmp_path, monkeypatch)
-    from odas.dataversion import DATA_VERSION
+    from odas.config.dataversion import DATA_VERSION
 
     config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
 
@@ -326,7 +326,7 @@ def test_a_reset_asks_the_register_for_the_demo_wetten(
     monkeypatch.setattr("odas.demo_seed.fetch_wetten", lambda wetten_dir: calls.append(wetten_dir))
 
     from odas import cli_demo
-    from odas.appconfig import get_config
+    from odas.config.appconfig import get_config
 
     cli_demo.init()
     get_config.cache_clear()
@@ -364,7 +364,7 @@ def test_a_data_dir_that_declares_no_demo_still_asks_who_you_are(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The demo is a declaration in one file. Nothing about it reaches a live org."""
-    from odas.appconfig import demo
+    from odas.config.appconfig import demo
 
     assert demo() is None
 

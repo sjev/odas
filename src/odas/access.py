@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi import Request
 
 from odas import zaak
-from odas.fields import ZakenField
+from odas.config import ZakenField
 from odas.zaak import Zaak
 
 
@@ -77,7 +77,7 @@ def create_refusal(v: Viewer) -> str:
     team there, so without one a single stranger fills it with folders between
     resets. The two refusals are different facts, so they read differently.
     """
-    from odas.appconfig import demo
+    from odas.config import demo
 
     declared = demo()
     if declared is not None and len(zaak.list_ids()) >= declared.max_zaken:

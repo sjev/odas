@@ -11,8 +11,7 @@ from urllib.parse import urlencode
 
 from starlette.responses import Response
 
-from odas.appconfig import all_types, org, type_fields
-from odas.fields import Field
+from odas.config import Field, all_types, org, type_fields
 
 COOKIE = "columns"
 ALWAYS = ("id", "titel", "soort")  # the ref and the naam are on every row; soort is a filter

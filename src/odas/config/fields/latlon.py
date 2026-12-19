@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from odas.fields.base import Field
+from odas.config.fields.base import Field
 
 _AXIS = r"""(\d+(?:\.\d+)?)°\s*(?:(\d+(?:\.\d+)?)'\s*)?(?:(\d+(?:\.\d+)?)"\s*)?"""
 # Degrees, minutes, seconds as Google Maps copies them: 51°27'27.9"N 5°38'54.1"E

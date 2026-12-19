@@ -5,10 +5,8 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from odas import audit, clock, folder_store, schema, zaak
-from odas.appconfig import all_types, intake_type, type_fields, type_prefix
-from odas.config import Config
-from odas.fields import ReplyTokenField
+from odas import audit, config, folder_store, schema, zaak
+from odas.config import Config, ReplyTokenField, all_types, intake_type, type_fields, type_prefix
 from odas.folder_store import write_text_atomic
 from odas.naming import mint_ref, slugify
 
@@ -58,7 +56,7 @@ def create_zaak(
         soort=soort,
         titel=titel,
         status="nieuw",
-        aangemaakt=clock.stamp(),
+        aangemaakt=config.stamp(),
     )
 
     write_index(folder, fm, body, fields)
@@ -104,7 +102,7 @@ def create_minimal(titel: str, soort: str, by: str = "intaketeam") -> zaak.Zaak:
         soort=soort,
         titel=titel,
         status="nieuw" if "status" in fields else "",
-        aangemaakt=clock.stamp(),
+        aangemaakt=config.stamp(),
     )
     write_index(folder, fm, "", fields)
     mint_token(folder, fields)

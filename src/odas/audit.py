@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from odas import clock, folder_store, schema, zaak
+from odas import config, folder_store, schema, zaak
 from odas.config import Config
 from odas.folder_store import write_text_atomic
 
@@ -40,7 +40,7 @@ def write(folder: Path, text: str, by: str) -> None:
 
     A line in the trail is a change, so the record's `gewijzigd:` takes the same moment.
     """
-    now = clock.now()  # the trail is text a person reads, so it is on their clock
+    now = config.now()  # the trail is text a person reads, so it is on their clock
     with (folder / zaak.AUDIT_FILE).open("a", encoding="utf8") as f:
         f.write(f"{now:%Y-%m-%d %H:%M} [{by}] {text}\n")
     _stamp(folder, now)
@@ -55,7 +55,7 @@ def _stamp(folder: Path, at: datetime) -> None:
         z = zaak.load(folder)
     except yaml.YAMLError:
         return
-    fm = {**z.frontmatter, "gewijzigd": clock.stamp(at)}
+    fm = {**z.frontmatter, "gewijzigd": config.stamp(at)}
     write_text_atomic(index, schema.dump(fm, z.body, z.fields))
 
 

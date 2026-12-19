@@ -12,8 +12,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from odas import appconfig, clock, documents, zaak
-from odas.fields import Field, FlagField, LatLonField, ToegangField
+from odas import config, documents, zaak
+from odas.config import Field, FlagField, LatLonField, ToegangField
 
 # The heading names the case, and the rest is for the app, not about the case.
 SKIP_KEYS = {"id", "titel"}
@@ -33,7 +33,7 @@ def _shown(f: Field, key: str, fm: dict[str, str]) -> str:
 
 
 def _gegevens(z: zaak.Zaak) -> str:
-    rows = [f"- Soort: {appconfig.type_label(z.soort)}"]
+    rows = [f"- Soort: {config.type_label(z.soort)}"]
     for key, f in z.fields.items():
         if key in SKIP_KEYS or key == "soort" or isinstance(f, SKIP_KINDS):
             continue
@@ -49,7 +49,7 @@ def _entry(entry: zaak.LogEntry, docs: list[documents.Document]) -> str:
     lines = [f"### {moment} · {entry.direction} · {title}", ""]
     people = [
         f"{f.label}: {_shown(f, key, entry.frontmatter)}"
-        for key, f in appconfig.log_fields().items()
+        for key, f in config.log_fields().items()
         if f.type in ("email", "list[email]") and _shown(f, key, entry.frontmatter)
     ]
     if people:
@@ -67,7 +67,7 @@ def _entry(entry: zaak.LogEntry, docs: list[documents.Document]) -> str:
 def render(folder: Path) -> str:
     """The case text: reading key, then Gegevens, Samenvatting and Logboek."""
     z = zaak.load(folder)
-    org = appconfig.org().display_name
+    org = config.org().display_name
     by_entry = documents.by_entry(documents.documents_of(folder, z))
     entries = [_entry(e, by_entry.get(e.name, [])) for e in z.log_entries]
     return (
@@ -75,7 +75,7 @@ def render(folder: Path) -> str:
             [
                 f"# Zaak {z.ref}: {z.titel}",
                 "",
-                f"Export uit ODAS van {org}, {clock.now():%Y-%m-%d}.",
+                f"Export uit ODAS van {org}, {config.now():%Y-%m-%d}.",
                 "Opbouw: 1. Gegevens, 2. Samenvatting, 3. Logboek van oud naar nieuw.",
                 f"Richting in het logboek: IN = ontvangen door {org}, "
                 f"UIT = verstuurd door {org}, LOG = interne notitie van {org}.",

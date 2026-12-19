@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from odas.fields.base import Field
+from odas.config.fields.base import Field
 
 
 class UserField(Field):

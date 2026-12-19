@@ -22,7 +22,7 @@ TEAM_ROLE = "intake-team"  # the users.jsonl value that means "in the team group
 
 
 def _team_group() -> str:
-    from odas.appconfig import oidc
+    from odas.config.appconfig import oidc
 
     return oidc().group_team
 
@@ -133,9 +133,9 @@ def sync(users_file: Path, base: str, api_key: str, dry_run: bool) -> None:
 
 
 if __name__ == "__main__":
-    from odas import appsecrets
-    from odas.appconfig import oidc
-    from odas.config import Config
+    from odas.config import appsecrets
+    from odas.config.appconfig import oidc
+    from odas.config.config import Config
 
     dry = "--apply" not in sys.argv
     api_key = appsecrets.require("pocket_id_api_key")

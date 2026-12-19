@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 
 from odas import schema
-from odas.fields import EmailField, Field
+from odas.config import EmailField, Field
 
 TITEL = "titel"
 OMSCHRIJVING = "omschrijving"

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import typer
 
 if TYPE_CHECKING:
-    from odas.fields import Field
+    from odas.config import Field
 
 app = typer.Typer(help="Inspect and validate the data dir's schema.", no_args_is_help=True)
 
@@ -32,8 +32,7 @@ def _fixup_dumped_fields(
 def _resolved_yaml() -> str:
     import yaml
 
-    from odas.appconfig import get_config
-    from odas.typeregistry import BASE_TYPE_SPECS
+    from odas.config import BASE_TYPE_SPECS, get_config
 
     # sort_keys=False: declaration order is the field order, on disk and in the UI.
     # exclude_defaults: only what the config actually sets, so the output stays readable.
@@ -53,8 +52,7 @@ def _resolved_yaml() -> str:
 def config_show() -> None:
     """Print the configuration this data dir carries, as the app understands it."""
     from odas import __version__
-    from odas.configload import config_path
-    from odas.dataversion import DATA_VERSION
+    from odas.config import DATA_VERSION, config_path
 
     typer.echo(f"# app={__version__}, layout={DATA_VERSION}, config: {config_path()}")
     typer.echo(_resolved_yaml())
@@ -62,8 +60,7 @@ def config_show() -> None:
 
 def _missing_credentials() -> list[str]:
     """Credentials a configured feature needs but the data dir does not carry."""
-    from odas.appconfig import get_config
-    from odas.appsecrets import get_secrets
+    from odas.config import get_config, get_secrets
 
     config, secrets = get_config(), get_secrets()
     needed = {
@@ -78,8 +75,7 @@ def _missing_credentials() -> list[str]:
 @app.command("check")
 def config_check() -> None:
     """Validate the configuration without starting the server."""
-    from odas.appconfig import get_config
-    from odas.appsecrets import secrets_path
+    from odas.config import get_config, secrets_path
 
     get_config()
     missing = _missing_credentials()
@@ -97,13 +93,11 @@ def init(
     """Give a new data dir its schema and an empty secrets file."""
     import os
 
-    from odas import appsecrets
-    from odas.config import Config
-    from odas.configload import CONFIG_TEMPLATE
+    from odas.config import CONFIG_TEMPLATE, FILE_MODE, SECRETS_TEMPLATE, Config, secrets_path
 
-    config = Config()
-    config.ensure_dirs()
-    target = config.data_dir / "config.yaml"
+    cfg = Config()
+    cfg.ensure_dirs()
+    target = cfg.data_dir / "config.yaml"
     if target.exists() and not force:
         # The schema is what every zaak on disk is read through: never clobber it.
         typer.echo(f"{target} already exists; use --force to overwrite.")
@@ -114,10 +108,10 @@ def init(
 
     # Never covered by --force: a rerun that wiped a credential would take the
     # deployment down, and the schema is the only thing --force is about.
-    secrets = appsecrets.secrets_path()
+    secrets = secrets_path()
     if not secrets.exists():
-        secrets.write_text(appsecrets.SECRETS_TEMPLATE, encoding="utf8")
-        os.chmod(secrets, appsecrets.FILE_MODE)
+        secrets.write_text(SECRETS_TEMPLATE, encoding="utf8")
+        os.chmod(secrets, FILE_MODE)
         typer.echo(f"Written: {secrets}")
 
 
@@ -129,31 +123,30 @@ def upgrade(
     The app does this itself at start. Run it by hand to read the plan first, or
     against a volume whose container is not running.
     """
-    from odas import dataversion, migrations
-    from odas.configload import config_path
+    from odas import config
+    from odas.config import config_path
 
     data_dir = config_path().parent.parent
-    version = dataversion.read_version()
+    version = config.read_version()
     if version is None:
         typer.echo(f"{config_path()} declares no `version:`; see scripts/README.md.")
         raise typer.Exit(code=1)
-    migrations.run(data_dir, version, dataversion.DATA_VERSION, apply=apply)
+    config.run(data_dir, version, config.DATA_VERSION, apply=apply)
 
 
 def mail_test(to: str) -> None:
     """Send one test message, to prove the transport from the machine that runs it."""
     from odas import mail
-    from odas.appconfig import smtp
-    from odas.logging import setup_logging
+    from odas.config import setup_logging, smtp
 
     setup_logging("app")  # the stack trace belongs in the log; the terminal gets the reason
 
-    config = smtp()
-    if not config.host:
+    settings = smtp()
+    if not settings.host:
         typer.echo("No transport: smtp.host is empty, so nothing is sent.")
         raise typer.Exit(code=1)
 
-    where = f"{config.host}:{config.port}"
+    where = f"{settings.host}:{settings.port}"
     body = f"This is a test message from ODAS. Transport: {where}."
     try:
         mail.send([to], "ODAS test", body)

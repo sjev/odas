@@ -14,8 +14,8 @@ from email.policy import default as email_policy
 from email.utils import getaddresses, parseaddr
 from pathlib import Path
 
-from odas import audit, clock, htmltext, log_write, mailin_forward, quotes, schema, users, zaak
-from odas.appconfig import smtp
+from odas import audit, config, htmltext, log_write, mailin_forward, quotes, schema, users, zaak
+from odas.config import smtp
 
 log = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ def _named(msg: EmailMessage, header: str) -> set[str]:
 
 def _day(at: datetime | None) -> str:
     """The day of a moment on the clock of the org. No moment gives none: today, then."""
-    return clock.local(at).date().isoformat() if at else ""
+    return config.local(at).date().isoformat() if at else ""
 
 
 def body_text(msg: EmailMessage) -> str:

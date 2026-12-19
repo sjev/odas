@@ -11,8 +11,8 @@ from pathlib import Path
 
 from fastapi import Request
 
-from odas import access, ai, appconfig, documents, handleiding, log_reply, schema, users, zaak
-from odas.fields import ToegangField, ZakenField, declared_key
+from odas import access, ai, config, documents, handleiding, log_reply, schema, users, zaak
+from odas.config import ToegangField, ZakenField, declared_key
 
 __all__ = [
     "chosen_ref",
@@ -107,13 +107,13 @@ def mail_footer(ref: str, inzien_url: str, gebruiker: str) -> str:
 
     The writer signs it, so the name is the reader's own, not the organisation's.
     """
-    text = appconfig.smtp().footer
+    text = config.smtp().footer
     if not text:
         return ""
     return text.format(
         ref=ref,
         inzien_url=inzien_url,
-        zaak_adres=appconfig.mailin_address(ref),
+        zaak_adres=config.mailin_address(ref),
         gebruiker=gebruiker,
     )
 
@@ -138,7 +138,7 @@ def zaak_context(
         "base_url": f"/inzien-{token}" if public else f"/zaken/{z.ref}",
         "inzien_url": f"{base}/inzien-{token}" if token else "",
         # Bcc it when sending, forward an incoming letter to it. One address.
-        "mail_adres": "" if public else appconfig.mailin_address(z.ref),
+        "mail_adres": "" if public else config.mailin_address(z.ref),
         # The manual's own words, beside the address, because Cc and Bcc get mixed up.
         "mail_help": handleiding.section("Zelf verstuurde of ontvangen e-mail"),
         "readonly": public,

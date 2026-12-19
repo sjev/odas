@@ -17,7 +17,7 @@ import mimetypes
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, getaddresses, make_msgid, parseaddr
 
-from odas.appconfig import smtp
+from odas.config import smtp
 from odas.mail_transport import MailError, deliver
 
 # `MailError` is raised by the transport and caught by every caller of `send`,

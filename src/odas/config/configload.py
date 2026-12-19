@@ -16,7 +16,9 @@ from typing import Any
 
 import yaml
 
-CONFIG_TEMPLATE = Path(__file__).resolve().parent / "builtin" / "generic.yaml"
+from odas import PACKAGE_DIR
+
+CONFIG_TEMPLATE = PACKAGE_DIR / "builtin" / "generic.yaml"
 SITE_FILE = ".app/config.yaml"
 
 MISSING_HINT = (

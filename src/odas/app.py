@@ -3,18 +3,23 @@
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
-from odas.appconfig import all_types, get_config, intake_type
-from odas.config import Config
-from odas.dataversion import ensure
-from odas.fields import FlagField
-from odas.logging import setup_logging, startup_banner
+from odas import PACKAGE_DIR
+from odas.config import (
+    Config,
+    FlagField,
+    all_types,
+    ensure,
+    get_config,
+    intake_type,
+    setup_logging,
+    startup_banner,
+)
 from odas.middleware import AuthMiddleware
 from odas.routes_admin import router as admin_router
 from odas.routes_api import router as api_router
@@ -30,7 +35,7 @@ from odas.routes_zaak import router as zaak_router
 from odas.routes_zaak_edit import router as zaak_edit_router
 from odas.upload_log import UploadLogMiddleware
 
-_BASE_DIR = Path(__file__).resolve().parent
+_BASE_DIR = PACKAGE_DIR
 log = logging.getLogger(__name__)
 
 

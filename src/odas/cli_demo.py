@@ -17,9 +17,9 @@ from pathlib import Path
 
 import typer
 
-from odas import demo_seed
+from odas import PACKAGE_DIR, demo_seed
 
-SEED = Path(__file__).resolve().parent / "builtin" / "demo"
+SEED = PACKAGE_DIR / "builtin" / "demo"
 
 app = typer.Typer(help="Seed and reset the public demonstration.", no_args_is_help=True)
 
@@ -68,8 +68,7 @@ def _rebuild_zaken(target: Path) -> None:
     live data dir is never half-written. Safe only because `odas demo reset`
     always runs as its own process, never inside the running web server.
     """
-    from odas.appconfig import get_config
-    from odas.config import Config
+    from odas.config import Config, get_config
 
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
@@ -109,8 +108,7 @@ def init(
     force: bool = typer.Option(False, help="Overwrite the existing schema."),
 ) -> None:
     """Give this data dir the demo's schema, then seed it. Run once, at deploy."""
-    from odas.appconfig import get_config
-    from odas.config import Config
+    from odas.config import Config, get_config
 
     config = Config()
     config.ensure_dirs()

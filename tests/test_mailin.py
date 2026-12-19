@@ -680,7 +680,7 @@ def test_a_reply_that_quotes_an_earlier_message_is_not_a_forward(capture: Module
 def test_the_zaak_page_shows_the_one_address_the_daemon_accepts(client: TestClient) -> None:
     """One helper builds it and the daemon parses it, so they cannot drift."""
     from odas import mailin
-    from odas.appconfig import mailin_address
+    from odas.config.appconfig import mailin_address
 
     page = client.get(f"/zaken/{LEEG}").text
     address = mailin_address(LEEG)
@@ -801,8 +801,8 @@ def _free_port() -> int:
 @contextmanager
 def _daemon(capture: ModuleType) -> Iterator[int]:
     """Start the real listener. Yields the port a sending server connects to."""
-    from odas.appconfig import mailin
-    from odas.settings import MailinSettings
+    from odas.config.appconfig import mailin
+    from odas.config.settings import MailinSettings
 
     config = MailinSettings(domains=mailin().domains, port=_free_port())
     controller = _shell(capture).listener(config)
@@ -869,7 +869,7 @@ def test_a_sender_that_cannot_encrypt_is_still_served(capture: ModuleType) -> No
 def test_the_mail_log_marks_where_the_daemon_starts(capture: ModuleType, tmp_path: Path) -> None:
     """An operator reads mail.log and sees the release, the port and the domains served."""
     from odas import __version__
-    from odas.logging import setup_logging
+    from odas.config.logging import setup_logging
 
     setup_logging("mail")
     with _daemon(capture) as port:

@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
-from odas.appconfig import get_config
+from odas.config.appconfig import get_config
 
 
 def zone() -> ZoneInfo:

@@ -15,7 +15,7 @@ from pathlib import Path
 def set_body(folder: Path, body: str) -> None:
     """Replace the body, keeping the frontmatter the writers already canonicalised."""
     from odas import zaak, zaak_create
-    from odas.appconfig import type_fields
+    from odas.config import type_fields
 
     z = zaak.load(folder)
     zaak_create.write_index(folder, z.frontmatter, body, type_fields(z.soort))
