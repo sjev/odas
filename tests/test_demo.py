@@ -338,14 +338,16 @@ def test_a_law_already_on_disk_is_not_fetched_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A reset refreshes no law that is already there. It fetches only the missing one."""
-    from odas import demo_seed, wetten
+    from odas import demo_seed, wetten, wetten_fetch
 
     fake_fetch_wetten(tmp_path)  # writes wetten/woo, nothing else
     asked: list[str] = []
 
-    def fake_add(root: Path, bwb_id: str, slug: str) -> wetten.Law:
+    def fake_add(root: Path, bwb_id: str, slug: str) -> wetten_fetch.Law:
         asked.append(slug)
-        law = wetten.Law(bwb_id, "Algemene wet bestuursrecht", "Awb", "1994-01-01", "fake://tests")
+        law = wetten_fetch.Law(
+            bwb_id, "Algemene wet bestuursrecht", "Awb", "1994-01-01", "fake://tests"
+        )
         wetten.write(root, slug, law)
         return law
 

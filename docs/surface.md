@@ -2034,7 +2034,28 @@ def get_by(request: Request) -> str: ...
 
 ## odas/wetten.py
 
-Local law text: fetched from the government's own register (the Basiswettenbestand) and split into one file per article.
+Write, update and list the laws a data dir tracks: one file per article.
+
+```python
+def slug_artikel(nr: str) -> str:
+    """`3.3` -> `artikel_3-3`; Awb's `1:3` -> `artikel_1-3`."""
+
+def write(root: Path, slug: str, law: Law) -> None:
+    """Write `_wet.md` and one `artikel_*.md` per article, overwriting the law's subfolder. Idempotent: the same toestand in always produces the same files."""
+
+def add(root: Path, bwb_id: str, slug: str) -> Law:
+    """Fetch a law by its BWB-ID and write it under `root/<slug>/`."""
+
+def update(root: Path, slug: str) -> Law:
+    """Refetch a tracked law, using the `bwb_id` its own `_wet.md` already carries."""
+
+def tracked(root: Path) -> list[dict[str, str]]:
+    """One row per tracked law: slug, plus its own `_wet.md` frontmatter."""
+```
+
+## odas/wetten_fetch.py
+
+Fetch a law from the government's register (the Basiswettenbestand) and split it into articles. Only this module knows the register's search API and XML.
 
 ```python
 @dataclass
@@ -2056,21 +2077,6 @@ class Law:
 
 def fetch(bwb_id: str) -> Law:
     """The law currently in force, split into its articles."""
-
-def slug_artikel(nr: str) -> str:
-    """`3.3` -> `artikel_3-3`; Awb's `1:3` -> `artikel_1-3`."""
-
-def write(root: Path, slug: str, law: Law) -> None:
-    """Write `_wet.md` and one `artikel_*.md` per article, overwriting the law's subfolder. Idempotent: the same toestand in always produces the same files."""
-
-def add(root: Path, bwb_id: str, slug: str) -> Law:
-    """Fetch a law by its BWB-ID and write it under `root/<slug>/`."""
-
-def update(root: Path, slug: str) -> Law:
-    """Refetch a tracked law, using the `bwb_id` its own `_wet.md` already carries."""
-
-def tracked(root: Path) -> list[dict[str, str]]:
-    """One row per tracked law: slug, plus its own `_wet.md` frontmatter."""
 ```
 
 ## odas/wetten_read.py

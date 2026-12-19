@@ -247,7 +247,8 @@ def solo_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Tes
 
 def fake_fetch_wetten(wetten_dir: Path) -> None:
     """Stand in for `demo_seed.fetch_wetten`: no network, the same shape on disk."""
-    from odas.wetten import Article, Law, write
+    from odas.wetten import write
+    from odas.wetten_fetch import Article, Law
 
     law = Law(
         bwb_id="BWBR0045754",

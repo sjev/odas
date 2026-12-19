@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from odas import schema, wetten
+from odas import schema, wetten, wetten_fetch
 from odas.cli import app
 
 FIXTURES = Path(__file__).parent / "data" / "wetten_fixtures"
@@ -31,12 +31,12 @@ class _FakeResponse:
 
 
 def _fake_get(monkeypatch: pytest.MonkeyPatch) -> None:
-    responses = {wetten.SRU_URL: SRU_RESPONSE, TOESTAND_URL: WOO_TOESTAND}
+    responses = {wetten_fetch.SRU_URL: SRU_RESPONSE, TOESTAND_URL: WOO_TOESTAND}
 
     def get(url: str, **kwargs: object) -> _FakeResponse:
         return _FakeResponse(responses[url])
 
-    monkeypatch.setattr("odas.wetten.httpx.get", get)
+    monkeypatch.setattr("odas.wetten_fetch.httpx.get", get)
 
 
 def test_fetching_a_law_writes_its_table_of_contents_and_one_article(
@@ -68,7 +68,7 @@ def test_fetching_a_law_writes_its_table_of_contents_and_one_article(
 
 
 def test_an_article_with_lid_numbers_each_lid_and_its_own_lettered_list() -> None:
-    _, articles = wetten._parse_toestand(WOO_TOESTAND)
+    _, articles = wetten_fetch._parse_toestand(WOO_TOESTAND)
 
     reikwijdte = next(a for a in articles if a.nr == "2.2")
 
@@ -78,7 +78,7 @@ def test_an_article_with_lid_numbers_each_lid_and_its_own_lettered_list() -> Non
 
 
 def test_an_article_without_lid_renders_its_unmarked_list_with_dashes() -> None:
-    _, articles = wetten._parse_toestand(WOO_TOESTAND)
+    _, articles = wetten_fetch._parse_toestand(WOO_TOESTAND)
 
     begripsbepalingen = next(a for a in articles if a.nr == "2.1")
 
@@ -91,7 +91,7 @@ def test_an_article_without_lid_renders_its_unmarked_list_with_dashes() -> None:
 def test_a_list_inside_a_list_item_keeps_its_items_indented_below_it() -> None:
     """A jurist reads the cases of Omgevingswet 16.15a onder b, not only the
     line that announces them."""
-    _, articles = wetten._parse_toestand(NESTED_LIST_TOESTAND)
+    _, articles = wetten_fetch._parse_toestand(NESTED_LIST_TOESTAND)
 
     assert articles[0].text == (
         "Op grond van artikel 16.15, eerste lid, worden in ieder geval als adviseur aangewezen:\n"
@@ -105,7 +105,7 @@ def test_a_list_inside_a_list_item_keeps_its_items_indented_below_it() -> None:
 
 
 def test_a_nested_list_inside_a_lid_keeps_the_lid_number_on_its_first_line_only() -> None:
-    _, articles = wetten._parse_toestand(NESTED_LIST_TOESTAND)
+    _, articles = wetten_fetch._parse_toestand(NESTED_LIST_TOESTAND)
 
     artikel = next(a for a in articles if a.nr == "16.7")
 
@@ -117,7 +117,7 @@ def test_a_nested_list_inside_a_lid_keeps_the_lid_number_on_its_first_line_only(
 
 
 def test_the_words_after_a_nested_list_stay_with_the_item_they_close() -> None:
-    _, articles = wetten._parse_toestand(NESTED_LIST_TOESTAND)
+    _, articles = wetten_fetch._parse_toestand(NESTED_LIST_TOESTAND)
 
     artikel = next(a for a in articles if a.nr == "16.7")
 
@@ -127,7 +127,7 @@ def test_the_words_after_a_nested_list_stay_with_the_item_they_close() -> None:
 
 
 def test_an_unnumbered_item_with_a_list_of_its_own_nests_three_levels_deep() -> None:
-    _, articles = wetten._parse_toestand(NESTED_LIST_TOESTAND)
+    _, articles = wetten_fetch._parse_toestand(NESTED_LIST_TOESTAND)
 
     artikel = next(a for a in articles if a.nr == "2.18")
 
@@ -140,7 +140,7 @@ def test_an_unnumbered_item_with_a_list_of_its_own_nests_three_levels_deep() -> 
 
 
 def test_an_article_title_keeps_the_law_that_its_reference_names() -> None:
-    _, articles = wetten._parse_toestand(WOO_TOESTAND)
+    _, articles = wetten_fetch._parse_toestand(WOO_TOESTAND)
 
     intrekking = next(a for a in articles if a.nr == "10.1")
 
@@ -183,7 +183,7 @@ def test_a_repealed_article_is_kept_because_that_is_what_it_says_today(
 
 
 def test_an_article_with_two_variants_keeps_the_order_the_law_is_written_in() -> None:
-    _, articles = wetten._parse_toestand(WOO_TOESTAND)
+    _, articles = wetten_fetch._parse_toestand(WOO_TOESTAND)
 
     elektronisch = next(a for a in articles if a.nr == "10.3")
 
@@ -198,7 +198,7 @@ def test_an_article_with_two_variants_keeps_the_order_the_law_is_written_in() ->
 
 
 def test_the_short_title_of_a_law_leaves_out_the_registers_own_bookkeeping() -> None:
-    short_title, _ = wetten._parse_toestand(WOO_TOESTAND)
+    short_title, _ = wetten_fetch._parse_toestand(WOO_TOESTAND)
 
     assert short_title == "Wet open overheid"  # the <citeertitel> also carries <meta-data>
 
@@ -215,7 +215,7 @@ def test_a_table_of_contents_gives_one_line_per_article(
 
 
 def test_an_article_nested_in_a_paragraaf_still_belongs_to_its_hoofdstuk() -> None:
-    _, articles = wetten._parse_toestand(PARAGRAAF_TOESTAND)
+    _, articles = wetten_fetch._parse_toestand(PARAGRAAF_TOESTAND)
 
     assert [a.nr for a in articles] == ["3.1", "3.2"]
     assert articles[0].hoofdstuk == "3. Bezwaar en beroep"
@@ -226,8 +226,8 @@ def test_an_article_nested_in_a_paragraaf_still_belongs_to_its_hoofdstuk() -> No
 
 
 def test_the_table_of_contents_names_the_section_an_article_sits_under(tmp_path: Path) -> None:
-    short_title, articles = wetten._parse_toestand(PARAGRAAF_TOESTAND)
-    law = wetten.Law(
+    short_title, articles = wetten_fetch._parse_toestand(PARAGRAAF_TOESTAND)
+    law = wetten_fetch.Law(
         bwb_id="BWBR9999999",
         title="Voorbeeldwet",
         short_title=short_title,
@@ -264,10 +264,10 @@ def test_a_law_with_no_toestand_currently_in_force_refuses_to_guess(
     def get(url: str, **kwargs: object) -> _FakeResponse:
         return _FakeResponse(SRU_RESPONSE_NO_CURRENT)
 
-    monkeypatch.setattr("odas.wetten.httpx.get", get)
+    monkeypatch.setattr("odas.wetten_fetch.httpx.get", get)
 
     with pytest.raises(LookupError, match="BWBR0045754"):
-        wetten.fetch("BWBR0045754")
+        wetten_fetch.fetch("BWBR0045754")
 
 
 def test_updating_a_law_that_was_never_added_is_refused(tmp_path: Path) -> None:
