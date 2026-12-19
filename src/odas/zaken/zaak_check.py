@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import yaml
 
-from odas.config import default_type_name, type_fields
+from odas.config import Field, default_type_name, type_fields, log_fields
 from odas.zaken import schema
 from odas.zaken.zaak import ENTRY_GRAMMAR, list_folders, parse_entry_name
 
@@ -18,7 +18,7 @@ class ZaakProblem:
     message: str  # Dutch error
 
 
-def _check_text(text: str, fields: dict[str, schema.Field] | None = None) -> str | None:
+def _check_text(text: str, fields: dict[str, Field] | None = None) -> str | None:
     """Parse + validate frontmatter; return a Dutch error message, or None if valid.
 
     `fields=None` resolves them from the record's own `soort:` -- what an index.md
@@ -75,7 +75,7 @@ def check_all() -> list[ZaakProblem]:
             entry = p if p.is_file() else p / "index.md"
             if entry.is_file() and (
                 msg := _check_text(
-                    entry.read_text(encoding="utf8", errors="replace"), schema.log_fields()
+                    entry.read_text(encoding="utf8", errors="replace"), log_fields()
                 )
             ):
                 problems.append(ZaakProblem(zid, f"{zid}/log/{p.name}", msg))

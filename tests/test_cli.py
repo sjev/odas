@@ -542,9 +542,10 @@ Mag ik vandaag van u vernemen?
 
 def _quoted_entry() -> str:
     """The entry as a writer would put it on disk: frontmatter dumped, never typed."""
+    from odas.config import log_fields
     from odas.zaken import schema
 
-    fields = schema.log_fields()
+    fields = log_fields()
     fm = {"onderwerp": "RE: Antwoord op het verzoek", "van": "m.dekker@veenwacht.example.nl"}
     return schema.dump({k: v for k, v in fm.items() if k in fields}, QUOTED_BODY, fields)
 

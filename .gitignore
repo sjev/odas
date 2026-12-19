@@ -8,6 +8,8 @@ temp/
 # live (`demo_seed.py`), never committed, so they need no line here.
 zaken/
 !tests/data/*/zaken/
+# The source package of the same name is code, not case documents.
+!src/odas/zaken/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

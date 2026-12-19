@@ -15,7 +15,7 @@ import logging
 from email.message import EmailMessage
 from pathlib import Path
 
-from odas import access, zaken
+from odas import access, config, zaken
 from odas.mail import mailin_store
 
 log = logging.getLogger(__name__)
@@ -29,7 +29,7 @@ def message_fields(msg: EmailMessage) -> dict[str, str]:
         "cc": str(msg["Cc"] or ""),
         "message_id": str(msg["Message-ID"] or ""),
     }
-    declared = zaken.log_fields()
+    declared = config.log_fields()
     return {k: v for k, v in values.items() if k in declared}
 
 
@@ -55,7 +55,7 @@ def file_sent(
 ) -> Path:
     """Write the sent message as one log entry, with `bericht.eml` beside it."""
     values = message_fields(msg)
-    content = zaken.dump(values, body, zaken.log_fields())
+    content = zaken.dump(values, body, config.log_fields())
     entry = zaken.create_log_entry(
         folder,
         direction,

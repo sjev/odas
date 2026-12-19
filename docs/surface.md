@@ -391,37 +391,6 @@ class Document:
     bezig: bool
     fout: str
 
-class Field(BaseModel):
-    """One frontmatter field: how it serializes, validates, and renders."""
-    model_config = ...
-    label: str
-    hint: str
-    group: str
-    required: bool
-    public_required: bool
-    public: bool
-    editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
-    options: Annotated[list[Option], BeforeValidator(_as_options)]
-    type: ClassVar[str]
-    widget: ClassVar[str]
-    multi: ClassVar[bool]
-    extra_keys: ClassVar[tuple[str, ...]]
-    overview: ClassVar[bool]
-    ondisk: ClassVar[bool]
-    def required_for(self, role: str) -> bool:
-        """Whether a form shown to `role` may be submitted with this field empty."""
-    @property
-    def values(self) -> list[str]: ...
-    def disk_keys(self, key: str) -> tuple[str, ...]: ...
-    def comment(self, key: str) -> str:
-        """The inline `# ...` hint written next to this disk key."""
-    def check(self, key: str, fm: dict[str, str]) -> None: ...
-    def cell(self, zaak: object, key: str) -> str:
-        """The closed overview row's value. Any kind may be a column, so read the key."""
-    def sort_key(self, key: str, fm: dict[str, str]) -> tuple[int, Any]:
-        """Where this field puts a zaak in an order. A zaak with no value comes last."""
-    def initial(self) -> str: ...
-
 @dataclass
 class LogEntry:
     """One log/ entry: a document in/out or an internal note."""
@@ -452,7 +421,7 @@ class Zaak:
     error: str | None
     token: str
     @property
-    def fields(self) -> dict[str, schema.Field]:
+    def fields(self) -> dict[str, config.Field]:
         """The field declaration of this zaak's soort."""
     @property
     def titel(self) -> str:
@@ -545,8 +514,6 @@ def load(folder: Path) -> Zaak:
 def load_safe(folder: Path) -> Zaak:
     """Like load(), but never raises: a malformed zaak comes back with .error set."""
 
-def log_fields() -> dict[str, Field]: ...
-
 def looks_like_ref(text: str) -> bool:
     """Whether a string has the shape `mint` gives, so a typo is told from a port scan."""
 
@@ -625,7 +592,7 @@ def validate(fm: dict[str, str], fields: dict[str, Field]) -> None:
 def write(folder: Path, text: str, by: str) -> None:
     """Append one timestamped, human-readable line to audit.log (best-effort)."""
 
-def write_index(folder: Path, fm: dict[str, str], body: str, fields: dict[str, schema.Field]) -> None:
+def write_index(folder: Path, fm: dict[str, str], body: str, fields: dict[str, config.Field]) -> None:
     """Atomically write canonical frontmatter (all schema fields) + body."""
 
 def write_log_entry(folder: Path, direction: str, onderwerp: str, body: str, aan: str, attachments: list[tuple[str, bytes]] | None, by: str, datum: str | None, author: str) -> Path:

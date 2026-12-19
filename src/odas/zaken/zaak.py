@@ -89,7 +89,7 @@ class Zaak:
     token: str = ""  # the capability behind /inzien-<token>; "" for a type without one
 
     @property
-    def fields(self) -> dict[str, schema.Field]:
+    def fields(self) -> dict[str, config.Field]:
         """The field declaration of this zaak's soort."""
         return type_fields(self.soort)
 
@@ -98,7 +98,7 @@ class Zaak:
         """Display name. The folder slug is frozen at creation, so this is the rename."""
         return self.frontmatter.get("titel") or self.ref
 
-    def _value_of(self, kind: type[schema.Field]) -> str:
+    def _value_of(self, kind: type[config.Field]) -> str:
         """This zaak's value for the field of that kind; "" for a type without one.
 
         `declared_key` returns "", which is never a frontmatter key, so a type

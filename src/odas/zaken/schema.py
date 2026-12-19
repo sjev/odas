@@ -11,14 +11,11 @@ from typing import Any
 
 import yaml
 
-from odas.config import Field, Option, log_fields
+from odas.config import Field
 
 __all__ = [
-    "Field",
-    "Option",
     "dump",
     "frontmatter",
-    "log_fields",
     "parse",
     "parse_or_raw",
     "undeclared",

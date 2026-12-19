@@ -9,7 +9,7 @@ from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from odas import access, zaken
-from odas.config import public_fields
+from odas.config import Field, public_fields
 from odas.web.core.forms import read_uploads
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import token_folder
@@ -19,7 +19,7 @@ from odas.web.zaken.zaak_view import public_view, zaak_context
 router = APIRouter()
 
 
-def _indiener_fields(folder: Path) -> dict[str, zaken.Field]:
+def _indiener_fields(folder: Path) -> dict[str, Field]:
     """The fields the indiener may edit. One rule, shared with the intake form."""
     return public_fields(zaken.load_safe(folder).soort)
 

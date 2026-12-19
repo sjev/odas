@@ -165,7 +165,7 @@ def file_message(folder: Path, direction: str, raw: bytes) -> Path | None:
 
     # Only what this data dir declares: writing more would put keys on disk that
     # its own schema calls unknown.
-    declared = zaken.log_fields()
+    declared = config.log_fields()
     fm = {k: v for k, v in values.items() if k in declared}
     content = zaken.dump(fm, body, declared)
     # The forwarder is the one who delivered it, so the trail names them, not the

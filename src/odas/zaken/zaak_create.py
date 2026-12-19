@@ -15,20 +15,20 @@ log = logging.getLogger(__name__)
 
 
 def write_index(
-    folder: Path, fm: dict[str, str], body: str, fields: dict[str, schema.Field]
+    folder: Path, fm: dict[str, str], body: str, fields: dict[str, config.Field]
 ) -> None:
     """Atomically write canonical frontmatter (all schema fields) + body."""
     write_text_atomic(folder / "index.md", schema.dump(fm, body, fields))
 
 
-def initial_fm(fields: dict[str, schema.Field], **values: str) -> dict[str, str]:
+def initial_fm(fields: dict[str, config.Field], **values: str) -> dict[str, str]:
     """Frontmatter for a new record: each field's `initial()`, then the given values."""
     fm = {k: f.initial() for key, f in fields.items() for k in f.disk_keys(key)}
     fm.update(values)
     return fm
 
 
-def mint_token(folder: Path, fields: dict[str, schema.Field]) -> None:
+def mint_token(folder: Path, fields: dict[str, config.Field]) -> None:
     """Give a shareable type its capability, beside the record and not inside it."""
     if any(isinstance(f, ReplyTokenField) for f in fields.values()):
         folder_store.write_token(folder, ReplyTokenField.mint())

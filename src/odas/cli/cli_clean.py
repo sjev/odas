@@ -16,7 +16,7 @@ from pathlib import Path
 
 import typer
 
-from odas import mail, zaken
+from odas import config, mail, zaken
 from odas.mail import RAW_NAME
 from odas.zaken import parse_raw
 
@@ -69,7 +69,7 @@ def clean_log(
             typer.echo(f"\n{here}  log/{entry.name}  ({removed} lines)")
             if write:
                 new_body = mail.strip_quote(body)[0]
-                content = zaken.dump(fm, new_body, zaken.log_fields())
+                content = zaken.dump(fm, new_body, config.log_fields())
                 zaken.update_log_entry(folder, entry.name, content)
                 zaken.write(folder, f"citaat ingekort: {entry.name}", by="clean-log")
             else:

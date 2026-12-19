@@ -128,7 +128,7 @@ async def handle_log_create(
     send: bool = False,
 ) -> Response:
     """Make one log entry. A refused save comes back on the zaak page it was typed on."""
-    content = zaken.dump(velden, body, fields=zaken.log_fields())
+    content = zaken.dump(velden, body, fields=config.log_fields())
     docs, error = await read_uploads([f for f in documenten if f.filename])
 
     # The wire first: an entry that claims it went out when it did not is the one
@@ -242,7 +242,7 @@ async def handle_log_edit(
         fm = {**fm, **mail.message_fields(msg)}
         docs = [mail.proof(msg), *docs]
 
-    content = zaken.dump(fm, body, fields=zaken.log_fields())
+    content = zaken.dump(fm, body, fields=config.log_fields())
     if not error:
         try:
             await run_in_threadpool(

@@ -48,12 +48,12 @@ def _write_log_dir(
     """
     # A message brings its own sender; an entry a person types has none, so the
     # person who typed it is the sender.
-    if "van" in schema.log_fields() and not fm.get("van"):
+    if "van" in config.log_fields() and not fm.get("van"):
         fm = {**fm, "van": author}
     fm = {**fm, "aangemaakt": config.stamp(at)}
     log_dir = folder / "log"
     log_dir.mkdir(exist_ok=True)
-    text = schema.dump(fm, body, schema.log_fields())
+    text = schema.dump(fm, body, config.log_fields())
     # Handlers write from worker threads: a name stays free until it is on disk,
     # so two entries made at once could take the same one.
     with _naming:
@@ -103,7 +103,7 @@ def write_log_entry(
     """
     # A data dir that never sends mail declares no `aan`, so writing one would put
     # a key on disk that its own schema calls unknown.
-    declared = schema.log_fields()
+    declared = config.log_fields()
     fm = {k: v for k, v in (("onderwerp", onderwerp), ("aan", aan)) if k in declared}
     name_date = _parse_date(datum or "")
     entry = _write_log_dir(
@@ -127,7 +127,7 @@ def create_log_entry(
     """Write a log/ entry from a raw frontmatter+body editor (inline add form).
 
     Date and direction live in the name, so both come in as separate controls.
-    Validates against `schema.log_fields()`, derives the slug from `onderwerp`. Raises
+    Validates against `config.log_fields()`, derives the slug from `onderwerp`. Raises
     `ValueError` (Dutch) on bad input. `author` is the sender when the entry names
     none: see `_write_log_dir`.
     """
@@ -135,7 +135,7 @@ def create_log_entry(
         raise ValueError(f"Ongeldige richting: {direction}.")
     name_date = _parse_date(datum)
     fm, body = parse_raw(raw_text)
-    schema.validate(fm, schema.log_fields())
+    schema.validate(fm, config.log_fields())
     slug = slugify(fm.get("onderwerp", ""))
     entry = _write_log_dir(folder, name_date, direction, slug, fm, body, attachments, at, author)
     _flag(folder, direction, by)
@@ -197,10 +197,10 @@ def update_log_entry(
     if direction and direction not in zaak.DIRECTIONS:
         raise ValueError(f"Ongeldige richting: {direction}.")
     fm, body = parse_raw(raw_text)
-    schema.validate(fm, schema.log_fields())
+    schema.validate(fm, config.log_fields())
     if attachments:
         index = _promote(index)
-    write_text_atomic(index, schema.dump(fm, body, schema.log_fields()))
+    write_text_atomic(index, schema.dump(fm, body, config.log_fields()))
 
     entry_dir = index.parent
     if entry_dir.name == "log":  # still flat: nothing to remove, nothing was added

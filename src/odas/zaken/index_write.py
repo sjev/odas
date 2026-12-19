@@ -13,6 +13,7 @@ from pathlib import Path
 import yaml
 
 from odas.config import (
+    Field,
     FlagField,
     StatusField,
     declared_key,
@@ -36,7 +37,7 @@ def parse_raw(raw_text: str) -> tuple[dict[str, str], str]:
         raise ValueError(f"Ongeldige frontmatter: {e}") from e
 
 
-def _label(fields: dict[str, schema.Field], key: str) -> str:
+def _label(fields: dict[str, Field], key: str) -> str:
     """The UI label for a disk key, which may be one of a field's extra_keys."""
     f = field_for_key(fields, key)
     return f.label if f else key
