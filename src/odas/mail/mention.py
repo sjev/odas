@@ -1,7 +1,8 @@
 """A log entry names a person with `@First.Last`, and that person gets it by mail.
 
 The notice carries the text of the entry and a link, and no Reply-To: an answer
-belongs in the zaak, where the team and the record see it.
+belongs in the zaak, where the team and the record see it. It comes from the
+noreply address, not from the writer: a system notice is no personal mail.
 """
 
 from __future__ import annotations
@@ -93,7 +94,7 @@ def notify(folder: Path, n: Notice, people: list[User], by: str) -> list[str]:
         # The audit names the address: a name says who was meant, the address where it went.
         to = f"{naam} <{u.email}>" if naam else u.email
         try:
-            mail.send([u.email], subject, _body(n), from_name=n.author)
+            mail.send([u.email], subject, _body(n), via="noreply")
         except MailError as e:
             log.warning(f"Mention notice failed: ref={n.ref!r} to={u.email!r} reason={e}")
             zaken.write(folder, f"melding niet verstuurd aan {to}: {n.onderwerp}", by=by)

@@ -49,6 +49,8 @@ def test_a_note_that_names_a_colleague_mails_them_the_text_and_a_link(sandbox: S
 
     [mail] = sandbox.sent
     assert mail["To"] == COLLEGA
+    # a system notice: it comes from the noreply address, not from the writer
+    assert mail["From"] == "ODAS <systeem@hulpvraag.veenwacht.example.nl>"
     assert mail["Subject"] == f"John Travolta noemt je in {ref}: Overleg"
     assert mail["Reply-To"] is None  # an answer belongs in the case, not in a mailbox
     text = mail.get_content()

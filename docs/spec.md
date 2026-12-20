@@ -17,6 +17,7 @@ The team sees every case; a person outside it sees only the cases that name them
 A test mail to check the words and the relay, and an encrypted back-up of the data. [test_admin.py](../tests/spec/test_admin.py)
 
 - Testmail sends a template with sample values to the given address
+- Testmail can go from the noreply address
 - A backup is a password zip of the data without earlier backups
 
 ## Autoreply

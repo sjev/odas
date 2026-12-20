@@ -16,6 +16,7 @@ import logging
 import mimetypes
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, getaddresses, make_msgid, parseaddr
+from typing import Literal
 
 from odas.config import get_config
 from odas.mail.mail_transport import MailError, deliver
@@ -24,6 +25,7 @@ from odas.mail.mail_transport import MailError, deliver
 # so it is part of this module's face.
 __all__ = [
     "INTAKE_BEVESTIGING",
+    "FromAddress",
     "MailError",
     "parse_addresses",
     "sample_values",
@@ -37,18 +39,25 @@ log = logging.getLogger(__name__)
 # `smtp.templates`; only these names are code, the way `public_intake` is.
 INTAKE_BEVESTIGING = "intake_bevestiging"
 
+# Which configured address a message comes from. `noreply` is for system
+# notices, such as a mention, that nobody should answer.
+FromAddress = Literal["sender", "noreply"]
+
 
 def parse_addresses(field: str) -> list[str]:
     """Split 'Naam <a@x>, b@y' into ['a@x', 'b@y']; display names are dropped."""
     return [addr.strip() for _, addr in getaddresses([field or ""]) if addr.strip()]
 
 
-def _from(name: str) -> str:
-    """The organisation's address, with the name of the person who wrote in front.
+def _from(name: str, via: FromAddress) -> str:
+    """The configured address, with the name of the person who wrote in front.
 
-    The address never moves: it is the one the sending server may sign for.
+    The address is always a configured one: the sending server may sign only for
+    those. A data dir without `noreply` sends its notices from `sender`.
     """
-    configured, address = parseaddr(get_config().smtp.sender)
+    smtp = get_config().smtp
+    line = smtp.noreply if via == "noreply" and smtp.noreply else smtp.sender
+    configured, address = parseaddr(line)
     return formataddr((name or configured, address))
 
 
@@ -61,9 +70,10 @@ def _build(
     cc: list[str] | None = None,
     from_name: str = "",
     auto_reply: bool = False,
+    via: FromAddress = "sender",
 ) -> EmailMessage:
     msg = EmailMessage()
-    sender = _from(from_name)
+    sender = _from(from_name, via)
     msg["From"] = sender
     # The relay stamps a message that carries neither, with its own name. A
     # receiver reads that mismatch as a sign of bulk mail.
@@ -96,9 +106,10 @@ def send(
     cc: list[str] | None = None,
     from_name: str = "",
     auto_reply: bool = False,
+    via: FromAddress = "sender",
 ) -> EmailMessage:
     """Send one message. Returns what went; raises `MailError` when it did not."""
-    msg = _build(to, subject, body, attachments, reply_to, cc, from_name, auto_reply)
+    msg = _build(to, subject, body, attachments, reply_to, cc, from_name, auto_reply, via)
     deliver(msg, to)
     return msg
 
@@ -110,6 +121,7 @@ def send_template(
     reply_to: str = "",
     values: dict[str, str] | None = None,
     append: str = "",
+    via: FromAddress = "sender",
 ) -> EmailMessage | None:
     """Send the named message in the data dir's own words. Raises `MailError` on failure.
 
@@ -136,7 +148,7 @@ def send_template(
         body = text.format_map(filled)
     except (KeyError, IndexError, ValueError) as e:
         raise MailError(f"Het sjabloon {name} vraagt om {e}, en dat is niet ingevuld.") from e
-    return send(to, subject, body, reply_to=reply_to)
+    return send(to, subject, body, reply_to=reply_to, via=via)
 
 
 class _Sample(dict[str, str]):

@@ -10,6 +10,12 @@
         <select name="template" aria-label="Sjabloon">
             {% for name in template_names %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
         </select>
+        {% if noreply %}
+        <select name="via" aria-label="Afzender">
+            <option value="sender">{{ sender }}</option>
+            <option value="noreply">{{ noreply }}</option>
+        </select>
+        {% endif %}
         <input type="email" name="to" placeholder="naam@voorbeeld.nl" required>
         <button type="submit">Verstuur</button>
     </form>

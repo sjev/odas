@@ -26,7 +26,7 @@ Purpose: a legal case file stays usable after the application is gone.
 
 - `./start_dev.sh` — dev server on a copy at `/tmp/odas-dev` (`rm -rf /tmp/odas-dev` re-seeds).
 - `inv lint` / `inv test` / `inv ci` — ruff+mypy / pytest+`node --test` / both.
-- `uv run pytest tests/test_log.py -k name` — one test.
+- `uv run pytest tests/test_log.py -k name` — one test. For the full suite use `inv test`; a bare `pytest` run is too slow.
 - `inv format` / `inv check` — format code / validate zaken.
 - `inv surface` — regenerate `docs/surface.md` and `docs/spec.md`. A test fails when either is stale.
 - `inv bump <part>` then `inv deploy` — release.

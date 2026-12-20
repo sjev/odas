@@ -183,6 +183,8 @@ class Autoreply:
     onderwerp: str
     tekst: str
 
+FromAddress = Literal['sender', 'noreply']
+
 class MailError(RuntimeError):
     """A message a person asked for did not go. The text is shown to that person."""
 
@@ -240,10 +242,10 @@ def sample_values() -> dict[str, str]:
 def save(reply: Autoreply) -> None:
     """Write the file. Raises `ValueError` when the words ask for an unknown placeholder."""
 
-def send(to: list[str], subject: str, body: str, attachments: list[tuple[str, bytes]] | None, reply_to: str, cc: list[str] | None, from_name: str, auto_reply: bool) -> EmailMessage:
+def send(to: list[str], subject: str, body: str, attachments: list[tuple[str, bytes]] | None, reply_to: str, cc: list[str] | None, from_name: str, auto_reply: bool, via: FromAddress) -> EmailMessage:
     """Send one message. Returns what went; raises `MailError` when it did not."""
 
-def send_template(name: str, to: list[str], *, reply_to: str, values: dict[str, str] | None, append: str) -> EmailMessage | None:
+def send_template(name: str, to: list[str], *, reply_to: str, values: dict[str, str] | None, append: str, via: FromAddress) -> EmailMessage | None:
     """Send the named message in the data dir's own words. Raises `MailError` on failure."""
 
 def strip_quote(body: str) -> tuple[str, int]:
@@ -793,6 +795,7 @@ class SmtpSettings(BaseModel):
     host: str
     port: int
     sender: str
+    noreply: str
     user: str
     footer: str
     templates: dict[str, MailTemplate]

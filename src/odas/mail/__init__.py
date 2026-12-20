@@ -3,6 +3,7 @@
 from odas.mail.autoreply import Autoreply, load, save
 from odas.mail.mail import (
     INTAKE_BEVESTIGING,
+    FromAddress,
     MailError,
     parse_addresses,
     sample_values,
@@ -21,6 +22,7 @@ __all__ = [
     "RAW_NAME",
     "TEAM",
     "Autoreply",
+    "FromAddress",
     "MailError",
     "Notice",
     "audit_sent",
