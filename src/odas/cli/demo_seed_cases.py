@@ -112,7 +112,7 @@ def overleg_werkverdeling() -> None:
 Wie doet wat in Middelvoort. Het bezwaar en het Woo-verzoek lopen naast elkaar
 en raken dezelfde ambtenaar, dus we willen niet dubbel bellen.
 
-Afgesproken: Ilse voert het woord bij de gemeente. John schrijft de stukken.
+Afgesproken: Ilse voert het woord bij de gemeente. Vincent schrijft de stukken.
 De hoorzitting bereiden we samen voor.
 """,
     )

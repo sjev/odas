@@ -22,6 +22,17 @@ class User:
     is_team: bool = False
 
 
+# The people a local dev run knows. Test User is who the browser acts as; the
+# painters are colleagues to mention. Famous names, so nobody takes them for real.
+DEV_USERS = [
+    User(first_name="Test", last_name="User", email="test@example.com", is_team=True),
+    User(first_name="Vincent", last_name="van Gogh", email="vincent@example.com", is_team=True),
+    User(first_name="Rembrandt", last_name="van Rijn", email="rembrandt@example.com", is_team=True),
+    User(first_name="Johannes", last_name="Vermeer", email="johannes@example.com", is_team=True),
+    User(first_name="Piet", last_name="Mondriaan", email="piet@example.com", is_team=True),
+]
+
+
 def load_users() -> list[User]:
     """Every account this data dir knows: pocket-id's, or a demo's own list.
 
@@ -37,7 +48,7 @@ def load_users() -> list[User]:
     if Config().test_mode:
         # A local run of a real data dir holds the production key, and that
         # directory refuses a caller it does not know. The dev user is the team.
-        return [User(first_name="Test", last_name="User", email="test@example.com", is_team=True)]
+        return DEV_USERS
 
     from odas.access import pocketid  # lazy: avoids import cycle with pocketid
 
