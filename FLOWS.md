@@ -66,7 +66,7 @@ Only `UIT` leaves: a note mailed to the `indiener` filed their replies as `LOG` 
 1. In the text of any log entry the person types `@`. A list shows the team and the case's `toegang`.
 2. A pick inserts `@First.Last`, built from the directory name. `@team` names the team group.
 3. Before the save the browser lists who gets a mail; the person confirms. ODAS then checks each handle. An unknown or shared handle refuses the save.
-4. After the write, each named person gets the text and a link. An edit tells them all again. The notice comes from `smtp.noreply`, with no Reply-To.
+4. After the write, each named person gets the text and a link. An edit tells them all again. The notice goes from `smtp.sender`, with the name and Reply-To of `smtp.noreply`.
 5. Each notice writes an audit line. A failed notice keeps the note and warns the writer.
 
 **Why:** a note must reach a colleague without leaving the app as mail that someone can answer.

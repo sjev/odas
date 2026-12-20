@@ -35,7 +35,7 @@ version: 13              # on-disk layout revision, checked at startup
 #   host: mail.example.nl          # empty = log only; a folder path = .eml files
 #   port: 587
 #   sender: noreply@example.nl
-#   noreply: ODAS <noreply@example.nl>  # system notices, such as a mention; empty = sender
+#   noreply: ODAS <noreply@example.nl>  # name and Reply-To of system notices, such as a mention; From stays sender
 #   user: noreply@example.nl       # set it to log in; the relay must offer STARTTLS
 #
 # Mail capture. Correspondence is written and sent in the jurist's own mail

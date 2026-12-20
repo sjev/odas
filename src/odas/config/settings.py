@@ -108,7 +108,7 @@ class SmtpSettings(BaseModel):
     host: str = ""  # empty = log only; a folder path = .eml files; a hostname = relay
     port: int = 25
     sender: str = "noreply@localhost"  # the From: header
-    noreply: str = ""  # From: of system notices nobody answers; empty = `sender`
+    noreply: str = ""  # name and Reply-To of system notices nobody answers; empty = `sender`
     user: str = ""  # set it to log in; a relay without STARTTLS is then refused
     footer: str = ""  # offered under a typed message; `{ref}`, `{inzien_url}`, `{zaak_adres}` and `{gebruiker}` are filled
     templates: dict[str, MailTemplate] = {}  # what the app may send, keyed by message name

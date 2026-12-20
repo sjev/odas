@@ -49,10 +49,11 @@ def test_a_note_that_names_a_colleague_mails_them_the_text_and_a_link(sandbox: S
 
     [mail] = sandbox.sent
     assert mail["To"] == COLLEGA
-    # a system notice: it comes from the noreply address, not from the writer
-    assert mail["From"] == "ODAS <systeem@hulpvraag.veenwacht.example.nl>"
+    # a system notice: the relay signs only for `sender`, so the noreply name and
+    # Reply-To show it, not the From address
+    assert mail["From"] == "ODAS <noreply@hulpvraag.veenwacht.example.nl>"
     assert mail["Subject"] == f"John Travolta noemt je in {ref}: Overleg"
-    assert mail["Reply-To"] is None  # an answer belongs in the case, not in a mailbox
+    assert mail["Reply-To"] == "ODAS <systeem@hulpvraag.veenwacht.example.nl>"
     text = mail.get_content()
     assert "@Uma.Thurman kun jij dit oppakken?" in text
     assert f"http://testserver/zaken/{ref}" in text

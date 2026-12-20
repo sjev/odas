@@ -65,7 +65,7 @@ Met **✎** kunt u tekst, bijlagen en richting wijzigen.
 
 Typ `@` in de tekst van een logboek-item. Er verschijnt een lijst met het team en de personen met toegang tot de zaak. Elke volgende letter maakt de lijst korter. Met `@team` krijgt het hele team een e-mail. Personen die alleen toegang tot deze zaak hebben, vallen daar niet onder. Kies een naam met de pijltjestoetsen en **Enter**, of klik erop.
 
-Bij **Opslaan** toont ODAS eerst wie een e-mail krijgt. Noemt u uzelf of `@team`, dan krijgt u ook een e-mail. Met **Opslaan en versturen** gaat het door; met **Annuleren** blijft alles staan. Daarna krijgt elke persoon de tekst in een eigen e-mail, met een link naar de zaak. Die e-mail komt van het noreply-adres van de organisatie. Antwoord in ODAS, niet op die e-mail. Slaat u een bewerkt item op, dan krijgt iedereen die erin genoemd staat opnieuw een e-mail.
+Bij **Opslaan** toont ODAS eerst wie een e-mail krijgt. Noemt u uzelf of `@team`, dan krijgt u ook een e-mail. Met **Opslaan en versturen** gaat het door; met **Annuleren** blijft alles staan. Daarna krijgt elke persoon de tekst in een eigen e-mail, met een link naar de zaak. Die e-mail draagt de naam van het noreply-adres van de organisatie; een antwoord gaat naar dat adres. Antwoord in ODAS, niet op die e-mail. Slaat u een bewerkt item op, dan krijgt iedereen die erin genoemd staat opnieuw een e-mail.
 
 Een naam die ODAS niet kent, of die bij twee personen hoort, houdt het opslaan tegen. Uw tekst blijft staan. Plakt u een brief met een `@`-woord, haal dat `@` dan weg. Lukt een e-mail niet, dan blijft het item bewaard en toont ODAS wie geen bericht kreeg.
 
@@ -137,7 +137,7 @@ Plak de tekst in een AI-hulpmiddel om vragen over de zaak te stellen. De tekst b
 
 Teamleden hebben toegang tot **Admin**.
 
-**Testmail** verstuurt een sjabloon met voorbeeldwaarden naar een opgegeven adres. Heeft de organisatie een noreply-adres, dan kiest u ook het afzenderadres.
+**Testmail** verstuurt een sjabloon met voorbeeldwaarden naar een opgegeven adres. Heeft de organisatie een noreply-adres, dan kiest u ook of de e-mail als systeembericht gaat, met de naam en het antwoordadres van dat noreply-adres.
 
 **Audit log**, **Logboek van de applicatie** en **Logboek van de mail** tonen de betreffende logs. Klik op de titel om ze te openen.
 

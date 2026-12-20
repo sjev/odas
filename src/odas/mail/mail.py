@@ -39,8 +39,8 @@ log = logging.getLogger(__name__)
 # `smtp.templates`; only these names are code, the way `public_intake` is.
 INTAKE_BEVESTIGING = "intake_bevestiging"
 
-# Which configured address a message comes from. `noreply` is for system
-# notices, such as a mention, that nobody should answer.
+# How a message presents itself. `noreply` is for system notices, such as a
+# mention, that nobody should answer: its name in From, its line in Reply-To.
 FromAddress = Literal["sender", "noreply"]
 
 
@@ -50,14 +50,15 @@ def parse_addresses(field: str) -> list[str]:
 
 
 def _from(name: str, via: FromAddress) -> str:
-    """The configured address, with the name of the person who wrote in front.
+    """The `sender` address, with the name of the person who wrote in front.
 
-    The address is always a configured one: the sending server may sign only for
-    those. A data dir without `noreply` sends its notices from `sender`.
+    The address never moves: the relay lets the account send only as `sender`.
+    A notice via `noreply` takes the name of the noreply line instead.
     """
     smtp = get_config().smtp
-    line = smtp.noreply if via == "noreply" and smtp.noreply else smtp.sender
-    configured, address = parseaddr(line)
+    configured, address = parseaddr(smtp.sender)
+    if via == "noreply" and smtp.noreply:
+        configured = parseaddr(smtp.noreply)[0] or configured
     return formataddr((name or configured, address))
 
 
@@ -73,6 +74,9 @@ def _build(
     via: FromAddress = "sender",
 ) -> EmailMessage:
     msg = EmailMessage()
+    noreply = get_config().smtp.noreply
+    if via == "noreply" and noreply and not reply_to:
+        reply_to = noreply
     sender = _from(from_name, via)
     msg["From"] = sender
     # The relay stamps a message that carries neither, with its own name. A

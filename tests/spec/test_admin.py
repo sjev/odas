@@ -43,10 +43,11 @@ def test_testmail_can_go_from_the_noreply_address(sandbox: Sandbox) -> None:
         follow_redirects=False,
     )
 
-    # then: the mail went from the noreply address
+    # then: the mail went from the sender address, under the noreply name and Reply-To
     assert r.headers["location"] == "/admin?sent=ok"
     [mail] = sandbox.sent
-    assert mail["From"] == "ODAS <systeem@hulpvraag.veenwacht.example.nl>"
+    assert mail["From"] == "ODAS <noreply@hulpvraag.veenwacht.example.nl>"
+    assert mail["Reply-To"] == "ODAS <systeem@hulpvraag.veenwacht.example.nl>"
     assert sandbox.changed_files() == {}
 
 

@@ -1,8 +1,8 @@
 """A log entry names a person with `@First.Last`, and that person gets it by mail.
 
-The notice carries the text of the entry and a link, and no Reply-To: an answer
-belongs in the zaak, where the team and the record see it. It comes from the
-noreply address, not from the writer: a system notice is no personal mail.
+The notice carries the text of the entry and a link. An answer belongs in the
+zaak, where the team and the record see it, so the notice carries the noreply
+name and Reply-To, not the writer's name: a system notice is no personal mail.
 """
 
 from __future__ import annotations
