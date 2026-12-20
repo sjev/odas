@@ -971,3 +971,22 @@ a.icon-action, a.edit-btn { display: inline-flex; }
 .send-dialog .addr-unknown { color: var(--pico-del-color); cursor: help; }
 .send-dialog footer { display: flex; justify-content: flex-end; gap: 0.5rem; }
 .send-dialog footer button { width: auto; margin-bottom: 0; }
+
+/* The hint list behind `@` in a note. */
+.mention-list {
+    position: absolute;
+    z-index: 1000;
+    min-width: 16rem;
+    box-shadow: var(--pico-card-box-shadow);
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem 0;
+    max-height: 14rem;
+    overflow-y: auto;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--pico-card-background-color);
+}
+.mention-list li { padding: 0.25rem 0.75rem; margin: 0; cursor: pointer; }
+.mention-list li[aria-selected="true"] { background: var(--pico-primary-focus); }
+.mention-list .sub { color: var(--pico-muted-color); font-size: 0.85em; }

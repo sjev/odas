@@ -104,3 +104,32 @@ def test_save_stores_the_entry_with_its_recipient_and_sends_nothing(sandbox: San
         f"{folder}/audit.log": "changed",
         f"{folder}/log/{entry.name}.md": "created",
     }
+
+
+def test_a_note_cannot_be_sent_as_mail(sandbox: Sandbox) -> None:
+    # given: an empty case
+    sandbox.datadir("veenwacht", now="2026-05-20 10:00")
+    ref = "zk-48595"
+
+    # when: a team member presses send on a LOG note with a recipient
+    r = sandbox.client.post(
+        f"/zaken/{ref}/log",
+        data={
+            "direction": "LOG",
+            "entry_date": "2026-05-20",
+            "onderwerp": "Overleg",
+            "body": "Kun jij dit oppakken?",
+            "aan": "collega@example.org",
+            "action": "send",
+        },
+        follow_redirects=False,
+    )
+
+    # then: nothing leaves and nothing is saved; the form says how to reach a colleague
+    assert r.status_code == 422
+    context: dict[str, object] = r.context  # type: ignore[attr-defined]
+    assert context["log_error"] == (
+        "Alleen een UIT-item gaat als e-mail weg. Noem een collega met @ in een notitie."
+    )
+    assert sandbox.sent == []
+    assert sandbox.changed_files() == {}

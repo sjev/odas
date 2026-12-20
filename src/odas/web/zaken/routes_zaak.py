@@ -13,7 +13,7 @@ from odas import access, zaken
 from odas.config import all_types, default_type_name, type_label
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import get_by, require_team, zaak_folder
-from odas.web.log import log_reply
+from odas.web.log import log_mention, log_reply
 from odas.web.reference import handleiding
 from odas.web.zaken import overview, zaak_columns, zaak_text
 from odas.web.zaken.zaak_view import zaak_context
@@ -161,11 +161,9 @@ async def zaak_export_text(request: Request, zaak_id: str) -> Response:
 @router.get("/zaken/{zaak_id}", tags=["ui"])
 async def zaak_view(request: Request, zaak_id: str) -> Response:
     folder = zaak_folder(request, zaak_id)
-    context = zaak_context(request, folder)
+    context = zaak_context(request, folder, mail_error=log_mention.failed_message(request))
     name = request.query_params.get("reply")
     entry = next((e for e in zaken.scan_log(folder) if e.name == name), None)
-    if entry:
-        # An answer goes out, but an answer to a note stays internal.
-        direction = "LOG" if entry.direction == "LOG" else "UIT"
-        context |= {"log_fm": log_reply.reply_form(entry), "log_direction": direction}
+    if entry and log_reply.mailable(entry):
+        context |= {"log_fm": log_reply.reply_form(entry), "log_direction": "UIT"}
     return templates.TemplateResponse(request=request, name="zaak.html", context=context)

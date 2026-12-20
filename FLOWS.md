@@ -52,13 +52,24 @@ Fields, summary, the follow-up flag, `toegang`, linked cases of a dossier.
 
 ## 5. Send a log entry as mail
 
-1. The person fills Aan or Cc and presses send.
+1. The person fills Aan or Cc on a `UIT` entry and presses send. A `LOG` or `IN` entry is never sent.
 2. ODAS shows every recipient. Red marks an address that is not the `indiener` and not the team.
 3. The relay takes the message first. Only then ODAS files it as `UIT` with its `.eml`.
 4. On a relay error ODAS files nothing and keeps the text in the form.
 5. Reply-To is the zaak address, so the answer comes back to flow 6.
 
 **Why:** a filed `UIT` must mean "it left". A failed send must not look sent.
+Only `UIT` leaves: a note mailed to the `indiener` filed their replies as `LOG` (zk-55583).
+
+## 5a. Mention a colleague
+
+1. In the text of any log entry the person types `@`. A list shows the team and the case's `toegang`.
+2. A pick inserts `@First.Last`, built from the directory name. `@team` names the team group.
+3. Before the save the browser lists who gets a mail; the person confirms. ODAS then checks each handle. An unknown or shared handle refuses the save.
+4. After the write, each named person gets the text and a link. An edit tells them all again. The notice comes from `smtp.noreply`, with no Reply-To.
+5. Each notice writes an audit line. A failed notice keeps the note and warns the writer.
+
+**Why:** a note must reach a colleague without leaving the app as mail that someone can answer.
 
 ## 6. Mail arrives at a zaak address
 
@@ -67,7 +78,7 @@ Fields, summary, the follow-up flag, `toegang`, linked cases of a dossier.
 3. A message already in the case is not filed again. A Bcc and a forward file once.
 4. A forward from the team keeps the original sender, date and subject. The remark becomes a note.
 5. A reply to a held message loses its quote. Any other message stays whole.
-6. A reply to a `LOG` entry is filed as `LOG`.
+6. A reply to a `LOG` entry is filed as `LOG`. Only older notes went out as mail (flow 5).
 7. `IN` sets the flag. The autoreply goes out at most once per sender, case and day.
 8. A failed DKIM check files the message anyway and writes a warning to the mail log.
 

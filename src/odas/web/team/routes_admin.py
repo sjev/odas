@@ -35,6 +35,8 @@ async def admin_page(request: Request, sent: str = "", bewaard: str = "") -> Res
         name="admin.html",
         context={
             "template_names": list(get_config().smtp.templates),
+            "sender": get_config().smtp.sender,
+            "noreply": get_config().smtp.noreply,  # "" hides the address choice
             "sent": sent,  # "" before a test mail, "ok" after one, else the reason it stayed
             "autoreply": mail.load(),
             "autoreply_shown": bool(
@@ -53,12 +55,15 @@ async def admin_page(request: Request, sent: str = "", bewaard: str = "") -> Res
 
 @router.post("/admin/testmail", tags=["ui"])
 async def send_testmail(
-    request: Request, template: str = Form(), to: str = Form()
+    request: Request,
+    template: str = Form(),
+    to: str = Form(),
+    via: mail.FromAddress = Form("sender"),
 ) -> RedirectResponse:
     require_admin(request)
     try:
         msg = await run_in_threadpool(
-            mail.send_template, template, [to.strip()], values=mail.sample_values()
+            mail.send_template, template, [to.strip()], values=mail.sample_values(), via=via
         )
         sent = "ok" if msg is not None else f"Het sjabloon {template} is niet aangegeven."
     except mail.MailError as e:

@@ -24,7 +24,10 @@ demo:
   max_zaken: 50
   users:
     - {name: Ilse de Vries, email: ilse@demo.dasopen.nl, team: true}
-    - {name: John Travolta, email: john@demo.dasopen.nl, team: true}
+    - {name: Vincent van Gogh, email: vincent@demo.dasopen.nl, team: true}
+    - {name: Rembrandt van Rijn, email: rembrandt@demo.dasopen.nl, team: true}
+    - {name: Johannes Vermeer, email: johannes@demo.dasopen.nl, team: true}
+    - {name: Piet Mondriaan, email: piet@demo.dasopen.nl, team: true}
 
 # Visitor counting. The demonstration is public and holds no real case, so how
 # many people try it is worth knowing. The counter is self-hosted and the id is

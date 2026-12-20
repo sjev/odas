@@ -44,6 +44,8 @@ smtp:
   # is written there as it went on the wire.
   host: ./outbox
   sender: Stichting Veenwacht <noreply@hulpvraag.veenwacht.example.nl>
+  # System notices, such as a mention, that nobody answers.
+  noreply: ODAS <systeem@hulpvraag.veenwacht.example.nl>
   # Offered under a typed message, so a person reads it before sending.
   footer: |
     U ziet uw hulpvraag in via {inzien_url}

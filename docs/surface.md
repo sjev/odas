@@ -91,6 +91,7 @@ Each module's job, from its docstring. Root: `src/odas/`.
   - `mailin_forward.py` Read the letter out of a forwarded message.
   - `mailin_server.py` The listener that carries `mailin` to the network. It holds no policy.
   - `mailin_store.py` Turn a received message into a log entry, keeping the original bytes.
+  - `mention.py` A log entry names a person with `@First.Last`, and that person gets it by mail.
   - `quotes.py` Take the quoted earlier message out of a reply.
 - **web/** The pages and the JSON API.
   - **api/** The JSON API for the import agent.
@@ -106,6 +107,7 @@ Each module's job, from its docstring. Root: `src/odas/`.
   - **log/** Log entries. Create, edit, reply, send, serve files.
     - `log_files.py` One file of one log entry: where it lies on disk, and how it is served.
     - `log_handlers.py` Log-entry CRUD: the flow behind the routes in `routes_log`.
+    - `log_mention.py` Mentions on a log save: check the names before the write, tell the people after.
     - `log_reply.py` A reply to a mail entry: the new-entry form, addressed as a mail client would.
     - `routes_log.py` Zaak log-entry routes: the URLs and the auth; the flow is in log_handlers.
   - **public/** Pages without a login. The intake form and the `/inzien-` pages.
@@ -173,14 +175,27 @@ INTAKE_BEVESTIGING = 'intake_bevestiging'
 
 RAW_NAME = 'bericht.eml'
 
+TEAM = 'team'
+
 @dataclass
 class Autoreply:
     aan: bool
     onderwerp: str
     tekst: str
 
+FromAddress = Literal['sender', 'noreply']
+
 class MailError(RuntimeError):
     """A message a person asked for did not go. The text is shown to that person."""
+
+@dataclass
+class Notice:
+    """What the mentioned person reads: who wrote what, where."""
+    ref: str
+    onderwerp: str
+    text: str
+    author: str
+    link: str
 
 def audit_sent(folder: Path, values: dict[str, str], direction: str, by: str) -> None:
     """One audit line per message that left, beside the line the log entry writes."""
@@ -191,11 +206,17 @@ def cut_at(body: str) -> int:
 def file_sent(folder: Path, msg: EmailMessage, body: str, *, by: str, direction: str, entry_date: str, attachments: list[tuple[str, bytes]] | None) -> Path:
     """Write the sent message as one log entry, with `bericht.eml` beside it."""
 
+def handles_in(text: str) -> list[str]:
+    """Each handle in the text once, in order. A full stop that ends a sentence is no part."""
+
 def load() -> Autoreply:
     """The autoreply as the file holds it. A missing or unreadable file is off."""
 
 def message_fields(msg: EmailMessage) -> dict[str, str]:
     """The headers a filed message keeps, limited to what this data dir declares."""
+
+def notify(folder: Path, n: Notice, people: list[User], by: str) -> list[str]:
+    """Mail each person once. Returns the names of those whose notice did not go."""
 
 def parse_addresses(field: str) -> list[str]:
     """Split 'Naam <a@x>, b@y' into ['a@x', 'b@y']; display names are dropped."""
@@ -206,6 +227,12 @@ def proof(msg: EmailMessage) -> tuple[str, bytes]:
 def readable(raw: bytes) -> str:
     """The message as text: the headers, the body, and one line per bijlage."""
 
+def refusal(unclear: list[str]) -> str:
+    """Why a save is refused: the names the list would have offered exactly."""
+
+def resolve(handles: list[str], people: list[User]) -> tuple[list[User], list[str]]:
+    """The people behind the handles, each once, and the handles that name no one or more than one."""
+
 def run() -> None:
     """Listen until interrupted."""
 
@@ -215,10 +242,10 @@ def sample_values() -> dict[str, str]:
 def save(reply: Autoreply) -> None:
     """Write the file. Raises `ValueError` when the words ask for an unknown placeholder."""
 
-def send(to: list[str], subject: str, body: str, attachments: list[tuple[str, bytes]] | None, reply_to: str, cc: list[str] | None, from_name: str, auto_reply: bool) -> EmailMessage:
+def send(to: list[str], subject: str, body: str, attachments: list[tuple[str, bytes]] | None, reply_to: str, cc: list[str] | None, from_name: str, auto_reply: bool, via: FromAddress) -> EmailMessage:
     """Send one message. Returns what went; raises `MailError` when it did not."""
 
-def send_template(name: str, to: list[str], *, reply_to: str, values: dict[str, str] | None, append: str) -> EmailMessage | None:
+def send_template(name: str, to: list[str], *, reply_to: str, values: dict[str, str] | None, append: str, via: FromAddress) -> EmailMessage | None:
     """Send the named message in the data dir's own words. Raises `MailError` on failure."""
 
 def strip_quote(body: str) -> tuple[str, int]:
@@ -293,6 +320,14 @@ class AuthMiddleware(BaseHTTPMiddleware):
     def __init__(self, app: ASGIApp) -> None: ...
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response: ...
 
+@dataclass
+class User:
+    """One pocket-id account. `is_team` decides blanket access; a zaak's `toegang` field decides the rest, so a user outside the team group still belongs here."""
+    first_name: str
+    last_name: str
+    email: str
+    is_team: bool
+
 @dataclass(frozen=True)
 class Viewer:
     """Who is asking. `email` is the identity the grant and the audit both read."""
@@ -320,6 +355,9 @@ async def get_jwks(jwks_uri: str) -> dict[str, Any]: ...
 async def get_oidc_config(issuer: str) -> dict[str, Any]:
     """Read once per login. Held state would survive a key rotation and break it."""
 
+def handle(u: User) -> str:
+    """The name a note mentions this person by, without the `@`: spaces become dots."""
+
 def is_team(email: str) -> bool:
     """Whether this address is in the team group, as the directory says right now."""
 
@@ -334,6 +372,9 @@ def may_access(v: Viewer, z: Zaak) -> bool:
 
 def may_open(v: Viewer, ref: str) -> bool:
     """Whether this ref names a zaak this viewer may open. Absent and ungranted read alike."""
+
+def mentionable(toegang: set[str]) -> list[User] | None:
+    """The people a note on this zaak may mention: the team, then its `toegang`."""
 
 def of(request: Request) -> Viewer:
     """The viewer the middleware put on this request."""
@@ -754,6 +795,7 @@ class SmtpSettings(BaseModel):
     host: str
     port: int
     sender: str
+    noreply: str
     user: str
     footer: str
     templates: dict[str, MailTemplate]
@@ -915,6 +957,7 @@ def type_prefix(name: str) -> str:
 | POST | `/zaken/{ref}/log/{entry_name}/bijlage/{filename}/samenvatting` | `zaken.routes_summary.summary_start` | Ask the model to read one document. Comes back at once; the work runs behind it. |
 | GET | `/zaken/{ref}/log/{entry_name}/verwijderen` | `log.routes_log.log_delete_form` | The one confirm step: what goes, how much of it, and where it lands. |
 | POST | `/zaken/{ref}/log/{entry_name}/verwijderen` | `log.routes_log.log_delete` |  |
+| GET | `/zaken/{ref}/personen` | `log.routes_log.people` | Who a note on this zaak may mention: the hint list behind `@`. |
 | GET | `/zaken/{zaak_id}` | `zaken.routes_zaak.zaak_view` |  |
 | GET | `/zaken/{zaak_id}/bewerken` | `zaken.routes_zaak_edit.zaak_edit_form` |  |
 | POST | `/zaken/{zaak_id}/bewerken` | `zaken.routes_zaak_edit.zaak_edit_submit` |  |

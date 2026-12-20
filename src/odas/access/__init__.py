@@ -29,7 +29,15 @@ from odas.access.oidc import (
     pkce_pair,
     verify_id_token,
 )
-from odas.access.users import display_name, is_team, load_users, sender
+from odas.access.users import (
+    User,
+    display_name,
+    handle,
+    is_team,
+    load_users,
+    mentionable,
+    sender,
+)
 from odas.access.zaak_query import visible
 
 __all__ = [
@@ -39,6 +47,7 @@ __all__ = [
     "STATE_COOKIE_NAME",
     "STATE_MAX_AGE",
     "AuthMiddleware",
+    "User",
     "Viewer",
     "actor",
     "build_auth_url",
@@ -48,11 +57,13 @@ __all__ = [
     "exchange_code",
     "get_jwks",
     "get_oidc_config",
+    "handle",
     "is_team",
     "is_team_member",
     "load_users",
     "may_access",
     "may_open",
+    "mentionable",
     "of",
     "pkce_pair",
     "sender",

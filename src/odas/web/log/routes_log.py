@@ -5,13 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from odas import mail, zaken
 from odas.web.core.forms import log_values
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import get_by, zaak_folder
-from odas.web.log import log_files, log_handlers
+from odas.web.log import log_files, log_handlers, log_mention
 
 router = APIRouter()
 
@@ -46,6 +46,13 @@ async def log_create(
         by=get_by(request),
         send=action == "send",
     )
+
+
+@router.get("/zaken/{ref}/personen", tags=["ui"])
+async def people(request: Request, ref: str) -> Response:
+    """Who a note on this zaak may mention: the hint list behind `@`."""
+    folder = zaak_folder(request, ref)
+    return JSONResponse(log_mention.people_list(folder))
 
 
 @router.get("/zaken/{ref}/log/{entry_name}/bewerken", tags=["ui"])

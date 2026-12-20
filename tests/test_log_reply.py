@@ -61,8 +61,8 @@ def test_reply_opens_a_new_entry_to_the_sender_with_re_before_the_subject(
     assert '<option value="UIT" selected' in page  # an answer goes out
 
 
-def test_a_reply_to_a_note_stays_a_note(client: TestClient) -> None:
-    """An internal exchange stays internal: the indiener must not read the answer."""
+def test_a_received_note_has_no_reply_button(client: TestClient) -> None:
+    """A note is answered with a mention, never by mail."""
     msg = EmailMessage()
     msg["From"] = "Hetty <eco.denktank@example.org>"
     msg["To"] = "robert@example.org"
@@ -70,10 +70,7 @@ def test_a_reply_to_a_note_stays_a_note(client: TestClient) -> None:
     msg.set_content("Wat denk jij?")
     assert mailin_store.file_message(_folder(), "LOG", msg.as_bytes()) is not None
 
-    page = client.get(_reply_href(client.get(BASE).text)).text
-
-    assert "eco.denktank@example.org" in _value(page, "aan")
-    assert '<option value="LOG" selected' in page
+    assert "reply-link" not in client.get(BASE).text
 
 
 def test_a_typed_note_has_no_reply_button(client: TestClient) -> None:

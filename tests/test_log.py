@@ -484,14 +484,14 @@ def test_a_cc_recipient_gets_the_mail_and_stands_in_the_entry(
     assert zaak.load(_folder()).log_entries[-1].frontmatter["cc"] == "c@example.org, d@example.org"
 
 
-def test_a_mail_to_a_colleague_stays_an_internal_note(client: TestClient, tmp_path: Path) -> None:
-    """The direction is the writer's own choice: a LOG item may still be sent."""
+def test_an_entry_that_is_not_uit_is_never_sent(client: TestClient, tmp_path: Path) -> None:
+    """Only UIT leaves: a note uses a mention, and IN came from someone else."""
     outbox = use_outbox(tmp_path)
 
-    assert _send(client, direction="LOG", aan="collega@example.org").status_code == 303
+    for direction in ("LOG", "IN"):
+        assert _send(client, direction=direction, aan="collega@example.org").status_code == 422
 
-    assert read_msg(eml_files(outbox)[0])["To"] == "collega@example.org"
-    assert zaak.load(_folder()).log_entries[-1].direction == "LOG"
+    assert eml_files(outbox) == []
 
 
 def test_a_sent_entry_carries_the_message_that_went(client: TestClient, tmp_path: Path) -> None:

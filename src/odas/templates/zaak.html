@@ -202,6 +202,8 @@
 {% if not readonly %}
 <script src="/static/upload.js?v={{ version }}"></script>
 <script src="/static/samenvatting.js?v={{ version }}" defer></script>
+<script src="/static/mention.js?v={{ version }}"></script>
+<script src="/static/mention_confirm.js?v={{ version }}"></script>
 {% endif %}
 <script src="/static/log_form.js?v={{ version }}"></script>
 <script src="/static/log_filter.js?v={{ version }}"></script>
@@ -209,6 +211,9 @@
 <script>
     {% if not readonly %}
     initLogForm();
+    initMention(document.querySelector('#log-form textarea[name="body"]'),
+        '{{ base_url }}/personen');
+    initMentionConfirm(document.getElementById('log-form'), '{{ base_url }}/personen');
     {% endif %}
 
     initEntryClamp();

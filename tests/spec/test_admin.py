@@ -32,6 +32,24 @@ def test_testmail_sends_a_template_with_sample_values_to_the_given_address(
     assert sandbox.changed_files() == {}
 
 
+def test_testmail_can_go_from_the_noreply_address(sandbox: Sandbox) -> None:
+    # given: the help desk declares a noreply address beside its own
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+
+    # when: a team member picks the noreply address for the test mail
+    r = sandbox.client.post(
+        "/admin/testmail",
+        data={"template": "intake_bevestiging", "to": "test@example.com", "via": "noreply"},
+        follow_redirects=False,
+    )
+
+    # then: the mail went from the noreply address
+    assert r.headers["location"] == "/admin?sent=ok"
+    [mail] = sandbox.sent
+    assert mail["From"] == "ODAS <systeem@hulpvraag.veenwacht.example.nl>"
+    assert sandbox.changed_files() == {}
+
+
 def test_a_backup_is_a_password_zip_of_the_data_without_earlier_backups(sandbox: Sandbox) -> None:
     # given: a data dir with laws, and one earlier backup
     sandbox.datadir("vms", now="2026-08-01 10:00")
