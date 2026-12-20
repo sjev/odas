@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
+
+import httpx2 as httpx
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -43,6 +48,31 @@ def _person(name: str, email: str, is_team: bool) -> User:
     """Split a declared "First Last" into the two halves the directory hands over."""
     first, _, last = name.strip().partition(" ")
     return User(first_name=first, last_name=last, email=email, is_team=is_team)
+
+
+def handle(u: User) -> str:
+    """The name a note mentions this person by, without the `@`: spaces become dots.
+
+    "Vincent van Gogh" gives `Vincent.van.Gogh`. It names the person, where an
+    address may change and often names no one.
+    """
+    return ".".join(f"{u.first_name} {u.last_name}".split())
+
+
+def mentionable(toegang: set[str]) -> list[User] | None:
+    """The people a note on this zaak may mention: the team, then its `toegang`.
+
+    None means the directory did not answer. The caller then keeps the note and
+    says no one was told, rather than refusing words it cannot check.
+    """
+    try:
+        people = load_users()
+    except httpx.HTTPError:
+        log.warning("Directory unreachable: mentions cannot be checked")
+        return None
+    team = [u for u in people if u.is_team]
+    granted = [u for u in people if not u.is_team and u.email.lower() in toegang]
+    return team + granted
 
 
 def display_name(email: str) -> str:

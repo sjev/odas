@@ -12,7 +12,13 @@ log = logging.getLogger(__name__)
 
 
 def mailable(entry: LogEntry) -> bool:
-    """An entry holds an address to answer. A typed note names its writer, not an address."""
+    """An entry holds an address to answer. A note is never answered by mail.
+
+    A note reaches a colleague through a mention, so a reply link on it would put
+    an internal exchange back on the wire.
+    """
+    if entry.direction == "LOG":
+        return False
     values = [entry.frontmatter.get(k) or "" for k in ("van", "aan", "cc")]
     return any("@" in addr for _, addr in getaddresses(values))
 

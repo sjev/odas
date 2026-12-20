@@ -88,6 +88,8 @@
 
 <script src="/static/upload.js?v={{ version }}"></script>
 <script src="/static/log_form.js?v={{ version }}"></script>
+<script src="/static/mention.js?v={{ version }}"></script>
+<script src="/static/mention_confirm.js?v={{ version }}"></script>
 <script>
 document.querySelectorAll('.attach-remove').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -102,6 +104,10 @@ document.querySelectorAll('.attach-remove').forEach(function (btn) {
 
 var logDocs = document.getElementById('log-docs');
 if (logDocs) initUpload(logDocs);
+initMailFields(document.getElementById('log-form'));
 initSendButton(document.getElementById('log-form'));
+initMention(document.querySelector('#log-form textarea[name="body"]'),
+    '{{ base_url }}/personen');
+initMentionConfirm(document.getElementById('log-form'), '{{ base_url }}/personen');
 </script>
 {% endblock %}

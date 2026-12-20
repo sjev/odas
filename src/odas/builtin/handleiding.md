@@ -61,6 +61,14 @@ Gebruik de datum waarop iets gebeurde, ook als u het later invoert. Voeg bestand
 
 Met **✎** kunt u tekst, bijlagen en richting wijzigen.
 
+### Een collega noemen
+
+Typ `@` in de tekst van een logboek-item. Er verschijnt een lijst met het team en de personen met toegang tot de zaak. Elke volgende letter maakt de lijst korter. Met `@team` krijgt het hele team een e-mail. Personen die alleen toegang tot deze zaak hebben, vallen daar niet onder. Kies een naam met de pijltjestoetsen en **Enter**, of klik erop.
+
+Bij **Opslaan** toont ODAS eerst wie een e-mail krijgt. Noemt u uzelf of `@team`, dan krijgt u ook een e-mail. Met **Opslaan en versturen** gaat het door; met **Annuleren** blijft alles staan. Daarna krijgt elke persoon de tekst in een eigen e-mail, met een link naar de zaak. Antwoord in ODAS, niet op die e-mail. Slaat u een bewerkt item op, dan krijgt iedereen die erin genoemd staat opnieuw een e-mail.
+
+Een naam die ODAS niet kent, of die bij twee personen hoort, houdt het opslaan tegen. Uw tekst blijft staan. Plakt u een brief met een `@`-woord, haal dat `@` dan weg. Lukt een e-mail niet, dan blijft het item bewaard en toont ODAS wie geen bericht kreeg.
+
 ## Documenten
 
 Bijlagen staan bij het bijbehorende logboek-item en onder **Documenten**. Daar worden ze niet opnieuw toegevoegd.
@@ -71,15 +79,15 @@ Beide tonen naam, aantal pagina's en samenvatting. **Geen tekstlaag** betekent d
 
 ### Vanuit ODAS
 
-Een logboek-item kan als e-mail worden verstuurd. Vul **Aan** of **Cc** in en kies **Verstuur e-mail**.
+Een `UIT`-item kan als e-mail worden verstuurd. Alleen bij `UIT` staan **Aan**, **Cc** en **Verstuur e-mail** in het formulier. Vul **Aan** of **Cc** in en kies **Verstuur e-mail**. Een `LOG`-notitie gaat niet als e-mail weg: noem een collega met `@`.
 
 ODAS toont dan eerst alle ontvangers. Een adres in rood is niet de indiener en geen teamlid. Controleer de ontvangers en kies **Versturen**. Met **Annuleren** wordt niets verstuurd.
 
-Onder het tekstvak staat de vaste ondertekening van uw organisatie. Daarin staan uw naam en het zaakadres. U kunt die tekst aanpassen voordat u verstuurt. Bij `LOG` ontbreekt de ondertekening: de link daarin is voor de indiener.
+Onder het tekstvak staat de vaste ondertekening van uw organisatie. Daarin staan uw naam en het zaakadres. U kunt die tekst aanpassen voordat u verstuurt.
 
 Met **Opslaan** wordt alleen het logboek-item opgeslagen. Gebruik dit bijvoorbeeld voor een bericht dat u al via een andere applicatie hebt verstuurd; vul dan de ontvanger in.
 
-Een verstuurde e-mail wordt als `UIT` opgeslagen, inclusief het `.eml`-bestand. Bij een fout toont ODAS een melding met de oorzaak. Er wordt dan niets opgeslagen; uw tekst blijft staan. Antwoorden komen als `IN` in het logboek. Een antwoord op een `LOG`-bericht komt als `LOG` in het logboek; de indiener ziet het niet. Bijlagen bij antwoorden worden niet overgenomen.
+Een verstuurde e-mail wordt als `UIT` opgeslagen, inclusief het `.eml`-bestand. Bij een fout toont ODAS een melding met de oorzaak. Er wordt dan niets opgeslagen; uw tekst blijft staan. Antwoorden komen als `IN` in het logboek. Een antwoord op een ouder `LOG`-bericht komt als `LOG` in het logboek; de indiener ziet het niet. Bijlagen bij antwoorden worden niet overgenomen.
 
 ### Zelf verstuurde of ontvangen e-mail
 

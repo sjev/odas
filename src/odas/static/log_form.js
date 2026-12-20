@@ -16,21 +16,47 @@ function initLogForm() {
     logNewBtn.addEventListener('click', showLogForm);
     if (!logForm.hidden) showLogForm();  // validation error: form already open
 
+    initMailFields(logForm);
     initMailFooter(logForm);
     initSendButton(logForm);
 }
 
+// Recipients belong to a message that goes out. A note or a received letter has
+// none to type, so the fields hide and, disabled, stay out of the post. A
+// recipient read off a sent message is a fact, not an input, and stays shown.
+function initMailFields(logForm) {
+    const direction = logForm.querySelector('[name="direction"]');
+    const boxes = [...logForm.querySelectorAll('input[name="aan"], input[name="cc"]')]
+        .filter(b => b.type !== 'hidden');
+    if (!direction || !boxes.length) return;
+
+    const update = () => {
+        const uit = direction.value === 'UIT';
+        boxes.forEach(b => {
+            b.disabled = !uit;
+            b.closest('label').hidden = !uit;
+        });
+    };
+    direction.addEventListener('change', update);
+    update();
+}
+
 // Without a recipient there is nothing to send, so the button stays off until
-// Aan or Cc holds text. The server checks the same rule on the way in.
+// Aan or Cc holds text. Only UIT goes out: a note reaches a colleague by a mention.
+// The server checks the same rules on the way in.
 function initSendButton(logForm) {
     const sendBtn = logForm.querySelector('.btn-send');
     if (!sendBtn) return;
 
     const boxes = [...logForm.querySelectorAll('[name="aan"], [name="cc"]')];
+    const direction = logForm.querySelector('[name="direction"]');
     const update = () => {
-        sendBtn.disabled = !boxes.some(b => b.value.trim());
+        const uit = !direction || direction.value === 'UIT';
+        sendBtn.hidden = !uit;
+        sendBtn.disabled = !uit || !boxes.some(b => b.value.trim());
     };
     boxes.forEach(b => b.addEventListener('input', update));
+    if (direction) direction.addEventListener('change', update);
     update();  // a validation error brings the typed recipients back
 
     const known = (logForm.dataset.known || '').split(',').filter(Boolean);

@@ -23,10 +23,14 @@ from odas.config import mailin_address
 from odas.web.core import forms
 from odas.web.core.forms import read_uploads
 from odas.web.core.templating import templates
-from odas.web.log import log_reply
+from odas.web.log import log_mention, log_reply
 from odas.web.zaken.zaak_view import zaak_context
 
 TEMPLATE = "log_bewerken.html"
+
+# A note reaches a colleague through a mention, so it never leaves as mail and an
+# answer to it never comes back as one.
+ONLY_UIT = "Alleen een UIT-item gaat als e-mail weg. Noem een collega met @ in een notitie."
 
 
 def find_entry(folder: Path, entry_name: str) -> zaken.LogEntry | None:
@@ -130,6 +134,10 @@ async def handle_log_create(
     """Make one log entry. A refused save comes back on the zaak page it was typed on."""
     content = zaken.dump(velden, body, fields=config.log_fields())
     docs, error = await read_uploads([f for f in documenten if f.filename])
+    if not error and send and direction != "UIT":
+        error = ONLY_UIT
+    mentions = log_mention.check(folder, body)
+    error = error or mentions.error
 
     # The wire first: an entry that claims it went out when it did not is the one
     # state a person cannot recover from.
@@ -189,9 +197,11 @@ async def handle_log_create(
             status_code=422,
         )
 
+    label = velden.get("onderwerp") or entry_path.name
     if msg is None:  # a sent entry writes its own audit line, where the bytes are kept
-        audit_entry(folder, by, "aangemaakt", direction, velden.get("onderwerp") or entry_path.name)
-    return RedirectResponse(f"/zaken/{ref}", status_code=303)
+        audit_entry(folder, by, "aangemaakt", direction, label)
+    target = log_mention.tell(request, folder, ref, mentions, label, body, by)
+    return RedirectResponse(target, status_code=303)
 
 
 async def handle_log_edit(
@@ -224,6 +234,11 @@ async def handle_log_edit(
     # Only a person's edit counts: a line the app adds itself changes no one's words.
     fm["gewijzigd"] = config.stamp()
     docs, error = await read_uploads([f for f in documenten if f.filename])
+    now = direction or existing.direction
+    if not error and send and now != "UIT":
+        error = ONLY_UIT
+    mentions = log_mention.check(folder, body)
+    error = error or mentions.error
 
     # The wire first, as on a new entry. A page that has gone stale may ask to
     # send what already went: the message is one, so the second ask is refused.
@@ -270,9 +285,10 @@ async def handle_log_edit(
             status_code=422,
         )
 
-    now = direction or existing.direction
+    label = fm.get("onderwerp") or entry_name
     if msg is not None:
         mail.audit_sent(folder, fm, now, by)
     else:
-        audit_entry(folder, by, "bewerkt", now, fm.get("onderwerp") or entry_name)
-    return RedirectResponse(f"/zaken/{ref}", status_code=303)
+        audit_entry(folder, by, "bewerkt", now, label)
+    target = log_mention.tell(request, folder, ref, mentions, label, body, by)
+    return RedirectResponse(target, status_code=303)

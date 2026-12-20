@@ -90,6 +90,18 @@ Notes, sent and received items, each under the date it happened. [test_logbook.p
 - A note with an earlier date and a file is stored under that date
 - Editing an entry changes its text and direction
 
+## Mentions
+
+A note names a colleague with @First.Last, and that person gets a mail. [test_mentions.py](../tests/spec/test_mentions.py)
+
+- A note that names a colleague mails them the text and a link
+- An unknown name refuses the note and keeps the text
+- An edit mails every name again
+- The name list holds the team and the people with access to the case
+- A failed notice keeps the note and says so
+- A name in a received entry mails the colleague too
+- The team mention mails every team member once
+
 ## Outgoing mail
 
 What leaves ODAS for the relay, and what the case keeps of it. [test_outgoing_mail.py](../tests/spec/test_outgoing_mail.py)
@@ -97,6 +109,7 @@ What leaves ODAS for the relay, and what the case keeps of it. [test_outgoing_ma
 - A sent log entry goes out and the case keeps it
 - The send check knows the indiener and the team and marks any other address
 - Save stores the entry with its recipient and sends nothing
+- A note cannot be sent as mail
 
 ## Search
 
