@@ -768,6 +768,13 @@ class MailinSettings(BaseModel):
     port: int
     max_bytes: int
 
+class Option(BaseModel):
+    """One allowed value of an enum field: stored value, UI label, badge style."""
+    model_config = ...
+    value: str
+    label: str
+    css: str
+
 class RefField(Field):
     ...
 

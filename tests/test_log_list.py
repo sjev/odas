@@ -20,7 +20,7 @@ def card_types(html: str) -> list[str]:
 
 def chips(html: str) -> list[str]:
     """The filter chips, as a person reads them."""
-    found = re.findall(r'<button type="button" class="log-chip"[^>]*>(.*?)</button>', html, re.S)
+    found = re.findall(r'<button type="button" class="filter-chip"[^>]*>(.*?)</button>', html, re.S)
     return [" ".join(re.sub(r"<[^>]*>", " ", chip).split()) for chip in found]
 
 

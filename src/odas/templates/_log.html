@@ -97,10 +97,10 @@
 {# An indiener never sees a LOG entry, so the page offers no chip for one. #}
 {% set directions = ["IN", "UIT", "LOG"] if editable else ["IN", "UIT"] %}
 <div class="log" id="log-list">
-    <div class="log-chips" role="group" aria-label="Filter op type">
+    <div class="filter-chips" role="group" aria-label="Filter op type">
         {% for d in directions %}
         {% set n = entries|selectattr("direction", "equalto", d)|list|length %}
-        <button type="button" class="log-chip" data-type="{{ d|lower }}" aria-pressed="true">{{ d }} <span class="log-chip-count">{{ n }}</span></button>
+        <button type="button" class="filter-chip" data-type="{{ d|lower }}" aria-pressed="true">{{ d }} <span class="filter-chip-count">{{ n }}</span></button>
         {% endfor %}
     </div>
     <p class="empty log-none" hidden>Geen items zichtbaar</p>

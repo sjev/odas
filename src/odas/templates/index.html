@@ -51,20 +51,34 @@
     </nav>
     {% endif %}
 
-    {# Its own form: the choice is kept in this browser, never in the address. #}
-    <details class="kolommen">
-        <summary>Kolommen</summary>
-        <form method="post" action="/columns">
-            <input type="hidden" name="back" value="{{ back }}">
-            {% for key, f in candidates.items() %}
-            <label><input type="checkbox" name="columns" value="{{ key }}" {% if key in cols %}checked{% endif %}> {{ f.label }}</label>
+    {# What a person filters stands left; how the table looks stands right. #}
+    <div class="list-bar">
+        {# A badge hides its status in this browser. A zaak without a declared status
+           has no badge, so it always shows. #}
+        {% if zaken and status_counts %}
+        <div class="filter-chips" id="status-chips" role="group" aria-label="Filter op status">
+            {% for s, n in status_counts %}
+            <button type="button" class="filter-chip {{ s.css }}" data-status="{{ s.value }}" aria-pressed="true">{{ s.label or s.value }} <span class="filter-chip-count">{{ n }}</span></button>
             {% endfor %}
-            <button type="submit">Toepassen</button>
-        </form>
-    </details>
+        </div>
+        {% endif %}
+
+        {# Its own form: the choice is kept in this browser, never in the address. #}
+        <details class="kolommen">
+            <summary>Kolommen</summary>
+            <form method="post" action="/columns">
+                <input type="hidden" name="back" value="{{ back }}">
+                {% for key, f in candidates.items() %}
+                <label><input type="checkbox" name="columns" value="{{ key }}" {% if key in cols %}checked{% endif %}> {{ f.label }}</label>
+                {% endfor %}
+                <button type="submit">Toepassen</button>
+            </form>
+        </details>
+    </div>
 
     {% if zaken %}
     {{ macros.zaak_table(zaken, cols, back=back, links=links) }}
+    <p class="empty" id="status-none" hidden>Geen zaken zichtbaar</p>
     {% elif q %}
     <p class="empty">Geen zaken gevonden voor &ldquo;{{ q }}&rdquo;.</p>
     {% else %}
@@ -97,4 +111,8 @@
     </form>
 </dialog>
 {% endif %}
+
+<script src="/static/filter_store.js?v={{ version }}"></script>
+<script src="/static/status_filter.js?v={{ version }}"></script>
+<script>initStatusFilter();</script>
 {% endblock %}

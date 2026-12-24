@@ -41,7 +41,7 @@
             {% for key, f in cols.items() %}<span class="zaak-cell">{{ "herstellen &rarr;"|safe if loop.first }}</span>{% endfor %}
         </a>
         {% else %}
-        <a class="zaak-row" href="/zaken/{{ zaak.ref }}{{ from }}">
+        <a class="zaak-row" href="/zaken/{{ zaak.ref }}{{ from }}"{% if zaak.status %} data-status="{{ zaak.status }}"{% endif %}>
             <span class="zaak-cell" data-label="Ref"><span class="zaak-ref">{{ zaak.ref }}</span></span>
             <span class="zaak-cell"{% if zaak.flagged %} data-label="Opvolgen"{% endif %}>
                 {%- if zaak.flagged %}<span class="zaak-flag" aria-label="Opvolgen">{{ ic.icon("flag", 14) }}</span>{% endif %}</span>

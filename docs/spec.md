@@ -119,3 +119,12 @@ The box on the case list finds cases by word, phrase or field value. [test_searc
 - A word finds a case by any field whatever its case
 - A quoted phrase finds only cases with those words in sequence
 - Field terms combine and a date term matches a month
+
+## Filter on status
+
+The case list counts each status, and a badge hides its cases. [test_status_filter.py](../tests/spec/test_status_filter.py)
+
+- The case list counts the cases of each status in the declared order
+- The status counts follow the open tab
+- The status counts follow the search
+- A case type without a status gets no badges

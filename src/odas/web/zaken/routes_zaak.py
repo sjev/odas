@@ -36,6 +36,7 @@ async def index(request: Request) -> Response:
     accessible = access.visible(access.of(request))
     found = overview.narrow(accessible, q=q, sort=sort)
     soort = overview.open_soort(found, picked)
+    rows = overview.of_soort(found, soort)
     fixed = {k: v for k, v in {"soort": picked, "sort": sort}.items() if v}
     kept = {k: v for k, v in {"q": q, "sort": sort}.items() if v}
     tabs = [
@@ -46,7 +47,8 @@ async def index(request: Request) -> Response:
         request=request,
         name="index.html",
         context={
-            "zaken": overview.of_soort(found, soort),
+            "zaken": rows,
+            "status_counts": overview.status_counts(rows, soort),
             "tabs": tabs if len(tabs) > 1 else [],
             "clear": f"/zaken?{urlencode(fixed)}".rstrip("?"),
             "statuses": [value for value, _ in overview.status_options()],

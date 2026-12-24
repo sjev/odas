@@ -22,6 +22,8 @@ De kolom **Opvolgen** toont ⚑ bij een zaak met een vlag. Een `IN`-bericht zet 
 
 Klik op een kolomkop om te sorteren. Met **Kolommen** kiest u welke kolommen u ziet. ODAS onthoudt deze keuze in uw browser.
 
+Boven de tabel staat per status hoeveel zaken er zijn. Klik op een status om die zaken te verbergen, bijvoorbeeld **Afgerond**. Klik nogmaals om ze weer te tonen. ODAS onthoudt deze keuze in uw browser, ook als u zoekt of een ander tabblad opent. Een zaak zonder status blijft altijd zichtbaar.
+
 ## Zoeken
 
 Zoek op referentie of woord. Zoeken gebeurt in de titel en alle velden. Hoofdletters maken niet uit. Meerdere zoektermen worden gecombineerd.

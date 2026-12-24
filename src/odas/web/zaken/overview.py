@@ -15,9 +15,12 @@ from datetime import datetime
 from typing import Any
 
 from odas.config import (
+    Option,
     RefField,
     RefListField,
+    StatusField,
     all_types,
+    declared_key,
     default_type_name,
     type_fields,
     type_label,
@@ -83,6 +86,19 @@ def status_options() -> list[tuple[str, str]]:
             if f.type == STATUS:
                 found.update({o.value: o.label for o in f.options})
     return list(found.items())
+
+
+def status_counts(zaken: list[Zaak], soort: str) -> list[tuple[Option, int]]:
+    """(status, count) per status this soort declares, in that order; empty without one.
+
+    A status without a zaak stays at zero, so the badges never move. A zaak whose
+    status is empty or undeclared is in no count, and no badge can hide it.
+    """
+    fields = type_fields(soort)
+    status = fields.get(declared_key(fields, StatusField))
+    if status is None:
+        return []
+    return [(o, len([z for z in zaken if z.status == o.value])) for o in status.options]
 
 
 def _order(sort: str) -> Callable[[Zaak], Any]:

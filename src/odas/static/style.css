@@ -131,6 +131,8 @@ nav a { text-decoration: none; }
   content: ""; width: 6px; height: 6px; border-radius: 50%;
   background: currentColor; opacity: .9;
 }
+/* A filter chip for an option without a style of its own; the css below outranks it. */
+.filter-chip { background: var(--st-clsd-bg); color: var(--st-clsd-fg); border: 1px solid currentColor; }
 .status-new      { background: var(--st-new-bg);  color: var(--st-new-fg); }
 .status-progress { background: var(--st-prog-bg); color: var(--st-prog-fg); }
 .status-done     { background: var(--st-done-bg); color: var(--st-done-fg); }
@@ -248,22 +250,22 @@ nav a { text-decoration: none; }
 /* ---- logboek ---- */
 /* A card per entry; the subject is the brightest text. */
 /* Pico draws a role="group" as one joined bar; these chips stay apart. */
-.log-chips[role="group"] {
+.filter-chips[role="group"] {
   display: flex; flex-wrap: wrap; gap: 0.5rem; width: auto;
   margin: 1rem 0 0.5rem; box-shadow: none;
 }
-.log-chips[role="group"] > .log-chip {
+.filter-chips[role="group"] > .filter-chip {
   flex: 0 0 auto; width: auto; margin: 0; padding: 4px 11px; line-height: 1.3;
   border-radius: 999px; font-size: 0.75rem; font-weight: 650; letter-spacing: .04em;
 }
-.log-chips[role="group"] > .log-chip:focus-visible {
+.filter-chips[role="group"] > .filter-chip:focus-visible {
   box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus);
 }
-.log-chip-count { font-weight: 400; font-variant-numeric: tabular-nums; }
-.log-chip[data-type="in"]  { background: var(--log-in-bg);  color: var(--log-in-fg);  border: 1px solid var(--log-in-line); }
-.log-chip[data-type="uit"] { background: var(--log-uit-bg); color: var(--log-uit-fg); border: 1px solid var(--log-uit-line); }
-.log-chip[data-type="log"] { background: var(--log-log-bg); color: var(--log-log-fg); border: 1px solid var(--log-log-line); }
-.log-chip[aria-pressed="false"] {
+.filter-chip-count { font-weight: 400; font-variant-numeric: tabular-nums; }
+.filter-chip[data-type="in"]  { background: var(--log-in-bg);  color: var(--log-in-fg);  border: 1px solid var(--log-in-line); }
+.filter-chip[data-type="uit"] { background: var(--log-uit-bg); color: var(--log-uit-fg); border: 1px solid var(--log-uit-line); }
+.filter-chip[data-type="log"] { background: var(--log-log-bg); color: var(--log-log-fg); border: 1px solid var(--log-log-line); }
+.filter-chip[aria-pressed="false"] {
   background: transparent; color: var(--log-meta-fg);
   border: 1px dashed var(--log-off-border); text-decoration: line-through;
 }
@@ -400,17 +402,32 @@ nav a { text-decoration: none; }
 .zaak-header a.sort { color: inherit; text-decoration: none; }
 .zaak-header a.sort:hover { color: var(--pico-primary); }
 
-.kolommen { margin-bottom: 0.5rem; font-size: 0.9rem; }
+/* The filter left, the column choice right. The choice opens over the table,
+   so the rows stay where they are. */
+.list-bar { display: flex; align-items: flex-start; gap: 0.5rem 1rem; margin-bottom: 0.5rem; }
+.list-bar .filter-chips { margin: 0; }
+.kolommen { position: relative; flex: none; margin: 0 0 0 auto; font-size: 0.9rem; }
 /* The arrow sits next to its word, not at the far edge of a wide page. */
 .kolommen summary::after { display: inline-block; float: none; vertical-align: middle; }
-.kolommen form { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; }
+.kolommen[open] > summary { margin-bottom: 0; }
+.kolommen form {
+  position: absolute; right: 0; top: 100%; z-index: 10;
+  display: grid; gap: 0.4rem; width: max-content; max-width: 80vw;
+  max-height: 40vh; overflow-y: auto;
+  margin: 0.4rem 0 0; padding: 0.75rem 1rem;
+  background: var(--pico-card-background-color);
+  border: 1px solid var(--pico-muted-border-color); border-radius: var(--pico-border-radius);
+  box-shadow: 0 4px 16px rgba(0,0,0,.15);
+}
 .kolommen label { margin: 0; }
-.kolommen button { margin: 0; width: auto; padding-block: 0.3rem; }
+/* A long list scrolls; the button stays in view. */
+.kolommen button { position: sticky; bottom: 0; margin: 0; width: auto; padding-block: 0.3rem; }
 
 .zaak-row {
   text-decoration: none; color: inherit;
   border-radius: 0; transition: background 0.1s;
 }
+.zaak-row[hidden] { display: none; }  /* outranks the grid */
 .zaak-row:hover { background: var(--accent-tint); }
 
 .zaak-cell { min-width: 0; overflow-wrap: anywhere; }
