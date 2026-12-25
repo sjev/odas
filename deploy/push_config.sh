@@ -25,9 +25,10 @@ remote_v=$(ssh -n "$REMOTE_HOST" cat "$REMOTE_DIR/.app/config.yaml" | version)
 # The repo code, not the installed tool: `odas check` migrates a data dir that
 # is behind, and this copy must stay what the server has.
 ODAS_DATA_DIR=$PWD uv run --quiet --project "$ODAS_REPO" python -c '
-from odas import appconfig, zaak
-appconfig.get_config()
-problems = zaak.check_all()
+from odas.config import get_config
+from odas.zaken import check_all
+get_config()
+problems = check_all()
 for p in problems:
     print(f"{p.path}: {p.message}")
 raise SystemExit(bool(problems))
