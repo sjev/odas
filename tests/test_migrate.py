@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import re
+from datetime import date, timedelta
 from email.message import EmailMessage
 from pathlib import Path
 from types import ModuleType
@@ -18,6 +19,7 @@ import pytest
 from odas.config import dataversion, migrations
 from odas.config.migrations import (
     migrate_columns_to_org,
+    migrate_flag_to_date,
     migrate_flag_unanswered,
     migrate_stamp_gewijzigd,
     migrate_stamp_log_times,
@@ -710,3 +712,81 @@ def test_the_flag_migration_stamps_the_layout_revision_and_is_idempotent(layout1
     assert migrate_flag_unanswered.main(layout12, apply=True) == 0
     assert _snapshot(layout12) == after
     assert "version: 13" in (layout12 / ".app" / "config.yaml").read_text("utf8")
+
+
+# ── Layout 13 → 14: the flag is a date ──────────────────────────────────────
+
+
+@pytest.fixture
+def layout13(tmp_path: Path) -> Path:
+    """A layout-13 tree: flags with and without a trail, one zaak without, one deleted."""
+    (tmp_path / ".app").mkdir(exist_ok=True)
+    (tmp_path / ".app" / "config.yaml").write_text(
+        "version: 13              # on-disk layout revision\ntypes: {}\n", encoding="utf8"
+    )
+    up, down = "Opvolgen gewijzigd: — → ja", "Opvolgen gewijzigd: ja → —"
+    hint = "opvolgen: ja             # ja: actie nodig, een IN zet het"
+    for name, flag, trail, entry in (
+        # Set, cleared and set again: the last time counts, not the newer IN.
+        ("zaken/zk-00001-mest", hint, [("01", up), ("03", down), ("05", up)], "2026-06-20-A-IN-x"),
+        ("zaken/zk-00002-sloot", "opvolgen: ja", [("02", "zaak aangemaakt")], "2026-06-07-IN-x"),
+        ("zaken/zk-00003-leeg", "opvolgen: ja", [], "2026-02-30-A-IN-x"),  # no such day
+        ("zaken/zk-00004-klaar", "opvolgen:", [("01", up), ("03", down)], "2026-06-01-A-IN-x"),
+        ("prullenbak/zk-00005-weg", "opvolgen: ja", [("09", up)], "2026-06-08-A-IN-x"),
+    ):
+        folder = tmp_path / name
+        (folder / "log").mkdir(parents=True)
+        text = FLAG_ZAAK.format(ref=folder.name[:8]).replace("titel:", f"{flag}\ntitel:")
+        # The body says it too; only the frontmatter is the flag.
+        (folder / "index.md").write_text(text + "\nopvolgen: ja\n", encoding="utf8")
+        lines = [f"2026-06-{day} 10:00 [jev] {what}\n" for day, what in trail]
+        (folder / "audit.log").write_text("".join(lines), encoding="utf8")
+        (folder / "log" / f"{entry}.md").write_text("---\nonderwerp: x\n---\n", encoding="utf8")
+    return tmp_path
+
+
+def test_a_flag_gets_the_day_after_the_trail_says_it_was_set(layout13: Path) -> None:
+    migrate_flag_to_date.main(layout13, apply=True)
+
+    assert _flag_of(layout13, "zk-00001-mest") == "2026-06-06"
+    deleted, _ = schema.parse((layout13 / "prullenbak/zk-00005-weg/index.md").read_text("utf8"))
+    assert deleted["opvolgen"] == "2026-06-10"
+
+
+def test_a_flag_without_a_trail_takes_the_newest_message(layout13: Path) -> None:
+    """The step to layout 13 set flags without an audit line."""
+    migrate_flag_to_date.main(layout13, apply=True)
+
+    assert _flag_of(layout13, "zk-00002-sloot") == "2026-06-08"
+
+
+def test_a_flag_without_any_date_counts_from_today(layout13: Path) -> None:
+    migrate_flag_to_date.main(layout13, apply=True)
+
+    tomorrow = date.today() + timedelta(days=1)
+    assert _flag_of(layout13, "zk-00003-leeg") == tomorrow.isoformat()
+
+
+def test_a_cleared_flag_stays_cleared_and_the_text_stays_as_it_was(layout13: Path) -> None:
+    index = layout13 / "zaken" / "zk-00004-klaar" / "index.md"
+    before = index.read_bytes()
+    migrate_flag_to_date.main(layout13, apply=True)
+
+    assert index.read_bytes() == before
+    text = (layout13 / "zaken" / "zk-00001-mest" / "index.md").read_text("utf8")
+    assert text.endswith("\nopvolgen: ja\n")  # the body is the person's own
+
+
+def test_the_date_migration_writes_nothing_on_a_dry_run(layout13: Path) -> None:
+    before = _snapshot(layout13)
+    assert migrate_flag_to_date.main(layout13, apply=False) == 5  # four flags and the config
+    assert _snapshot(layout13) == before
+
+
+def test_the_date_migration_stamps_the_layout_revision_and_is_idempotent(layout13: Path) -> None:
+    migrate_flag_to_date.main(layout13, apply=True)
+    after = _snapshot(layout13)
+
+    assert migrate_flag_to_date.main(layout13, apply=True) == 0
+    assert _snapshot(layout13) == after
+    assert "version: 14" in (layout13 / ".app" / "config.yaml").read_text("utf8")

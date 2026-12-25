@@ -18,7 +18,7 @@ termijn_soort: geen      # bv. bezwaar
 toegang:                 # e-mails van personen met toegang tot deze zaak
 juridische_procedure: "Pro forma beroep ingediend bij Rechtbank Rotterdam. Termijn aanvullen beroepsgronden liep tot 4 juni 2026."
 actie: "Kansen in beroep als beperkt ingeschat. Bezwaarschrift bevat onvoldoende onderbouwing van toetsingscriteria art. 4.11 lid 4 APV (natuur- en milieuwaarden, leefbaarheid). Stichting heeft zelf beroep ingediend met kenmerk ROT26-3976 OWBOUW."
-opvolgen: ja
+opvolgen: 2026-06-06
 ---
 
 Beroep door Stichting Stadsgroen Rijnmond tegen omgevingsvergunning voor het kappen van 159 bomen en rooien van circa 550 m² bosplantsoen aan de voet van de Euromast te Rotterdam, ten behoeve van woningbouwontwikkeling.

@@ -5,7 +5,7 @@
 # what is not declared here does not exist here. It is copied verbatim by
 # `odas demo init`, so it is meant to be read.
 
-version: 13              # on-disk layout revision, checked at startup
+version: 14              # on-disk layout revision, checked at startup
 
 org:
   display_name: ODAS demo

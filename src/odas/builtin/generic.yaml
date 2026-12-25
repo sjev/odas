@@ -9,7 +9,7 @@
 # `prefix:` is the two letters in front of a new ref of that type, so a kenmerk
 # reads as its own soort. A type that declares none takes `zk`.
 
-version: 13              # on-disk layout revision, checked at startup
+version: 14              # on-disk layout revision, checked at startup
 
 # Branding, and the columns the overview starts with. Ref, Opvolgen and Naam stand
 # first always, and a person may pick another set for their own browser. Leave
@@ -98,7 +98,8 @@ types:
     status:
       type: status          # the four generic values come with the type
       public: true
-    opvolgen: {type: flag}  # an IN sets it; a person clears it on the zaak page
+    # An IN sets it, `days` after today; a person clears it on the zaak page.
+    opvolgen: {type: flag, days: 1}
     fase:
       type: [vooroverleg, zienswijze, bezwaar, beroep]
       public: true

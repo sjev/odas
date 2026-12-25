@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 
@@ -33,9 +35,14 @@ async def zaak_edit_submit(request: Request, zaak_id: str) -> Response:
 
 
 @router.post("/zaken/{zaak_id}/flag", tags=["ui"])
-async def zaak_flag(request: Request, zaak_id: str, flag: str = Form("")) -> Response:
-    """The tick box on the zaak page. An unticked box posts nothing, so empty clears."""
-    zaken.set_flag(zaak_folder(request, zaak_id), flag == "ja", get_by(request))
+async def zaak_flag(request: Request, zaak_id: str, datum: str = Form("")) -> Response:
+    """The flag dialog on the zaak page. It posts a day; an empty one clears the flag."""
+    folder = zaak_folder(request, zaak_id)
+    try:
+        due = date.fromisoformat(datum) if datum else None
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=f"Ongeldige datum: {datum}.") from e
+    zaken.set_flag(folder, due, get_by(request))
     return RedirectResponse(f"/zaken/{zaak_id}", status_code=303)
 
 

@@ -45,7 +45,7 @@ def test_a_reply_to_a_sent_message_lands_as_in_without_the_quote_and_flags_the_c
         },
     )
     [sent] = sandbox.sent
-    assert not sandbox.zaak(REF).flagged
+    assert sandbox.zaak(REF).follow_up is None
 
     # when: the indiener answers, quoting that message
     reply = mail(
@@ -64,11 +64,11 @@ def test_a_reply_to_a_sent_message_lands_as_in_without_the_quote_and_flags_the_c
     [entry] = [e for e in zaak.log_entries if e.direction == "IN"]
     assert entry.name == "2026-08-01-A-IN-re-uw-hulpvraag"
     assert entry.frontmatter["van"] == "b@example.org"
-    assert zaak.flagged
+    assert zaak.follow_up is not None
 
     assert sandbox.new_audit(REF) == [
         (TEAMLID, "e-mail verstuurd (UIT): Uw hulpvraag"),
-        ("b@example.org", "Opvolgen gewijzigd: — → ja"),
+        ("b@example.org", "Opvolgen gewijzigd: — → 2026-08-02"),
         ("b@example.org", "e-mail vastgelegd (IN): Re: Uw hulpvraag"),
     ]
 
@@ -116,7 +116,7 @@ def test_a_team_forward_keeps_the_original_sender_date_and_subject_and_the_remar
     assert entry.body.strip() == "Graag bewaren bij de zaak.\n\nHierbij het besluit."
 
     assert sandbox.new_audit(REF) == [
-        (TEAMLID, "Opvolgen gewijzigd: — → ja"),
+        (TEAMLID, "Opvolgen gewijzigd: — → 2026-08-02"),
         (TEAMLID, "e-mail vastgelegd (IN): Besluit op uw Woo-verzoek"),
     ]
     assert sandbox.changed_files() == {
@@ -143,7 +143,7 @@ def test_the_case_address_in_bcc_files_uit_and_in_cc_files_log(sandbox: Sandbox)
         "2026-08-01-A-UIT-stand-van-zaken",
         "2026-08-01-B-LOG-overleg",
     ]
-    assert not zaak.flagged
+    assert zaak.follow_up is None
 
     assert sandbox.new_audit(REF) == [
         (TEAMLID, "e-mail vastgelegd (UIT): Stand van zaken"),

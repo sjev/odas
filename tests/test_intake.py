@@ -385,7 +385,7 @@ def test_a_new_form_submission_waits_for_the_team(client: TestClient, tmp_path: 
     z = zaak.load(folder)
     assert [e.direction for e in z.log_entries] == ["IN"]  # the submission, and nothing after it
     assert z.log_entries[0].frontmatter["onderwerp"] == "indiening"
-    assert z.frontmatter["opvolgen"] == "ja"  # a new submission needs the team
+    assert z.follow_up is not None  # a new submission needs the team
     assert "bevestiging verstuurd naar a@example.org" in z.history  # the send is in the audit
     assert "Bevestiging verstuurd naar a@example.org." in z.log_entries[0].body
 
@@ -420,7 +420,7 @@ def test_a_confirmation_that_cannot_go_out_is_recorded_in_the_zaak(
     assert [e.direction for e in z.log_entries] == ["IN"]  # no entry hides the submission
     assert "Bevestiging niet verstuurd naar a@example.org" in z.log_entries[0].body
     assert "relay.example.nl nam het bericht niet aan." in z.log_entries[0].body
-    assert z.frontmatter["opvolgen"] == "ja"  # a new submission needs the team
+    assert z.follow_up is not None  # a new submission needs the team
 
 
 def _box(html: str) -> str:

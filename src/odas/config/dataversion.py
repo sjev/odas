@@ -22,7 +22,7 @@ from pathlib import Path
 
 from odas.config import appconfig, configload, migrations
 
-DATA_VERSION = 13
+DATA_VERSION = 14
 
 LOCK_FILE = ".migrating"
 

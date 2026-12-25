@@ -19,7 +19,7 @@ toegang:                 # e-mails van personen met toegang tot deze zaak
   - f.wielinga@example.org
 juridische_procedure: "De provincie wil de mestverwerkingsinstallatie bij Grubbenvorst fors uitbreiden, dicht bij het Natura 2000-gebied **Maasduinen**. Eerst een zienswijze op het ontwerpbesluit. Het definitieve besluit is vrijwel ongewijzigd, dus nu bezwaar. De bezwaartermijn loopt tot 26 juni 2026."
 actie: "Ontwerpbesluit en ecologisch onderzoek beoordeeld en de vereniging geadviseerd over de zienswijze. Veenwacht stelt nu het bezwaarschrift op."
-opvolgen: ja
+opvolgen: 2026-06-24
 ---
 
 ## Samenvatting

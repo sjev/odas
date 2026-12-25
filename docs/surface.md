@@ -58,7 +58,7 @@ Each module's job, from its docstring. Root: `src/odas/`.
   - **fields/** Field kinds: one module per component, `FIELD_TYPES` names them all.
     - `base.py` The contract every field kind implements.
     - `basic.py` The kinds that are a widget choice and nothing more.
-    - `flag.py` The `flag` kind: the work waits for the team. Markup in templates/fields/flag.html.
+    - `flag.py` The `flag` kind: the day the work waits for the team. Markup in templates/fields/flag.html.
     - `latlon.py` The `latlon` kind: a place. Markup and map dialog in templates/fields/latlon.html.
     - `soort.py` The `soort` kind: the type-registry key carried by every zaak.
     - `status.py` The `status` kind: where a zaak stands. Markup in templates/fields/status.html.
@@ -71,6 +71,7 @@ Each module's job, from its docstring. Root: `src/odas/`.
   - **migrations/** Bring a data dir up to the layout this app needs.
     - `migrate_columns_to_org.py` Layout 10 -> 11: the organisation names its overview columns in one list.
     - `migrate_experts_to_toegang.py` Layout 4 → 5: the `experts` field becomes `toegang`, and `group_experts` goes.
+    - `migrate_flag_to_date.py` Layout 13 → 14: the flag on a zaak is a date.
     - `migrate_flag_unanswered.py` Layout 12 → 13: a zaak carries its own flag.
     - `migrate_mail_capture.py` Layout 5 → 6: ODAS stops sending correspondence and starts capturing it.
     - `migrate_stamp_gewijzigd.py` Layout 9 → 10: every record carries the moment it last changed.
@@ -485,8 +486,8 @@ class Zaak:
     @property
     def termijn(self) -> Termijn | None: ...
     @property
-    def flagged(self) -> bool:
-        """The work waits for the team. An IN sets it; only a person clears it."""
+    def follow_up(self) -> FollowUp | None:
+        """When the work waits for the team. An IN sets it; only a person clears it."""
     @property
     def created(self) -> datetime | None: ...
     @property
@@ -588,8 +589,8 @@ def scan_log(folder: Path) -> list[LogEntry]:
 def set_field(folder: Path, key: str, value: str, by: str) -> None:
     """Set one frontmatter field, re-serialize canonically, append an audit line."""
 
-def set_flag(folder: Path, on: bool, by: str) -> None:
-    """Set or clear the flag field. A type that declares none has nothing to set."""
+def set_flag(folder: Path, due: date | None, by: str) -> None:
+    """Set the flag to a day, or clear it with None. A type that declares none has nothing to set."""
 
 def start() -> bool:
     """Claim the one backup slot. False while a backup runs."""
@@ -653,7 +654,7 @@ BASE_TYPE_SPECS: dict[str, Any]
 
 CONFIG_TEMPLATE = PACKAGE_DIR / 'builtin' / 'generic.yaml'
 
-DATA_VERSION = 13
+DATA_VERSION = 14
 
 FILE_MODE = 384
 
@@ -748,11 +749,18 @@ class Field(BaseModel):
         """Where this field puts a zaak in an order. A zaak with no value comes last."""
     def initial(self) -> str: ...
 
-class FlagField(BoolField):
-    """An IN sets it; only a person clears it, with the tick box on the zaak page."""
+class FlagField(DateField):
+    """An IN sets it; only a person clears it, with the dialog on the zaak page."""
     overview = ...
     hint: str
+    days: NonNegativeInt
     editable: Annotated[frozenset[str], BeforeValidator(_as_editable)]
+    def default_due(self, today: date) -> date: ...
+    def due(self, value: str) -> date | None:
+        """The date on disk; None when the value is empty or unreadable."""
+    def passed(self, value: str, today: date) -> bool:
+        """The team must act now. An unreadable value counts, so no flag is ever lost."""
+    def check(self, key: str, fm: dict[str, str]) -> None: ...
 
 class LatLonField(Field):
     """A location, held as free text, as `lat,lon`, or in degrees as Google Maps gives it."""
@@ -970,7 +978,7 @@ def type_prefix(name: str) -> str:
 | POST | `/zaken/{zaak_id}/bewerken` | `zaken.routes_zaak_edit.zaak_edit_submit` |  |
 | GET | `/zaken/{zaak_id}/export.md` | `zaken.routes_zaak.zaak_export_text` |  |
 | GET | `/zaken/{zaak_id}/export.zip` | `zaken.routes_zaak.zaak_export_zip` |  |
-| POST | `/zaken/{zaak_id}/flag` | `zaken.routes_zaak_edit.zaak_flag` | The tick box on the zaak page. An unticked box posts nothing, so empty clears. |
+| POST | `/zaken/{zaak_id}/flag` | `zaken.routes_zaak_edit.zaak_flag` | The flag dialog on the zaak page. It posts a day; an empty one clears the flag. |
 | POST | `/zaken/{zaak_id}/relatie/{key}` | `zaken.routes_zaak_edit.zaak_relatie` | Add or remove a member of a `zaken` field. The picker is the only writer. |
 | GET | `/zaken/{zaak_id}/verwijderen` | `zaken.routes_zaak.zaak_delete_form` | The one confirm step: the title, the attachment count, and where it lands. |
 | POST | `/zaken/{zaak_id}/verwijderen` | `zaken.routes_zaak.zaak_delete` |  |

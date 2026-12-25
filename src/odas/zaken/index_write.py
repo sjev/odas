@@ -8,6 +8,7 @@ text, which is what makes retyping a zaak possible.
 from __future__ import annotations
 
 import logging
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -59,14 +60,14 @@ def set_field(folder: Path, key: str, value: str, by: str) -> None:
         log.info(f"Status changed: ref={folder.name!r} {old!r} -> {value!r} by={by!r}")
 
 
-def set_flag(folder: Path, on: bool, by: str) -> None:
-    """Set or clear the flag field. A type that declares none has nothing to set.
+def set_flag(folder: Path, due: date | None, by: str) -> None:
+    """Set the flag to a day, or clear it with None. A type that declares none has nothing to set.
 
     No validation: a message must land on a zaak with a fault.
     """
     z = zaak.load(folder)
     key = declared_key(z.fields, FlagField)
-    old, new = z.frontmatter.get(key, ""), "ja" if on else ""
+    old, new = z.frontmatter.get(key, ""), due.isoformat() if due else ""
     if not key or old == new:
         return
     write_index(folder, {**z.frontmatter, key: new}, z.body, z.fields)

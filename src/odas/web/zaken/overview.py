@@ -11,7 +11,7 @@ parses.
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from odas.config import (
@@ -34,6 +34,13 @@ def _newest_first(when: datetime | None) -> tuple[int, float]:
     return (0, -when.timestamp()) if when else (1, 0.0)
 
 
+def _flag_first(z: Zaak) -> tuple[int, date]:
+    """The earliest day first. An unreadable day is on top, a zaak without a flag last."""
+    if z.follow_up is None:
+        return (1, date.min)
+    return (0, z.follow_up.due or date.min)
+
+
 # The orders every soort offers, whatever it declares. Every other order is a
 # field a person may show as a column. Each key leads with 0 for a value, 1 or
 # more for none, so a turned-round order can keep the empty ones last.
@@ -42,8 +49,7 @@ BASE_SORTS: dict[str, Callable[[Zaak], Any]] = {
     "gewijzigd": lambda z: _newest_first(z.modified),
     "ref": lambda z: (0, z.ref),
     "titel": lambda z: (0, z.titel.casefold()),
-    # Both groups carry a value, so a second click turns this order round as well.
-    zaak_columns.FLAGGED: lambda z: (0, 0 if z.flagged else 1),
+    zaak_columns.FLAGGED: _flag_first,
 }
 REF_KEYS = ("zaak", "ref")  # what a person calls the ref in the box
 OVERIG = "overig"  # the entry for a soort the config no longer declares

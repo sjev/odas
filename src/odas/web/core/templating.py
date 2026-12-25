@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from email.utils import parseaddr
 from typing import Any
 
@@ -68,6 +68,11 @@ def fmt_date(value: Any) -> str:
     return f"{dt.year}.{dt.month:02d}.{dt.day:02d}"
 
 
+def today() -> date:
+    """The day on the clock of the org."""
+    return config.now().date()
+
+
 templates = Jinja2Templates(
     directory=str(_BASE_DIR / "templates"), context_processors=[_org_context]
 )
@@ -84,6 +89,8 @@ templates.env.globals["default_columns"] = zaak_columns.defaults
 # A row carries the list it came from, so the back link restores the filter and
 # the order. The address is untrusted input; this holds it on this site.
 templates.env.globals["same_site"] = zaak_columns.same_site
+# A callable: the day changes while the app runs.
+templates.env.globals["today"] = today
 # The `wetten/` folder is the declaration, so the menu entry follows the disk and
 # not a flag. A callable: a law can be fetched long after the app started.
 templates.env.globals["has_wetten"] = has_wetten

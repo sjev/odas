@@ -2,13 +2,39 @@
 
 {% macro input(key, f, values, ctx) %}{% endmacro %}
 
-{# One click sets or clears it; there is no form to open first. #}
+{# The flag opens a dialog that picks, changes or clears the day. A new flag
+   starts on the day an IN would give it. #}
 {% macro detail(key, f, values) %}
-<form method="post" action="/zaken/{{ values.get('id') }}/flag" class="flag-form">
-    <label class="flag-box{% if values.get(key) == 'ja' %} on{% endif %}" aria-label="{{ f.label }}">
-        <input type="checkbox" name="flag" value="ja"{% if values.get(key) == "ja" %} checked{% endif %}
-            onchange="this.form.submit()">
-        {{ ic.icon("flag", 14) }}
-    </label>
-</form>
+{%- set value = values.get(key) or "" %}
+{%- set due = f.due(value) %}
+{%- set action = "/zaken/" ~ values.get("id") ~ "/flag" %}
+<button type="button" class="flag-btn{% if f.passed(value, today()) %} passed{% endif %}"
+    title="{{ 'Datum wijzigen' if value else 'Vlag zetten' }}"
+    onclick="document.getElementById('flag-dialog').showModal()">
+    {{ ic.icon("flag", 14) }} {{ value|dt or "Vlag zetten" }}
+</button>
+<dialog id="flag-dialog">
+    <article>
+        <header>
+            <button aria-label="Close" rel="prev"
+                onclick="document.getElementById('flag-dialog').close()"></button>
+            <h3>{{ f.label }}</h3>
+        </header>
+        <form method="post" action="{{ action }}" id="flag-set">
+            <label>Actie nodig vanaf
+                <input type="date" name="datum" value="{{ due or f.default_due(today()) }}" required>
+            </label>
+        </form>
+        {# Its own form: it posts no day, and no day clears the flag. #}
+        <form method="post" action="{{ action }}" id="flag-clear"></form>
+        <footer><div class="user-dialog-actions">
+            {% if value %}
+            <button type="submit" form="flag-clear" class="btn-cancel">Vlag weghalen</button>
+            {% else %}
+            <button type="button" onclick="document.getElementById('flag-dialog').close()">Annuleren</button>
+            {% endif %}
+            <button type="submit" form="flag-set">Opslaan</button>
+        </div></footer>
+    </article>
+</dialog>
 {%- endmacro %}

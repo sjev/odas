@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from odas import config
+from odas.config import FlagField, declared_key
 from odas.zaken import documents, schema, zaak
 from odas.zaken.folder_store import write_text_atomic
 from odas.zaken.index_write import parse_raw, set_flag
@@ -80,9 +81,18 @@ def _write_log_dir(
 
 
 def _flag(folder: Path, direction: str, by: str) -> None:
-    """A message that came in needs the team, whatever came before it."""
-    if direction == "IN":
-        set_flag(folder, True, by)
+    """A message that came in needs the team. It never puts off a day that stands."""
+    if direction != "IN":
+        return
+    z = zaak.load(folder)
+    f = z.fields.get(declared_key(z.fields, FlagField))
+    if not isinstance(f, FlagField):
+        return
+    due = f.default_due(config.now().date())
+    standing = z.follow_up
+    if standing and (standing.due is None or standing.due <= due):
+        return
+    set_flag(folder, due, by)
 
 
 def write_log_entry(

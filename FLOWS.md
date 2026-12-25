@@ -46,7 +46,7 @@ Fields, summary, the follow-up flag, `toegang`, linked cases of a dossier.
 1. The person picks `LOG`, `UIT` or `IN`, a date, text and files.
 2. ODAS files the entry under the date it happened, not the date of entry.
 3. The files sit inside the entry folder. The documents list shows them, it does not copy them.
-4. An `IN` entry sets the flag.
+4. An `IN` entry sets the flag to a date: `days` after today, by default the next day. An earlier date stays.
 
 **Why:** the logbook is the legal record. Its order must follow reality.
 
@@ -79,7 +79,7 @@ Only `UIT` leaves: a note mailed to the `indiener` filed their replies as `LOG` 
 4. A forward from the team keeps the original sender, date and subject. The remark becomes a note.
 5. A reply to a held message loses its quote. Any other message stays whole.
 6. A reply to a `LOG` entry is filed as `LOG`. Only older notes went out as mail (flow 5).
-7. `IN` sets the flag. The autoreply goes out at most once per sender, case and day.
+7. `IN` sets the flag (flow 4). The autoreply goes out at most once per sender, case and day.
 8. A failed DKIM check files the message anyway and writes a warning to the mail log.
 
 **Why:** a lost reply is worse than a stray one. Mail is the main input of a legal case.
@@ -97,7 +97,7 @@ Only `UIT` leaves: a note mailed to the `indiener` filed their replies as `LOG` 
 ## 8. The `indiener` follows the case
 
 1. The token opens one case. Only public fields show. Documents stay hidden.
-2. A reaction is filed as `IN` and sets the flag. ODAS sends no notice.
+2. A reaction is filed as `IN` and sets the flag (flow 4). ODAS sends no notice.
 3. The `indiener` may edit a short whitelist of fields.
 
 **Why:** read access without an account. The flag replaces a notice mail.

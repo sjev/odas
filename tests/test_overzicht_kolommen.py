@@ -193,12 +193,13 @@ def test_a_click_on_the_opvolgen_header_puts_the_waiting_zaken_on_top(client: Te
     assert marked == sorted(marked, reverse=True)  # no unmarked zaak between two marked ones
 
 
-def test_a_second_click_on_the_opvolgen_header_puts_them_last(client: TestClient) -> None:
+def test_a_second_click_on_the_opvolgen_header_keeps_them_on_top(client: TestClient) -> None:
+    """It turns the dates round; a zaak without a flag stays last."""
     once = client.get(links(client.get("/zaken").text)["Opvolgen"])
     marked = [MARK in r for r in rows(client.get(links(once.text)["Opvolgen"]).text)]
 
-    assert marked[-1] is True
-    assert marked == sorted(marked)
+    assert marked[0] is True
+    assert marked == sorted(marked, reverse=True)
 
 
 def row_href(page: str) -> str:

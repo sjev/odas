@@ -19,7 +19,7 @@ toegang:                 # e-mails van personen met toegang tot deze zaak
   - elin@example.org
 juridische_procedure: "Adviesvraag over het additionaliteitsvereiste bij omgevingsvergunningen N2000-activiteit; provincie Gelderland beroept zich op vage herstelplannen en afroming van stikstofrechten; indiener voert procedures in eigen beheer."
 actie: "Vraag uitgezet bij Elin de Boer (groenrecht.example.org); Elin heeft jurisprudentiedocument opgesteld en bevestigd dat de stelling van de provincie niet houdbaar is."
-opvolgen: ja
+opvolgen: 2026-06-11
 ---
 
 ## Samenvatting

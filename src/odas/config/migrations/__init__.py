@@ -23,6 +23,7 @@ from pathlib import Path
 from odas.config.migrations import (
     migrate_columns_to_org,
     migrate_experts_to_toegang,
+    migrate_flag_to_date,
     migrate_flag_unanswered,
     migrate_mail_capture,
     migrate_stamp_gewijzigd,
@@ -43,6 +44,7 @@ STEPS: dict[int, Callable[[Path, bool], object]] = {
     10: migrate_columns_to_org.main,
     11: migrate_stamp_log_times.main,
     12: migrate_flag_unanswered.main,
+    13: migrate_flag_to_date.main,
 }
 # Every migration writes one of these, and nothing else. A document never changes.
 BACKUP_PATTERNS = ("*.md", "*.yaml", ".access-token")

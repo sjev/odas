@@ -43,8 +43,8 @@
         {% else %}
         <a class="zaak-row" href="/zaken/{{ zaak.ref }}{{ from }}"{% if zaak.status %} data-status="{{ zaak.status }}"{% endif %}>
             <span class="zaak-cell" data-label="Ref"><span class="zaak-ref">{{ zaak.ref }}</span></span>
-            <span class="zaak-cell"{% if zaak.flagged %} data-label="Opvolgen"{% endif %}>
-                {%- if zaak.flagged %}<span class="zaak-flag" aria-label="Opvolgen">{{ ic.icon("flag", 14) }}</span>{% endif %}</span>
+            <span class="zaak-cell"{% if zaak.follow_up %} data-label="Opvolgen"{% endif %}>
+                {%- if zaak.follow_up %}<span class="zaak-flag{% if not zaak.follow_up.passed %} upcoming{% endif %}" aria-label="Opvolgen {{ zaak.follow_up.due|dt }}">{{ ic.icon("flag", 14) }} {{ zaak.follow_up.due|dt }}</span>{% endif %}</span>
             <span class="zaak-cell" data-label="Naam">{{ zaak.titel }}</span>
             {# A cell this soort has no field for stays in place, so the columns
                keep lining up, but carries no label: a card must not print a

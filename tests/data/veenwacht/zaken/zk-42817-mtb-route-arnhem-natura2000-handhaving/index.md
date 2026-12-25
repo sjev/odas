@@ -18,7 +18,7 @@ termijn_soort: geen      # bv. bezwaar
 toegang:                 # e-mails van personen met toegang tot deze zaak
 juridische_procedure: "Handhavingsverzoek bij Provincie Gelderland (bevoegd gezag) over MTB-pad in Natura 2000-gebied gemeente Arnhem. Provincie heeft Last onder dwangsom opgelegd aan Routebureau Veluwe wegens ontbreken ecologisch rapport, maar handhaaft feitelijk niet. BWA overweegt voorlopige voorziening om het pad te sluiten."
 actie: "Adviesvraag in januari 2026 doorgeleid naar expert Gerrit van Dalen; vervolgvraag van juni 2026 eveneens doorgestuurd, Van Dalen heeft ontvangst bevestigd."
-opvolgen: ja
+opvolgen: 2026-06-17
 ---
 
 ## Samenvatting

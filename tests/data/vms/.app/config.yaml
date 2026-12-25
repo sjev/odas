@@ -8,7 +8,7 @@
 # behandelaar to assign; the team creates zaken itself, so intake stays off.
 # There is no `dossier` type: every zaak is already a dossier here.
 
-version: 13               # on-disk layout revision, checked at startup
+version: 14               # on-disk layout revision, checked at startup
 
 org:
   display_name: Vereniging Mooi Stroomdal

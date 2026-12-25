@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import date
+
+import pytest
 from conftest import TEAMLID
 
+from odas.zaken.zaak import FollowUp
 from spec.harness import Sandbox, listed
 
 
@@ -66,12 +70,8 @@ def test_the_case_list_shows_the_most_recently_changed_case_first(sandbox: Sandb
     }
 
 
-def test_an_in_entry_flags_the_case_and_the_checkbox_clears_the_flag(sandbox: Sandbox) -> None:
-    # given: a case without a flag gets a received message
-    sandbox.datadir("veenwacht", now="2026-08-01 09:00")
-    ref = "zk-48595"
-    folder = "zaken/zk-48595-woo-schutterij"
-    assert not sandbox.zaak(ref).flagged
+def _receive(sandbox: Sandbox, ref: str) -> None:
+    """A team member files a received message on the case."""
     sandbox.client.post(
         f"/zaken/{ref}/log",
         data={
@@ -81,26 +81,132 @@ def test_an_in_entry_flags_the_case_and_the_checkbox_clears_the_flag(sandbox: Sa
             "body": "Hoe staat het?",
         },
     )
-    assert sandbox.zaak(ref).flagged
 
-    # when: a team member unticks Opvolgen on the case page
-    r = sandbox.client.post(f"/zaken/{ref}/flag", data={}, follow_redirects=False)
 
-    # then: the flag is gone and the entry stays
+def _pick(sandbox: Sandbox, ref: str, datum: str) -> None:
+    """A team member saves the flag dialog; an empty date is the button that clears it."""
+    r = sandbox.client.post(f"/zaken/{ref}/flag", data={"datum": datum}, follow_redirects=False)
     assert r.status_code == 303
+
+
+def test_an_in_entry_flags_the_case_for_the_next_day(sandbox: Sandbox) -> None:
+    # given: a case without a flag
+    sandbox.datadir("veenwacht", now="2026-08-01 09:00")
+    ref = "zk-48595"
+    folder = "zaken/zk-48595-woo-schutterij"
+    assert sandbox.zaak(ref).follow_up is None
+
+    # when: a message comes in
+    _receive(sandbox, ref)
+
+    # then: the case waits for the team from tomorrow
     zaak = sandbox.zaak(ref)
-    assert not zaak.flagged
+    assert zaak.follow_up == FollowUp(due=date(2026, 8, 2), passed=False)
     [entry] = zaak.log_entries
     assert entry.direction == "IN"
 
     assert sandbox.new_audit(ref) == [
-        (TEAMLID, "Opvolgen gewijzigd: — → ja"),
+        (TEAMLID, "Opvolgen gewijzigd: — → 2026-08-02"),
         (TEAMLID, "log-item aangemaakt (IN): Vraag"),
-        (TEAMLID, "Opvolgen gewijzigd: ja → —"),
     ]
-
     assert sandbox.changed_files() == {
         f"{folder}/index.md": "changed",
         f"{folder}/audit.log": "changed",
         f"{folder}/log/{entry.name}.md": "created",  # no files, so no folder
     }
+
+
+def test_an_in_entry_sets_the_flag_with_the_days_of_its_case_type(sandbox: Sandbox) -> None:
+    # given: an overleg, whose type declares `days: 3`
+    sandbox.datadir("veenwacht", now="2026-08-01 09:00")
+    ref = "ov-29772"
+    assert sandbox.zaak(ref).follow_up is None
+
+    # when: a message comes in
+    _receive(sandbox, ref)
+
+    # then: the flag falls due three days from now
+    assert sandbox.zaak(ref).follow_up == FollowUp(due=date(2026, 8, 4), passed=False)
+
+
+def test_a_person_picks_a_date_for_the_flag_changes_it_and_clears_it(sandbox: Sandbox) -> None:
+    # given: a case without a flag
+    sandbox.datadir("veenwacht", now="2026-08-01 09:00")
+    ref = "zk-48595"
+    folder = "zaken/zk-48595-woo-schutterij"
+
+    # when: a team member picks a date, picks another, then clears the flag
+    _pick(sandbox, ref, "2026-08-14")
+    picked = sandbox.zaak(ref).follow_up
+    _pick(sandbox, ref, "2026-08-10")
+    changed = sandbox.zaak(ref).follow_up
+    _pick(sandbox, ref, "")
+    cleared = sandbox.zaak(ref).follow_up
+
+    # then: the case held each date in turn, and the trail tells all three steps
+    assert picked == FollowUp(due=date(2026, 8, 14), passed=False)
+    assert changed == FollowUp(due=date(2026, 8, 10), passed=False)
+    assert cleared is None
+
+    assert sandbox.new_audit(ref) == [
+        (TEAMLID, "Opvolgen gewijzigd: — → 2026-08-14"),
+        (TEAMLID, "Opvolgen gewijzigd: 2026-08-14 → 2026-08-10"),
+        (TEAMLID, "Opvolgen gewijzigd: 2026-08-10 → —"),
+    ]
+    assert sandbox.changed_files() == {
+        f"{folder}/index.md": "changed",
+        f"{folder}/audit.log": "changed",
+    }
+
+
+@pytest.mark.parametrize(
+    ("now", "passed"), [("2026-06-23 23:59", False), ("2026-06-24 00:00", True)]
+)
+def test_a_flag_is_upcoming_the_day_before_its_date_and_passed_on_the_date(
+    sandbox: Sandbox, now: str, passed: bool
+) -> None:
+    # given: a case with a flag for 2026-06-24
+    sandbox.datadir("veenwacht", now=now)
+
+    # when: a team member opens the case list
+    r = sandbox.client.get("/zaken")
+
+    # then: the flag calls for action from the first minute of that day
+    [row] = [z for z in listed(r) if z.ref == "zk-00001"]
+    assert row.follow_up == FollowUp(due=date(2026, 6, 24), passed=passed)
+
+    assert sandbox.changed_files() == {}  # reading changes nothing
+
+
+@pytest.mark.parametrize(
+    ("standing", "after"),
+    [("2026-08-20", date(2026, 8, 2)), ("2026-07-15", date(2026, 7, 15))],
+)
+def test_an_in_entry_moves_a_later_date_forward_and_leaves_an_earlier_date_alone(
+    sandbox: Sandbox, standing: str, after: date
+) -> None:
+    # given: a case that a team member flagged for a date
+    sandbox.datadir("veenwacht", now="2026-08-01 09:00")
+    ref = "zk-48595"
+    _pick(sandbox, ref, standing)
+
+    # when: a message comes in
+    _receive(sandbox, ref)
+
+    # then: the flag holds the earlier of that date and tomorrow
+    follow_up = sandbox.zaak(ref).follow_up
+    assert follow_up is not None
+    assert follow_up.due == after
+
+
+def test_a_click_on_the_opvolgen_header_puts_the_earliest_date_first(sandbox: Sandbox) -> None:
+    # given: the help desk, with four flagged cases and one without a flag
+    sandbox.datadir("veenwacht", now="2026-08-01 09:00")
+
+    # when: a team member orders the list on the flag, then turns the order round
+    up = listed(sandbox.client.get("/zaken?sort=flag"))
+    down = listed(sandbox.client.get("/zaken?sort=-flag"))
+
+    # then: the dates run up, then down, and the case without a flag is last both times
+    assert [z.ref for z in up] == ["zk-93810", "zk-67234", "zk-42817", "zk-00001", "zk-48595"]
+    assert [z.ref for z in down] == ["zk-00001", "zk-42817", "zk-67234", "zk-93810", "zk-48595"]

@@ -10,7 +10,7 @@
 # The identity of a zaak is external, so the fields point outward: which body is
 # on the other side, their reference, and their contact person.
 
-version: 13               # on-disk layout revision, checked at startup
+version: 14               # on-disk layout revision, checked at startup
 
 org:
   display_name: Mr. A. Jansen

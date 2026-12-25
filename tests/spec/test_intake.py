@@ -55,7 +55,7 @@ def test_the_public_form_creates_a_case_files_the_documents_and_mails_a_token_li
 
     assert sandbox.new_audit(ref) == [
         ("indiener", "zaak aangemaakt"),
-        ("indiener", "Opvolgen gewijzigd: — → ja"),
+        ("indiener", "Opvolgen gewijzigd: — → 2026-08-02"),
         ("systeem", "bevestiging verstuurd naar bram@example.org"),
     ]
 
@@ -76,7 +76,7 @@ def test_a_reaction_through_the_token_link_lands_as_in_and_flags_the_case(sandbo
     ref = "zk-48595"
     folder = "zaken/zk-48595-woo-schutterij"
     zaak = sandbox.zaak(ref)
-    assert not zaak.flagged
+    assert zaak.follow_up is None
 
     # when: the indiener sends a reaction on the token page
     r = sandbox.visitor().post(
@@ -95,11 +95,11 @@ def test_a_reaction_through_the_token_link_lands_as_in_and_flags_the_case(sandbo
     [entry] = zaak.log_entries
     assert entry.name == "2026-08-01-A-IN-aanvulling"
     assert entry.body.strip() == "Het besluit is gepubliceerd."
-    assert zaak.flagged
+    assert zaak.follow_up is not None
     assert sandbox.sent == []
 
     assert sandbox.new_audit(ref) == [
-        ("Bram de Vries", "Opvolgen gewijzigd: — → ja"),
+        ("Bram de Vries", "Opvolgen gewijzigd: — → 2026-08-02"),
         ("Bram de Vries", "reactie ontvangen: Aanvulling"),
     ]
     assert sandbox.changed_files() == {

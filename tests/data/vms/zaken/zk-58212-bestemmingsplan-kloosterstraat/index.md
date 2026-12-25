@@ -10,7 +10,7 @@ locatie:                 # lat,lon (zet via kaart)
 termijn_datum: 2026-08-01 # JJJJ-MM-DD
 termijn_soort: zienswijze # geen | zienswijze | bezwaar | beroep
 toegang:                 # e-mails van personen met toegang tot deze zaak
-opvolgen: ja
+opvolgen: 2026-06-19
 ---
 
 ## Samenvatting

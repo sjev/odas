@@ -229,7 +229,7 @@ def test_a_name_in_a_received_entry_mails_the_colleague_too(sandbox: Sandbox) ->
     assert mail["To"] == COLLEGA
     [entry] = sandbox.zaak(ref).log_entries
     assert sandbox.new_audit(ref) == [
-        (TEAMLID, "Opvolgen gewijzigd: — → ja"),  # an IN entry sets the flag
+        (TEAMLID, "Opvolgen gewijzigd: — → 2026-05-21"),  # an IN entry sets the flag
         (TEAMLID, "log-item aangemaakt (IN): Brief"),
         (TEAMLID, "melding verstuurd aan Uma Thurman <uma@example.org>: Brief"),
     ]

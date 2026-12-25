@@ -143,10 +143,13 @@ nav a { text-decoration: none; }
 .case-header { margin-bottom: 1.75rem; }
 .title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .title-row h1 { margin: 0; }
-.flag-form { display: inline; margin: 0; }
-.flag-box { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
-.flag-box input { margin: 0; }
-.flag-box.on { color: var(--pico-del-color); }
+/* The flag reads as text, in the colours of the Opvolgen column; the click opens its dialog. */
+.flag-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  width: auto; margin: 0; padding: 0;
+  background: none; border: none; color: var(--pico-muted-color); font-size: inherit;
+}
+.flag-btn.passed { color: var(--pico-del-color); }
 .meta,
 .case-subtitle,
 .reageer-line { color: var(--pico-muted-color); font-size: 0.875rem; }
@@ -436,8 +439,9 @@ nav a { text-decoration: none; }
   font-family: var(--pico-font-family-monospace);
   font-size: 0.8rem; color: var(--pico-muted-color);
 }
-/* The Opvolgen column: the work waits for the team. */
-.zaak-flag { color: var(--pico-del-color); }
+/* The Opvolgen column: red from the day the team must act, muted before it. */
+.zaak-flag { color: var(--pico-del-color); white-space: nowrap; }
+.zaak-flag.upcoming { color: var(--pico-muted-color); }
 
 /* A dossier's members, in the side column: one member, one remove button. */
 .member-row {
@@ -491,6 +495,8 @@ nav a { text-decoration: none; }
 /* ---- user avatar ---- */
 .user-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pico-spacing); }
 .user-dialog-actions > * { margin: 0; text-align: center; }
+/* Pico pushes every button after the first aside; in the grid that sticks out. */
+dialog > article > footer .user-dialog-actions > button { margin: 0; }
 
 .user-avatar-btn {
   display: flex; align-items: center; justify-content: center;

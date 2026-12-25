@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import string
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from odas import config
@@ -44,6 +44,14 @@ class Termijn:
     kind: str
     due: str  # ISO date
     days: int | None  # days remaining; None when the date is unset or unparseable
+
+
+@dataclass
+class FollowUp:
+    """A zaak's flag, read off its FlagField for the templates."""
+
+    due: date | None  # None when the value on disk is unreadable
+    passed: bool  # the day is here: the team must act
 
 
 @dataclass
@@ -150,10 +158,14 @@ class Zaak:
         )
 
     @property
-    def flagged(self) -> bool:
-        """The work waits for the team. An IN sets it; only a person clears it."""
+    def follow_up(self) -> FollowUp | None:
+        """When the work waits for the team. An IN sets it; only a person clears it."""
         key = declared_key(self.fields, FlagField)
-        return bool(key) and self.frontmatter.get(key) == "ja"
+        f = self.fields.get(key)
+        value = self.frontmatter.get(key, "")
+        if not isinstance(f, FlagField) or not value.strip():
+            return None
+        return FollowUp(due=f.due(value), passed=f.passed(value, config.now().date()))
 
     @property
     def created(self) -> datetime | None:

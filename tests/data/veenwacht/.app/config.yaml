@@ -17,7 +17,7 @@
 # editable by the indiener through their token link. The form holds no field
 # list of its own, so adding a question here is the whole change.
 
-version: 13               # on-disk layout revision, checked at startup
+version: 14               # on-disk layout revision, checked at startup
 
 org:
   display_name: Stichting Veenwacht
@@ -173,7 +173,7 @@ types:
   overleg:
     prefix: ov
     status: {type: status}
-    opvolgen: {type: flag}
+    opvolgen: {type: flag, days: 3}
     eigenaar: {type: user}
 
 fields:

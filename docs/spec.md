@@ -40,7 +40,12 @@ A title is enough, the list puts the last change on top, a flag marks work. [tes
 
 - A new case needs only a title and gets a ref with its type prefix
 - The case list shows the most recently changed case first
-- An in entry flags the case and the checkbox clears the flag
+- An in entry flags the case for the next day
+- An in entry sets the flag with the days of its case type
+- A person picks a date for the flag changes it and clears it
+- A flag is upcoming the day before its date and passed on the date
+- An in entry moves a later date forward and leaves an earlier date alone
+- A click on the opvolgen header puts the earliest date first
 
 ## Documents
 

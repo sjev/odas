@@ -18,7 +18,9 @@ Elk soort zaak heeft een eigen tabblad. Het getal geeft aan hoeveel zaken erin s
 
 De zaak met de laatste wijziging staat bovenaan. Elke wijziging telt: een veld, logboek-item, document of e-mail.
 
-De kolom **Opvolgen** toont ⚑ bij een zaak met een vlag. Een `IN`-bericht zet de vlag. Met het vinkje **Opvolgen** op de zaakpagina zet u de vlag handmatig aan of uit.
+De kolom **Opvolgen** toont ⚑ met een datum bij een zaak met een vlag. Vanaf die datum is actie nodig en is de vlag rood. Daarvoor is de vlag grijs. Klik op de kolomkop om de vroegste datum bovenaan te zetten.
+
+Een `IN`-bericht zet de vlag, standaard op de volgende dag. Staat er al een eerdere datum, dan blijft die staan. Klik op de zaakpagina bij **Opvolgen** op de vlag om een datum te kiezen, te wijzigen of weg te halen.
 
 Klik op een kolomkop om te sorteren. Met **Kolommen** kiest u welke kolommen u ziet. ODAS onthoudt deze keuze in uw browser.
 

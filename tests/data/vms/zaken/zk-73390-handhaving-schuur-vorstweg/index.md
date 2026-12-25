@@ -11,7 +11,7 @@ termijn_datum:           # JJJJ-MM-DD
 termijn_soort: geen      # geen | zienswijze | bezwaar | beroep
 toegang:                 # e-mails van personen met toegang tot deze zaak
   - m.dekker@example.org
-opvolgen: ja
+opvolgen: 2026-02-27
 ---
 
 ## Samenvatting
