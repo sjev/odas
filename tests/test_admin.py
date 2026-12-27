@@ -250,7 +250,7 @@ def test_the_audit_log_is_collapsible(client: TestClient) -> None:
     """The audit log sits behind a summary, closed until a person opens it."""
     html = client.get(PAGE).text
     section = re.search(
-        r'<details class="history">\s*<summary>Audit log</summary>.*?</details>', html, re.S
+        r'<details class="history">\s*<summary>audit\.log</summary>.*?</details>', html, re.S
     )
     assert section is not None
 

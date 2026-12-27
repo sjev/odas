@@ -29,6 +29,7 @@ from odas.access.oidc import (
     pkce_pair,
     verify_id_token,
 )
+from odas.access.security_log import read_security_log, record, setup_security_log
 from odas.access.users import (
     User,
     display_name,
@@ -66,8 +67,11 @@ __all__ = [
     "mentionable",
     "of",
     "pkce_pair",
+    "read_security_log",
+    "record",
     "sender",
     "set_session_cookies",
+    "setup_security_log",
     "unopenable_member",
     "verify_id_token",
     "verify_state_cookie",

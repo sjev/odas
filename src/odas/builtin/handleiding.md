@@ -143,7 +143,9 @@ Teamleden hebben toegang tot **Admin**.
 
 **Testmail** verstuurt een sjabloon met voorbeeldwaarden naar een opgegeven adres. Heeft de organisatie een noreply-adres, dan kiest u ook of de e-mail als systeembericht gaat, met de naam en het antwoordadres van dat noreply-adres.
 
-**Audit log**, **Logboek van de applicatie** en **Logboek van de mail** tonen de betreffende logs. Klik op de titel om ze te openen.
+**audit.log** toont de wijzigingen in alle zaken. **app.log**, **mail.log** en **security.log** tonen de logs van de applicatie, de mail en de beveiliging. Klik op de naam om een log te openen.
+
+**security.log** toont het tijdstip, het IP-adres en het account bij inloggen, uitloggen, mislukte pogingen en geweigerde toegang. Ook het downloaden en verwijderen van een back-up staat erin. Een mislukte passkey staat alleen in het logboek van pocket-id. ODAS bewaart deze regels 90 dagen.
 
 Met **Maak back-up** maakt u één met wachtwoord beveiligd zip-bestand met de zaken, prullenbak, wetten en instellingen. Het wachtwoord staat naast de back-up. Met **Download** haalt u het bestand op.
 

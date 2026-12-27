@@ -125,6 +125,18 @@ The box on the case list finds cases by word, phrase or field value. [test_searc
 - A quoted phrase finds only cases with those words in sequence
 - Field terms combine and a date term matches a month
 
+## Security log
+
+Who came in, who was turned away, and from which address. [test_security_log.py](../tests/spec/test_security_log.py)
+
+- A login and a logout are logged with account and address
+- A failed login is logged with its reason
+- A refused session is logged
+- A signed in person without permission is logged
+- An unknown inzien link is logged without its token
+- A backup that is downloaded or deleted is logged
+- The admin page shows the security log across days
+
 ## Filter on status
 
 The case list counts each status, and a badge hides its cases. [test_status_filter.py](../tests/spec/test_status_filter.py)

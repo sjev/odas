@@ -114,7 +114,7 @@
 
 <article>
     <details class="history">
-        <summary>Audit log</summary>
+        <summary>audit.log</summary>
         {% if events %}
         <pre class="audit-log log-tail">{% for e in events|reverse %}{{ e.at.strftime('%Y-%m-%d %H:%M') }}  {% if e.deleted %}{{ e.ref }}{% else %}<a href="/zaken/{{ e.ref }}">{{ e.ref }}</a>{% endif %}  [{{ e.by }}] {{ e.text }}
 {% endfor %}</pre>
@@ -126,15 +126,26 @@
 
 <article>
     <details class="history">
-        <summary>Logboek van de applicatie</summary>
+        <summary>app.log</summary>
         <pre class="audit-log log-tail">{{ app_log }}</pre>
     </details>
 </article>
 
 <article>
     <details class="history">
-        <summary>Logboek van de mail</summary>
+        <summary>mail.log</summary>
         <pre class="audit-log log-tail">{{ mail_log }}</pre>
+    </details>
+</article>
+
+<article>
+    <details class="history">
+        <summary>security.log</summary>
+        {% if security_log %}
+        <pre class="audit-log log-tail">{{ security_log }}</pre>
+        {% else %}
+        <p>Nog geen gebeurtenissen.</p>
+        {% endif %}
     </details>
 </article>
 

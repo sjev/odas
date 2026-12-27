@@ -27,6 +27,7 @@ Each module's job, from its docstring. Root: `src/odas/`.
   - `middleware.py` Auth middleware: gate every request on a valid session cookie.
   - `oidc.py` The OIDC login with pocket-id: discovery, PKCE, code exchange and token checks.
   - `pocketid.py` Read team users from pocket-id (the single source of truth).
+  - `security_log.py` The security log: who came in, who was turned away, and from which address.
   - `users.py` User model. Users are sourced from pocket-id (read-only).
   - `zaak_query.py` The read scope: which cases a viewer may see. One folder scan per request.
 - **ai/** Summaries of documents.
@@ -383,11 +384,20 @@ def of(request: Request) -> Viewer:
 def pkce_pair() -> tuple[str, str]:
     """Return (code_verifier, code_challenge) for PKCE S256."""
 
+def read_security_log() -> str:
+    """Every line that is kept, oldest first."""
+
+def record(request: Request, event: Event, *, account: str, detail: str) -> None:
+    """Write one line. `account` is for a moment when the request has no identity yet."""
+
 def sender(by: str) -> str:
     """The writer as a sender: `Naam <adres>`, or nothing when they are not a person."""
 
 def set_session_cookies(response: Any, claims: dict[str, Any], secure: bool) -> None:
     """Attach session + profile cookies to an existing response."""
+
+def setup_security_log() -> None:
+    """Point the log at the data dir this app serves. `server.log_level` cannot silence it."""
 
 def unopenable_member(v: Viewer, before: Zaak, after: dict[str, str]) -> str:
     """The first ref an edit adds to a `zaken` field that this viewer may not open."""

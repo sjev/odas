@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import mail, zaken
+from odas import access, mail, zaken
 from odas.config import Config, get_config
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import require_admin
@@ -47,6 +47,7 @@ async def admin_page(request: Request, sent: str = "", bewaard: str = "") -> Res
             "events": zaken.recent(EVENT_LIMIT),
             "app_log": _tail("app"),
             "mail_log": _tail("mail"),
+            "security_log": "\n".join(access.read_security_log().splitlines()[-TAIL_LINES:]),
             "backups": zaken.list_backups(),
             "backup_running": zaken.RUNNING.locked(),
         },
@@ -103,6 +104,7 @@ async def download_backup(request: Request, name: str) -> Response:
     path = zaken.find_backup(name)
     if path is None:
         raise HTTPException(status_code=404, detail="back-up niet gevonden")
+    access.record(request, "backup_downloaded", detail=name)
     return FileResponse(path, media_type="application/zip", filename=name)
 
 
@@ -113,4 +115,5 @@ async def delete_backup(request: Request, name: str) -> RedirectResponse:
     if path is None:
         raise HTTPException(status_code=404, detail="back-up niet gevonden")
     zaken.delete(path)
+    access.record(request, "backup_deleted", detail=name)
     return RedirectResponse("/admin", status_code=303)

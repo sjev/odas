@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from odas import PACKAGE_DIR
-from odas.access import AuthMiddleware
+from odas.access import AuthMiddleware, setup_security_log
 from odas.config import (
     Config,
     FlagField,
@@ -43,6 +43,7 @@ def create_app() -> FastAPI:
     """Build the app for the data dir's config; intake/inzien are opt-in per org."""
     get_config.cache_clear()  # startup is when config is (re)read; invalid config fails here
     setup_logging("app")  # here, not at import: the log belongs to the data dir this app serves
+    setup_security_log()
     config = Config()
     ensure()  # migrate or refuse here, never halfway through serving the data
     mode = "DEV MODE (auth bypassed)" if config.test_mode else "production"

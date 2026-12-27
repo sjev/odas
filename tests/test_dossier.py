@@ -23,7 +23,6 @@ from conftest import (
 from fastapi.testclient import TestClient
 from test_overzicht import rows
 
-from odas.web.core import web_helpers
 from odas.web.zaken.zaak_view import relation_zaken
 from odas.zaken import index_write, zaak
 
@@ -249,7 +248,7 @@ def test_a_dossier_token_opens_a_public_view(client: TestClient) -> None:
     post_log(client, f"/zaken/{ds_id}", onderwerp="Geheim", body="Geheime notitie.")
 
     token = zaak.load(folder).token
-    assert web_helpers.token_folder(token) == folder
+    assert zaak.find_by_token(token) == folder
     body = client.get(f"/inzien-{token}").text
     assert "Veegproject Maasplassen" in body
     assert 'name="onderwerp"' in body  # the reply form is embedded

@@ -18,6 +18,7 @@ from odas.access.auth import (
     read_profile_cookie,
     verify_session_token,
 )
+from odas.access.security_log import record
 from odas.config import Config, get_config, intake_type
 
 log = logging.getLogger(__name__)
@@ -105,9 +106,15 @@ class AuthMiddleware(BaseHTTPMiddleware):
             )
             if person is None:  # no account, no identity: a grant names nobody here
                 _set_identity(request, False, "")
+                record(
+                    request, "session_refused", account=session["email"], detail="no such account"
+                )
             else:
                 _set_identity(request, person.is_team, session["email"])
             return _no_cache(await call_next(request))
+
+        if token:
+            record(request, "session_refused", detail="forged or expired cookie")
 
         # Icon requests and scanners hit paths no route serves; a login cannot help them.
         if all(r.matches(request.scope)[0] == Match.NONE for r in request.app.router.routes):

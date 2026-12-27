@@ -9,3 +9,5 @@
   Spec: `tests/spec/test_inbound_mail.py`. Cause: `ATTRIBUTION` in `src/odas/mail/quotes.py:21`.
 - No test covers the OIDC login callback in `src/odas/web/core/routes_auth.py`. `ODAS_TEST_MODE` skips it.
   It calls 15 `access` names, one per protocol step. Add a test with a fake pocket-id before merging them into a few calls.
+- The container output holds every `/inzien-` token. uvicorn's request log is on by default and prints the full path.
+  Cause: `uvicorn.run` in `src/odas/web/core/server.py:23`. Whoever reads `docker logs` can open those cases. Mask the token.

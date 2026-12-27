@@ -26,7 +26,7 @@ def _indiener_fields(folder: Path) -> dict[str, Field]:
 
 @router.get("/inzien-{token}", tags=["public"])
 async def inzien(request: Request, token: str, sent: str = "") -> Response:
-    folder = token_folder(token)
+    folder = token_folder(request, token)
     ctx = zaak_context(request, folder, public=True, values={}, errors={}, sent=bool(sent))
     return templates.TemplateResponse(request=request, name="zaak.html", context=ctx)
 
@@ -40,7 +40,7 @@ async def reply_submit(
     bericht: str = Form(""),
     documenten: list[UploadFile] = File(default=[]),
 ) -> Response:
-    folder = token_folder(token)
+    folder = token_folder(request, token)
     values = {"naam": naam.strip(), "onderwerp": onderwerp.strip(), "bericht": bericht.strip()}
     errors = {
         f: "Dit veld is verplicht." for f in ("naam", "onderwerp", "bericht") if not values[f]
@@ -71,14 +71,16 @@ async def reply_submit(
 
 
 @router.get("/inzien-{token}/log/{entry_name}/bijlage/{filename}", tags=["public"])
-async def inzien_attachment(token: str, entry_name: str, filename: str) -> Response:
+async def inzien_attachment(
+    request: Request, token: str, entry_name: str, filename: str
+) -> Response:
     """A document of a log item the indiener can see.
 
     `public_view` is the one rule for which items reach them, so an internal
     note is no more fetchable here than it is readable there. The message
     itself is not a document, and stays with the team.
     """
-    folder = token_folder(token)
+    folder = token_folder(request, token)
     stem = entry_name.removesuffix(".md")
     entries = public_view(zaken.load(folder)).log_entries
     if filename in zaken.SKIP or not any(e.name == stem for e in entries):
@@ -88,7 +90,7 @@ async def inzien_attachment(token: str, entry_name: str, filename: str) -> Respo
 
 @router.get("/inzien-{token}/bewerken", tags=["public"])
 async def inzien_edit_form(request: Request, token: str) -> Response:
-    folder = token_folder(token)
+    folder = token_folder(request, token)
     fields = _indiener_fields(folder)
     if not fields:
         raise HTTPException(status_code=404, detail="pagina niet gevonden")
@@ -99,7 +101,7 @@ async def inzien_edit_form(request: Request, token: str) -> Response:
 @router.post("/inzien-{token}/bewerken", tags=["public"])
 async def inzien_edit(request: Request, token: str) -> Response:
     """Indiener edits a small whitelist of fields; other fields stay untouched."""
-    folder = token_folder(token)
+    folder = token_folder(request, token)
     fields = _indiener_fields(folder)
     if not fields:
         raise HTTPException(status_code=404, detail="pagina niet gevonden")

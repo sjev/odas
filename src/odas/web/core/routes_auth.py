@@ -23,6 +23,7 @@ from odas.access import (
     get_oidc_config,
     is_team_member,
     pkce_pair,
+    record,
     set_session_cookies,
     verify_id_token,
     verify_state_cookie,
@@ -95,15 +96,17 @@ async def auth_callback(
     request: Request, code: str = "", state: str = "", error: str = ""
 ) -> Response:
     if error:
-        log.warning(f"Login failed: error={error!r}")
+        record(request, "login_failed", detail=error)
         return RedirectResponse(f"/login?error={error}", status_code=302)
 
     state_cookie = request.cookies.get(STATE_COOKIE_NAME)
     if not state_cookie:
+        record(request, "login_failed", detail="missing_state")
         return RedirectResponse("/login?error=missing_state", status_code=302)
 
     code_verifier = verify_state_cookie(state_cookie, state)
     if not code_verifier:
+        record(request, "login_failed", detail="invalid_state")
         return RedirectResponse("/login?error=invalid_state", status_code=302)
 
     next_url = _sanitize_next_url(request.cookies.get(NEXT_COOKIE_NAME, "/zaken"))
@@ -122,6 +125,7 @@ async def auth_callback(
         claims = verify_id_token(tokens["id_token"], jwks, settings.client_id, settings.issuer)
     except Exception:
         log.exception("OIDC callback failed")
+        record(request, "login_failed", detail="auth_failed")
         return RedirectResponse("/login?error=auth_failed", status_code=302)
 
     # Recorded, never stored: access is resolved from the directory on every
@@ -129,6 +133,7 @@ async def auth_callback(
     groups = claims.get("groups") or []
     team = is_team_member(groups if isinstance(groups, list) else [], settings.group_team)
     log.info(f"Login success: sub={claims.get('sub')} email={claims.get('email')} team={team}")
+    record(request, "login", account=claims.get("email", ""))
     secure = request.url.scheme == "https"
     response = RedirectResponse(url=next_url, status_code=303)
     set_session_cookies(response, claims, secure)
@@ -153,7 +158,7 @@ async def logout(request: Request) -> RedirectResponse:
                 redirect_url = f"{end_session}?{params}"
         except Exception:
             log.warning("Could not fetch end_session_endpoint; falling back to /login")
-    log.info(f"Logout: email={request.state.email!r}")
+    record(request, "logout")
     response = RedirectResponse(url=redirect_url, status_code=303)
     response.delete_cookie(COOKIE_NAME)
     response.delete_cookie(PROFILE_COOKIE_NAME)

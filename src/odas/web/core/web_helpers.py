@@ -15,8 +15,11 @@ from odas.config import get_config
 
 
 def require_team(request: Request) -> None:
-    refusal = access.create_refusal(access.of(request))
+    viewer = access.of(request)
+    refusal = access.create_refusal(viewer)
     if refusal:
+        if not viewer.is_team:  # a full demonstration also refuses, and that is no intrusion
+            access.record(request, "access_refused", detail=request.url.path)
         raise HTTPException(status_code=403, detail=refusal)
 
 
@@ -35,15 +38,19 @@ def zaak_folder(request: Request, zaak_id: str) -> Path:
     exist: the number of zaken we hold is itself not theirs to learn.
     """
     folder = zaken.find(zaak_id)
-    if folder is None or not access.may_access(access.of(request), zaken.load_safe(folder)):
+    if folder is None:
+        raise HTTPException(status_code=404, detail="zaak niet gevonden")
+    if not access.may_access(access.of(request), zaken.load_safe(folder)):
+        access.record(request, "access_refused", detail=request.url.path)
         raise HTTPException(status_code=404, detail="zaak niet gevonden")
     return folder
 
 
-def token_folder(token: str) -> Path:
+def token_folder(request: Request, token: str) -> Path:
     """Resolve a reply token to its zaak folder. Raises 404."""
     folder = zaken.find_by_token(token)
     if folder is None:
+        access.record(request, "unknown_token")  # never the token: a mistyped one is nearly a key
         raise HTTPException(status_code=404, detail="pagina niet gevonden")
     return folder
 
