@@ -9,7 +9,7 @@ Draft from `handleiding.md`, the specs and module docstrings. Mark (check) where
 | Actor | Enters through |
 |---|---|
 | Team member | Browser, after pocket-id login |
-| Outside person in `toegang`, or `behandelaar` (planned) | Browser, after pocket-id login |
+| Outside person in `toegang` | Browser, after pocket-id login |
 | `indiener` | Public form, then the `/inzien-{token}` link. No account. |
 | Anyone with mail | A zaak address |
 | Import agent | JSON API |
@@ -19,7 +19,7 @@ Draft from `handleiding.md`, the specs and module docstrings. Mark (check) where
 ## 1. Open a page
 
 1. The session cookie names the person. No session: login at pocket-id.
-2. The case decides access: team sees all, else the address must be in `toegang` or be the `behandelaar` (planned, flow 3a).
+2. The case decides access: team sees all, else the address must be in `toegang`.
 3. The page renders from the folder. No cache sits between.
 
 **Why:** invariants 1 and 6. A wrong `toegang` edit takes effect on the next request.
@@ -41,19 +41,6 @@ Fields, summary, the follow-up flag, `toegang`, linked cases of a dossier.
 3. A linked case stays unchanged. Only the dossier's `zaken` field changes.
 
 **Why:** status and deadline are the workflow (invariant 7). A dossier is only a case with a list.
-
-## 3a. Hand over a case (planned)
-
-1. A person with access picks the `behandelaar`. The list holds every pocket-id account, in or outside the team.
-2. ODAS writes `Name <address>` in the `behandelaar` field, the same form as `van`, and one audit line.
-3. The address opens the case for that person at the next request. `toegang` does not change.
-4. The next handover ends that access, unless the person is in the team or in `toegang`.
-5. A person who loses access by their own handover goes to the case list, not to the case.
-6. A page for the `indiener` shows the name and never the address.
-7. An older value without an address stays valid. It opens nothing; the team has access already.
-
-**Why:** a case goes to an expert and comes back. One field says who acts now and lets that person in.
-The address decides because two accounts can have the same name, and a person can change their own name (check).
 
 ## 4. Add a log entry
 
@@ -185,7 +172,7 @@ Only the set of cases differs:
 
 | Recipient | Cases |
 |---|---|
-| `behandelaar`, by address, or by name for an older value | Own cases |
+| `behandelaar`, a team member found by full name, as a handle in flow 5a | Own cases |
 | Coordinators, set on the Admin page. An empty list: no mail. | All cases, so also new cases and cases without a `behandelaar` |
 
 A mail never shows the text of a message.
@@ -209,7 +196,7 @@ A mail never shows the text of a message.
 
 **Exceptions**
 
-- No `behandelaar`, an address without an account, or a name that matches no one or more than one person: only the coordinators get the case. Its line says "geen behandelaar".
+- No `behandelaar`, or a name that matches no team member or more than one: only the coordinators get the case. Its line says "geen behandelaar".
 - A case type without a flag or without a `behandelaar` field: only the parts it has.
 - An unreadable follow-up date counts as passed.
 - A coordinator who is also a `behandelaar` gets both mails.

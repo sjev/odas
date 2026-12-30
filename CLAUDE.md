@@ -42,7 +42,7 @@ A decision that no longer holds is deleted; git keeps the history.
 3. **Code supplies mechanisms; the data dir chooses them.** `.app/config.yaml` defines all behaviour; nothing merges onto it. No code path checks an organisation name. Org-specific tools live outside `src/odas`, read the data dir, and never import `odas`.
 4. **Everything is a zaak.** One store (`zaken/`), one URL space. `soort` names the YAML type. A dossier is `soort: dossier`.
 5. **Every write leaves an audit line.** The browser, inbound mail and the CLI use the same writers. The trail is append-only. A delete moves to `prullenbak`.
-6. **Access is decided from the case on each request.** pocket-id gives identity. The team sees every case; anyone else must be in the case's `toegang` field or be its `behandelaar`. Read and write are one permission. A token link (`/inzien-{token}`) opens one case to its indiener.
+6. **Access is decided from the case on each request.** pocket-id gives identity. The team sees every case; anyone else needs the case's `toegang` field. Read and write are one permission. A token link (`/inzien-{token}`) opens one case to its indiener.
 7. **No workflow engine.** Fields such as status and deadline are the workflow.
 8. **One env var:** `ODAS_DATA_DIR` (default: current dir), plus `ODAS_TEST_MODE` (dev auth bypass). Credentials live only in `.app/secrets.yaml`.
 9. **Versioned data dir.** A layout change bumps `DATA_VERSION` and adds a migration step. Startup migrates an old data dir and refuses a newer one.
@@ -55,7 +55,7 @@ A decision that no longer holds is deleted; git keeps the history.
 - Form inputs keep their disk key (`titel`, `soort`). `/inzien-{token}` is mailed to indieners. Never change it.
 - English prose says "case", "case type", "deadline". A Dutch word appears only in code font, as a literal disk name.
 
-Disk terms (do not translate): `zaak`/`zaken`, `soort`, `dossier`, `indiener` (token access, no account), `behandelaar` (who acts on the case now; its address gives access to that case), `termijn`.
+Disk terms (do not translate): `zaak`/`zaken`, `soort`, `dossier`, `indiener` (token access, no account), `behandelaar` (informative; access is via `toegang`), `termijn`.
 
 ## Tests
 
