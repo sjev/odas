@@ -73,6 +73,23 @@ Bij **Opslaan** toont ODAS eerst wie een e-mail krijgt. Noemt u uzelf of `@team`
 
 Een naam die ODAS niet kent, of die bij twee personen hoort, houdt het opslaan tegen. Uw tekst blijft staan. Plakt u een brief met een `@`-woord, haal dat `@` dan weg. Lukt een e-mail niet, dan blijft het item bewaard en toont ODAS wie geen bericht kreeg.
 
+## Dagelijkse herinnering
+
+Heeft uw organisatie de herinnering ingesteld, dan stuurt ODAS elke dag een e-mail met de zaken waarvan de datum bij **Opvolgen** vandaag of eerder is. De status van de zaak telt niet mee. Is er niets te melden, dan komt er geen e-mail.
+
+| Wie | Welke zaken |
+| --- | --- |
+| De **behandelaar** | de eigen zaken |
+| De **coördinatoren** | alle zaken, ook die zonder behandelaar |
+
+Iedereen krijgt hooguit één e-mail per dag. Een coördinator die ook behandelaar is, krijgt alleen de lijst met alle zaken.
+
+Een zaak blijft elke dag in de e-mail staan. Klik op de zaakpagina op de vlag en kies een nieuwe datum of haal de datum weg. Dan stopt de herinnering.
+
+Een nieuw `IN`-item zet de vlag. De zaak staat dan in de e-mail zodra die datum er is, meestal de volgende dag.
+
+De behandelaar moet een teamlid zijn, en de naam mag maar één keer in het team voorkomen. Anders zien alleen de coördinatoren de zaak, met de reden achter de naam.
+
 ## Documenten
 
 Bijlagen staan bij het bijbehorende logboek-item en onder **Documenten**. Daar worden ze niet opnieuw toegevoegd.
@@ -121,7 +138,7 @@ Is de bevestiging niet verstuurd, dan toont het scherm na indienen een algemene 
 
 Het logboek-item **indiening** toont of de bevestiging is verstuurd, en zo niet, waarom. U kunt de link dan zelf versturen.
 
-De indiener kan via de inzienlink de zaak bekijken, reageren en bestanden toevoegen. Reacties komen als `IN` in het logboek. ODAS stuurt hiervoor geen aparte melding; de kolom **Opvolgen** toont ⚑.
+De indiener kan via de inzienlink de zaak bekijken, reageren en bestanden toevoegen. Reacties komen als `IN` in het logboek. ODAS stuurt hiervoor geen aparte melding; de kolom **Opvolgen** toont ⚑ en de zaak komt in de dagelijkse herinnering.
 
 De indiener ziet alleen de daarvoor bedoelde velden. **Documenten** is voor de indiener verborgen.
 
@@ -150,6 +167,14 @@ Teamleden hebben toegang tot **Admin**.
 Met **Maak back-up** maakt u één met wachtwoord beveiligd zip-bestand met de zaken, prullenbak, wetten en instellingen. Het wachtwoord staat naast de back-up. Met **Download** haalt u het bestand op.
 
 Een back-up bevat geen eerdere back-ups. Met **Verwijder** verwijdert u een back-up.
+
+### Herinneringen
+
+Bij **Herinneringen** kiest u de coördinatoren. Typ `@` en kies een teamlid; met `@team` kiest u het hele team. Zij krijgen de dagelijkse herinnering over alle zaken. Is het veld leeg, dan krijgen alleen behandelaars een herinnering.
+
+ODAS weigert een naam die niet bij precies één teamlid hoort. Verlaat een coördinator later het team, dan krijgt die persoon geen e-mail meer en toont deze pagina een waarschuwing.
+
+De namen staan in `.app/digest.md`.
 
 ### Automatisch antwoord
 

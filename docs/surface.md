@@ -39,6 +39,7 @@ Each module's job, from its docstring. Root: `src/odas/`.
   - `cli_clean.py` `odas clean-log`: take the quoted chain out of the entries already on disk.
   - `cli_config.py` The data dir set-up verbs: `init`, `upgrade`, `config show`, `config check`, `mail`.
   - `cli_demo.py` `odas demo init` and `odas demo reset`: seed and empty the public demonstration.
+  - `cli_digest.py` `odas digest`: mail each person the cases that wait for them. Cron runs it once a day.
   - `cli_documents.py` `odas index`: the text and the summaries of the documents of the zaken.
   - `cli_log.py` `odas log add`: file a log entry from a terminal.
   - `cli_summaries.py` `odas index summarize` and `odas index summary`: the prose about a document.
@@ -84,6 +85,8 @@ Each module's job, from its docstring. Root: `src/odas/`.
   - `typeregistry.py` Resolve the `types:` registry before any field is parsed.
 - **mail/** Mail in and out. Each message becomes a log entry.
   - `autoreply.py` The holiday autoreply: one message the team sets, sent back to whoever writes in.
+  - `coordinators.py` The intake coordinators: the team members whose daily digest shows every case.
+  - `digest.py` The daily digest: each person gets one mail with the cases that wait for them.
   - `htmltext.py` Plain text out of an HTML mail part, so the log on disk stays readable.
   - `mail.py` What this app puts on the wire, and in whose words.
   - `mail_sent.py` File a message this app sent, the way a received one is filed.
@@ -202,8 +205,20 @@ class Notice:
 def audit_sent(folder: Path, values: dict[str, str], direction: str, by: str) -> None:
     """One audit line per message that left, beside the line the log entry writes."""
 
+def collect_digests(team: list[User]) -> list[Digest]:
+    """One mail for each team member who has a waiting case."""
+
+def coordinator_warning() -> str:
+    """Which saved coordinators get no mail, for the Admin page; "" when all is well."""
+
 def cut_at(body: str) -> int:
     """The line the quoted message starts on, or -1 when the body holds none."""
+
+def destination() -> str:
+    """Where mail goes, for a person at a terminal: the outbox folder or the relay."""
+
+def digest_text(d: Digest) -> str:
+    """The plain text, for a dry run and for a mail program without HTML."""
 
 def file_sent(folder: Path, msg: EmailMessage, body: str, *, by: str, direction: str, entry_date: str, attachments: list[tuple[str, bytes]] | None) -> Path:
     """Write the sent message as one log entry, with `bericht.eml` beside it."""
@@ -213,6 +228,9 @@ def handles_in(text: str) -> list[str]:
 
 def load() -> Autoreply:
     """The autoreply as the file holds it. A missing or unreadable file is off."""
+
+def load_coordinators() -> str:
+    """The handles as the file holds them. A missing file names nobody."""
 
 def message_fields(msg: EmailMessage) -> dict[str, str]:
     """The headers a filed message keeps, limited to what this data dir declares."""
@@ -244,11 +262,20 @@ def sample_values() -> dict[str, str]:
 def save(reply: Autoreply) -> None:
     """Write the file. Raises `ValueError` when the words ask for an unknown placeholder."""
 
-def send(to: list[str], subject: str, body: str, attachments: list[tuple[str, bytes]] | None, reply_to: str, cc: list[str] | None, from_name: str, auto_reply: bool, via: FromAddress) -> EmailMessage:
+def save_coordinators(text: str) -> None:
+    """Write the file. Raises `ValueError` when a word names no one, or not one person, in the team."""
+
+def send(to: list[str], subject: str, body: str, attachments: list[tuple[str, bytes]] | None, reply_to: str, cc: list[str] | None, from_name: str, auto_reply: bool, via: FromAddress, html: str) -> EmailMessage:
     """Send one message. Returns what went; raises `MailError` when it did not."""
+
+def send_digest(d: Digest) -> None:
+    """Send one mail. Raises `MailError` when it did not go."""
 
 def send_template(name: str, to: list[str], *, reply_to: str, values: dict[str, str] | None, append: str, via: FromAddress) -> EmailMessage | None:
     """Send the named message in the data dir's own words. Raises `MailError` on failure."""
+
+def site_url() -> str:
+    """The address people open ODAS at. A cron job has no request to read it from."""
 
 def strip_quote(body: str) -> tuple[str, int]:
     """The body without the message it quotes, and how many lines that cost."""
@@ -713,6 +740,9 @@ class Config:
     def autoreply_file(self) -> Path:
         """The holiday autoreply: on or off, its subject and its text. Absent means off."""
     @property
+    def coordinators_file(self) -> Path:
+        """The handles of the people whose daily digest shows every case. Absent means nobody."""
+    @property
     def zaken_dir(self) -> Path:
         """Root folder holding one subfolder per zaak."""
     @property
@@ -946,6 +976,8 @@ def type_prefix(name: str) -> str:
 | POST | `/admin/backup` | `team.routes_admin.make_backup` |  |
 | GET | `/admin/backups/{name}` | `team.routes_admin.download_backup` |  |
 | POST | `/admin/backups/{name}/verwijderen` | `team.routes_admin.delete_backup` |  |
+| POST | `/admin/herinneringen` | `team.routes_admin.save_coordinators` |  |
+| GET | `/admin/teamleden` | `team.routes_admin.team_members` | Who can be coordinator: the hint list behind `@`. |
 | POST | `/admin/testmail` | `team.routes_admin.send_testmail` |  |
 | POST | `/api/zaken` | `api.routes_api.create_zaak` | Create a new zaak from intake data. |
 | POST | `/api/zaken/{ref}/log` | `api.routes_api.create_log_entry` | Add a log entry (optionally with base64 attachments) to an existing zaak. |
@@ -1005,6 +1037,7 @@ def type_prefix(name: str) -> str:
 | `odas init [--force]` | Give a new data dir its schema and an empty secrets file. |
 | `odas serve [--no-auth] [--port]` | Run the FastAPI web server (uvicorn). |
 | `odas mailin` | Receive mail on the zaak addresses and file it (SMTP daemon). |
+| `odas digest [--dry-run]` | Mail each person their cases with a passed follow-up date. Each run mails everyone. |
 | `odas upgrade [--apply]` | Take this data dir up to the layout the app needs. |
 | `odas mail TO` | Send one test message, to prove the transport from the machine that runs it. |
 | `odas check` | Validate the zaken database; exit non-zero if any zaak has problems. |

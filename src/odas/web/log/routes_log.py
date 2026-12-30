@@ -52,7 +52,7 @@ async def log_create(
 async def people(request: Request, ref: str) -> Response:
     """Who a note on this zaak may mention: the hint list behind `@`."""
     folder = zaak_folder(request, ref)
-    return JSONResponse(log_mention.people_list(folder))
+    return JSONResponse(log_mention.people_list(zaken.load(folder).toegang))
 
 
 @router.get("/zaken/{ref}/log/{entry_name}/bewerken", tags=["ui"])

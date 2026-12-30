@@ -65,9 +65,9 @@ def failed_message(request: Request) -> str:
     )
 
 
-def people_list(folder: Path) -> list[dict[str, str | bool]]:
-    """The hint list a person picks from after typing `@`."""
-    people = access.mentionable(zaken.load(folder).toegang) or []
+def people_list(toegang: set[str]) -> list[dict[str, str | bool]]:
+    """The hint list a person picks from after typing `@`: the team, then the people in `toegang`."""
+    people = access.mentionable(toegang) or []
     team: dict[str, str | bool] = {
         "handle": mail.TEAM,
         "naam": "Het hele team",

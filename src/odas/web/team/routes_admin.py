@@ -5,13 +5,14 @@ from __future__ import annotations
 from urllib.parse import quote
 
 from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
-from fastapi.responses import FileResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from odas import access, mail, zaken
 from odas.config import Config, get_config
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import require_admin
+from odas.web.log import log_mention
 
 router = APIRouter()
 
@@ -28,8 +29,11 @@ def _tail(name: str) -> str:
 
 
 @router.get("/admin", tags=["ui"])
-async def admin_page(request: Request, sent: str = "", bewaard: str = "") -> Response:
+async def admin_page(
+    request: Request, sent: str = "", bewaard: str = "", coordinatoren: str = ""
+) -> Response:
     require_admin(request)
+    coordinator_warning = await run_in_threadpool(mail.coordinator_warning)  # asks pocket-id
     return templates.TemplateResponse(
         request=request,
         name="admin.html",
@@ -39,11 +43,12 @@ async def admin_page(request: Request, sent: str = "", bewaard: str = "") -> Res
             "noreply": get_config().smtp.noreply,  # "" hides the address choice
             "sent": sent,  # "" before a test mail, "ok" after one, else the reason it stayed
             "autoreply": mail.load(),
-            "autoreply_shown": bool(
-                get_config().smtp.host
-            ),  # no host means no mail goes out at all
+            "mail_goes_out": bool(get_config().smtp.host),  # no host means no mail at all
             "intake_confirmed": mail.INTAKE_BEVESTIGING in get_config().smtp.templates,
             "bewaard": bewaard,  # "" before a save, "ok" after one, else the reason it was refused
+            "coordinators": mail.load_coordinators(),
+            "coordinator_warning": coordinator_warning,
+            "coordinators_saved": coordinatoren,  # the same three states as `bewaard`
             "events": zaken.recent(EVENT_LIMIT),
             "app_log": _tail("app"),
             "mail_log": _tail("mail"),
@@ -88,6 +93,24 @@ async def save_autoreply(
     except ValueError as e:
         bewaard = str(e)
     return RedirectResponse(f"/admin?bewaard={quote(bewaard)}", status_code=303)
+
+
+@router.get("/admin/teamleden", tags=["ui"])
+async def team_members(request: Request) -> Response:
+    """Who can be coordinator: the hint list behind `@`."""
+    require_admin(request)
+    return JSONResponse(await run_in_threadpool(log_mention.people_list, set()))
+
+
+@router.post("/admin/herinneringen", tags=["ui"])
+async def save_coordinators(request: Request, coordinatoren: str = Form("")) -> RedirectResponse:
+    require_admin(request)
+    try:
+        await run_in_threadpool(mail.save_coordinators, coordinatoren)
+        saved = "ok"
+    except ValueError as e:
+        saved = str(e)
+    return RedirectResponse(f"/admin?coordinatoren={quote(saved)}", status_code=303)
 
 
 @router.post("/admin/backup", tags=["ui"])

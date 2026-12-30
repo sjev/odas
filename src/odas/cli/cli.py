@@ -10,6 +10,7 @@ from odas.cli import (  # noqa: F401
     cli_clean,
     cli_config,
     cli_demo,
+    cli_digest,
     cli_documents,
     cli_log,
     cli_summaries,
@@ -63,6 +64,7 @@ app.command("clean-log")(cli_clean.clean_log)
 app.command("init")(cli_config.init)
 app.command("serve")(serve)
 app.command("mailin")(mailin)
+app.command("digest")(cli_digest.digest)
 app.command("upgrade")(cli_config.upgrade)
 app.command("mail")(cli_config.mail_test)
 app.command("check")(cli_zaak.check)

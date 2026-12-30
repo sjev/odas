@@ -44,10 +44,11 @@ flowchart TB
     pocketid[pocket-id<br/>identity + user directory]
     relay[SMTP relay]
     agent[Agent or terminal<br/>read only, optional]
+    cron[Cron<br/>once a day]
     subgraph serve[odas serve]
         web[web<br/>pages, routes, templates] --> access[access<br/>session, read scope, access rule]
     end
-    mail[mail<br/>in: odas mailin on port 25<br/>out: notices from odas serve]
+    mail[mail<br/>in: odas mailin on port 25<br/>out: notices from odas serve,<br/>reminders from odas digest]
     zaken[zaken<br/>cases, logs, audit, schema]
     cfg[config<br/>types, settings, secrets, layout version]
     team -- HTTPS --> web
@@ -55,6 +56,7 @@ flowchart TB
     web --> mail
     mail -- notices + a typed log entry --> relay
     client -- SMTP --> mail
+    cron -- odas digest --> mail
     mail -. sender check .-> pocketid
     access --> zaken
     mail --> zaken

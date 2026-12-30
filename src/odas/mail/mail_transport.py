@@ -32,13 +32,24 @@ class MailError(RuntimeError):
     """A message a person asked for did not go. The text is shown to that person."""
 
 
-def _to_folder(host: str, msg: EmailMessage, to: list[str]) -> Path:
-    """The prototype transport: one file per message, named for when it went.
+def _outbox(host: str) -> Path:
+    """The folder `smtp.host` names.
 
     A relative path is relative to the data dir, so a config that ships with its
     own outbox needs no absolute path baked into it.
     """
-    outbox = Path(host) if Path(host).is_absolute() else Config().data_dir / host
+    return Path(host) if Path(host).is_absolute() else Config().data_dir / host
+
+
+def destination() -> str:
+    """Where mail goes, for a person at a terminal: the outbox folder or the relay."""
+    host = get_config().smtp.host
+    return str(_outbox(host)) if os.sep in host else host
+
+
+def _to_folder(host: str, msg: EmailMessage, to: list[str]) -> Path:
+    """The prototype transport: one file per message, named for when it went."""
+    outbox = _outbox(host)
     outbox.mkdir(parents=True, exist_ok=True)
     slug = re.sub(r"[^a-z0-9]+", "-", (to[0] if to else "").lower()).strip("-") or "mail"
     # To the microsecond: two messages in one second must not overwrite each other.

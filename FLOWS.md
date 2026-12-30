@@ -14,7 +14,7 @@ Draft from `handleiding.md`, the specs and module docstrings. Mark (check) where
 | Anyone with mail | A zaak address |
 | Import agent | JSON API |
 | Owner | CLI on the server |
-| Clock | A daily cron job on the server (planned, flow 15) |
+| Clock | A daily cron job on the server (flow 15) |
 
 ## 1. Open a page
 
@@ -98,7 +98,7 @@ Only `UIT` leaves: a note mailed to the `indiener` filed their replies as `LOG` 
 ## 8. The `indiener` follows the case
 
 1. The token opens one case. Only public fields show. Documents stay hidden.
-2. A reaction is filed as `IN` and sets the flag (flow 4). ODAS sends no direct notice; the digest will list it (flow 15, planned).
+2. A reaction is filed as `IN` and sets the flag (flow 4). ODAS sends no direct notice; the flag brings the case into the digest (flow 15).
 3. The `indiener` may edit a short whitelist of fields.
 
 **Why:** read access without an account. The flag replaces a notice mail.
@@ -146,36 +146,24 @@ Nothing removes bytes. A restore is a move by a person.
 `odas wetten add` and `update` fetch law text into `wetten/`. The `/wetten` pages show it.
 (check: does any flow link a case to a law article?)
 
-## 15. Daily digest (planned)
+## 15. Daily digest
 
-Not built. Source: `ov-93507` in the AvdA data dir.
+Source: `ov-93507` in the AvdA data dir.
 
-1. Each morning cron starts a CLI verb. No cron job means no digest.
+1. Each morning cron starts `odas digest`. No cron job means no digest. `--dry-run` prints the mails and sends nothing.
 2. ODAS reads the people from pocket-id and every case from disk. No directory: send nothing, exit with an error.
-3. ODAS collects two kinds of item:
-   - **Passed date:** the follow-up date is today or earlier. The flag decides. `opvolgen` and `status` are independent.
-   - **New `IN`:** an `IN` entry that no earlier digest reported. Mail, form and hand-typed entries all count.
-4. ODAS makes at most one mail per `behandelaar` and one for all intake coordinators.
-5. A mail goes out when it holds a passed date or a new `IN`.
-6. The notice goes from `smtp.sender`, with the name and Reply-To of `smtp.noreply`, as in flow 5a.
-7. After the relay takes a mail, ODAS adds lines to `.app/logs/digest.log`: one for the mail, with time and recipient, and one per new `IN`.
-8. A failed mail adds no line and writes a warning to the mail log. The next run tries again.
-
-Every mail has the same two sections. An empty section is left out.
-
-| Section | Each line shows |
-|---|---|
-| Op te volgen | ref, title, `behandelaar`, days passed, link. Most days first. |
-| Nieuwe berichten | ref, title, `behandelaar`, sender, date, link. An `indiening` is marked as a new case. |
-
-Only the set of cases differs:
+3. ODAS collects the cases whose follow-up date is today or earlier. The flag decides. `opvolgen` and `status` are independent.
+4. Each team member with such a case gets one mail. No case means no mail.
+5. The notice goes from `smtp.sender`, with the name and Reply-To of `smtp.noreply`, as in flow 5a.
+6. A failed mail writes a warning to the mail log, and the run exits with an error. The other mails go out.
 
 | Recipient | Cases |
 |---|---|
+| Coordinators, set on the Admin page | All cases, so also cases without a `behandelaar` |
 | `behandelaar`, a team member found by full name, as a handle in flow 5a | Own cases |
-| Coordinators, set on the Admin page. An empty list: no mail. | All cases, so also new cases and cases without a `behandelaar` |
 
-A mail never shows the text of a message.
+Each line shows the ref, title, `behandelaar`, days passed and link. The oldest date comes first.
+A mail never shows the text of a message. It holds the cases twice: an HTML table, and plain text for a mail program without HTML.
 
 **The coordinators**
 
@@ -186,24 +174,19 @@ A mail never shows the text of a message.
 
 **What repeats**
 
-| Item | In the mail |
-|---|---|
-| Passed date | Every day, until a person clears the flag or moves the date |
-| New `IN` | Once per kind of mail, also when the case gets another `behandelaar` |
-
-- A recipient gets at most one mail of each kind per day. A second run sends only what failed.
-- The first run records all existing `IN` as reported. It mails only passed dates.
+- A case is in the mail every day, until a person clears the flag or moves the date.
+- A new `IN` has no line of its own. It sets the flag (flow 4), so its case is in the mail when that date passes.
+- Each run mails everyone. A second run on one day sends the same mails again.
 
 **Exceptions**
 
-- No `behandelaar`, or a name that matches no team member or more than one: only the coordinators get the case. Its line says "geen behandelaar".
-- A case type without a flag or without a `behandelaar` field: only the parts it has.
+- No `behandelaar`, or a name that matches no team member or more than one: only the coordinators get the case. Its line gives the reason.
+- A case type without a flag: never in the mail.
 - An unreadable follow-up date counts as passed.
-- A coordinator who is also a `behandelaar` gets both mails.
+- A coordinator who is also a `behandelaar` gets only the mail with all cases.
 
 **Why:** cases stay on `opvolgen` because nobody knows who must act, and when.
 The flag decides because an `IN` on a closed case sets it too, and that reply needs an answer.
-The record sits outside the case: an audit line stamps `gewijzigd`, and a digest changes no case.
-A lost `digest.log` costs no case data. The next run then acts as a first run.
+ODAS keeps no record of a digest. `mail.log` names each mail that left. A digest changes no case, because an audit line stamps `gewijzigd`.
 A passed date repeats to make the `behandelaar` clear the flag or choose a new date. That action is also the way to stop the mail.
 Coordinators must be in the team because their mail shows every case.

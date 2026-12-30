@@ -1,0 +1,26 @@
+{# Mail programs drop style sheets, so each cell carries its own style. #}
+{% set cell = "padding: 6px 12px 6px 0; border-bottom: 1px solid #ddd; text-align: left; vertical-align: top;" %}
+<!DOCTYPE html>
+<html lang="nl">
+<head><meta charset="utf-8"></head>
+<body style="font-family: Arial, sans-serif; font-size: 14px; color: #222;">
+<p>{{ d.intro }}</p>
+<table style="border-collapse: collapse; font-size: 14px;">
+<tr>
+<th style="{{ cell }}">Zaak</th>
+<th style="{{ cell }}">Titel</th>
+<th style="{{ cell }}">Behandelaar</th>
+<th style="{{ cell }}">Verstreken</th>
+</tr>
+{% for c in d.cases %}
+<tr>
+<td style="{{ cell }} white-space: nowrap;"><a href="{{ c.link }}">{{ c.ref }}</a></td>
+<td style="{{ cell }}">{{ c.titel }}</td>
+<td style="{{ cell }}">{{ c.behandelaar }}</td>
+<td style="{{ cell }} white-space: nowrap;">{{ c.age }}</td>
+</tr>
+{% endfor %}
+</table>
+<p style="color: #666; font-size: 12px;">{{ footer }}</p>
+</body>
+</html>

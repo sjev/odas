@@ -61,6 +61,11 @@ class Config:
         return self.data_dir / "autoreply.md"
 
     @property
+    def coordinators_file(self) -> Path:
+        """The handles of the people whose daily digest shows every case. Absent means nobody."""
+        return self.data_dir / "digest.md"
+
+    @property
     def zaken_dir(self) -> Path:
         """Root folder holding one subfolder per zaak."""
         return self.root / "zaken"

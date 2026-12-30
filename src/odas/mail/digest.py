@@ -1,0 +1,151 @@
+"""The daily digest: each person gets one mail with the cases that wait for them.
+
+A case waits when its follow-up date has passed. A `behandelaar` gets their own
+cases, a coordinator gets every case. ODAS keeps no record of a digest: each run
+mails everyone. It changes no case, because an audit line would stamp `gewijzigd`.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from jinja2 import Environment, FileSystemLoader
+
+from odas import config, zaken
+from odas.access import User, handle
+from odas.config import get_config
+from odas.mail import mail
+from odas.mail.coordinators import load_coordinators
+from odas.mail.mention import handles_in, resolve
+
+log = logging.getLogger(__name__)
+
+FOOTER = (
+    "Een zaak staat elke dag in deze e-mail tot iemand de datum weghaalt of verzet. "
+    "Werk in ODAS, antwoord niet op deze e-mail."
+)
+
+
+@dataclass
+class WaitingCase:
+    """One row of the mail."""
+
+    ref: str
+    titel: str
+    behandelaar: str  # as the mail shows it, with the reason when that person gets no mail
+    owner: User | None  # None when the field names no one, or not one team member
+    due: date | None  # None when the date on disk is unreadable
+    age: str
+    link: str
+
+
+@dataclass
+class Digest:
+    """One mail to one person."""
+
+    to: str
+    subject: str
+    intro: str
+    cases: list[WaitingCase]
+
+
+def site_url() -> str:
+    """The address people open ODAS at. A cron job has no request to read it from."""
+    parts = urlsplit(get_config().oidc.redirect_uri)
+    return f"{parts.scheme}://{parts.netloc}" if parts.netloc else ""
+
+
+def _owner(z: zaken.Zaak, team: list[User]) -> tuple[User | None, str]:
+    """The team member the `behandelaar` field names in full, and the words for the mail."""
+    name = " ".join((z.behandelaar or "").split())
+    if not name:
+        return None, "geen behandelaar"
+    named = [u for u in team if handle(u).lower() == name.replace(" ", ".").lower()]
+    if not named:
+        return None, f"{name} (niet in team)"
+    if len(named) > 1:
+        return None, f"{name} (naam dubbel in team)"
+    return named[0], name
+
+
+def _age(due: date | None) -> str:
+    if due is None:
+        return "datum onleesbaar"
+    days = (config.now().date() - due).days
+    if days == 0:
+        return "vandaag"
+    return "1 dag" if days == 1 else f"{days} dagen"
+
+
+def _waiting_cases(team: list[User]) -> list[WaitingCase]:
+    """Every case with a passed follow-up date, the oldest date first."""
+    cases = []
+    for z in zaken.list_all():
+        if z.error:
+            log.warning(f"Digest skips a case: ref={z.ref!r} error={z.error}")
+            continue
+        flag = z.follow_up
+        if flag is None or not flag.passed:
+            continue
+        owner, behandelaar = _owner(z, team)
+        cases.append(
+            WaitingCase(
+                ref=z.ref,
+                titel=" ".join(z.titel.split()),  # a line break would split the row in the text
+                behandelaar=behandelaar,
+                owner=owner,
+                due=flag.due,
+                age=_age(flag.due),
+                link=f"{site_url()}/zaken/{z.ref}",
+            )
+        )
+    # An unreadable date goes first: a person must repair it.
+    cases.sort(key=lambda c: (c.due or date.min, c.ref))
+    return cases
+
+
+def _coordinators(team: list[User]) -> list[User]:
+    found, unclear = resolve(handles_in(load_coordinators()), team)
+    if unclear:
+        log.warning(f"Digest coordinators without a mail, no single team member: {unclear}")
+    return found
+
+
+def collect_digests(team: list[User]) -> list[Digest]:
+    """One mail for each team member who has a waiting case."""
+    waiting = _waiting_cases(team)
+    coordinators = _coordinators(team)
+    digests = []
+    for u in team:
+        if u in coordinators:
+            cases, whose, intro = waiting, "Alle zaken", "Al deze zaken wachten op actie."
+        else:
+            cases = [c for c in waiting if c.owner == u]
+            whose, intro = "Jouw zaken", "Deze zaken op jouw naam wachten op actie."
+        if cases:
+            subject = f"{whose}: {len(cases)} op te volgen"
+            digests.append(Digest(to=u.email, subject=subject, intro=intro, cases=cases))
+    return digests
+
+
+def digest_text(d: Digest) -> str:
+    """The plain text, for a dry run and for a mail program without HTML."""
+    lines = [d.intro, ""]
+    for c in d.cases:
+        lines += [f"- {c.ref} {c.titel}", f"  {c.behandelaar}, {c.age}", f"  {c.link}"]
+    return "\n".join([*lines, "", "--", FOOTER, ""])
+
+
+def _html(d: Digest) -> str:
+    # Titles come from the public form, so the template escapes every value.
+    env = Environment(loader=FileSystemLoader(Path(__file__).parent), autoescape=True)
+    return env.get_template("digest.html").render(d=d, footer=FOOTER)
+
+
+def send_digest(d: Digest) -> None:
+    """Send one mail. Raises `MailError` when it did not go."""
+    mail.send([d.to], d.subject, digest_text(d), via="noreply", html=_html(d))

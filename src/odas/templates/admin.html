@@ -25,7 +25,7 @@
     {% endif %}
 </article>
 
-{% if autoreply_shown %}
+{% if mail_goes_out %}
 <article>
     {# The checkbox joins the form below through `form=`, so a click saves the text too.
        Wrapping the header in the form would end Pico's `article > header` styling. #}
@@ -55,6 +55,21 @@
     {% endif %}
     {% if bewaard == "ok" %}<p>Opgeslagen.</p>{% elif bewaard %}<p>Niet opgeslagen: {{ bewaard }}</p>{% endif %}
 </article>
+
+<article>
+    <header class="article-header"><strong>Herinneringen</strong></header>
+    <form method="post" action="/admin/herinneringen">
+        <label>Coördinatoren
+            <textarea name="coordinatoren" rows="2" placeholder="Typ @ en kies een teamlid">{{ coordinators }}</textarea>
+        </label>
+        <p><small>Zij krijgen elke dag één e-mail over alle zaken. Een andere behandelaar krijgt die over de eigen zaken.</small></p>
+        <button type="submit">Opslaan</button>
+    </form>
+    {% if coordinators_saved == "ok" %}<p>Opgeslagen.</p>{% elif coordinators_saved %}<p>Niet opgeslagen: {{ coordinators_saved }}</p>{% endif %}
+    {% if coordinator_warning %}<p>{{ coordinator_warning }}</p>{% endif %}
+</article>
+<script src="/static/mention.js?v={{ version }}"></script>
+<script>initMention(document.querySelector('textarea[name="coordinatoren"]'), "/admin/teamleden");</script>
 {% endif %}
 
 <article>

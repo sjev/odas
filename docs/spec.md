@@ -47,6 +47,23 @@ A title is enough, the list puts the last change on top, a flag marks work. [tes
 - An in entry moves a later date forward and leaves an earlier date alone
 - A click on the opvolgen header puts the earliest date first
 
+## Daily digest
+
+Each person gets one mail a day with the cases that wait for them. [test_digest.py](../tests/spec/test_digest.py)
+
+- A behandelaar gets a mail with only their own cases
+- A coordinator gets every case in one mail
+- A coordinator sees which behandelaar is not in the team
+- A case comes back each day until a person clears the flag
+- A new message brings its case into the mail of the next day
+- A failed mail does not stop the others and the run fails
+- A dry run prints the mails and sends nothing
+- Without the directory nothing is sent and the run fails
+- Html in a title shows as text in the mail
+- The admin page keeps the coordinators
+- The admin page refuses an unknown name and a person outside the team
+- A coordinator who left the team gets no mail and the admin page says so
+
 ## Documents
 
 Every file of a case, listed with its entry, its pages and whether ODAS can read it. [test_documents.py](../tests/spec/test_documents.py)

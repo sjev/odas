@@ -72,6 +72,7 @@ def _build(
     from_name: str = "",
     auto_reply: bool = False,
     via: FromAddress = "sender",
+    html: str = "",
 ) -> EmailMessage:
     msg = EmailMessage()
     noreply = get_config().smtp.noreply
@@ -93,6 +94,8 @@ def _build(
         msg["Auto-Submitted"] = "auto-replied"
     msg["Subject"] = subject
     msg.set_content(body)
+    if html:  # the mail program shows one of the two
+        msg.add_alternative(html, subtype="html")
     for name, content in attachments or []:
         maintype, _, subtype = (
             mimetypes.guess_type(name)[0] or "application/octet-stream"
@@ -111,9 +114,10 @@ def send(
     from_name: str = "",
     auto_reply: bool = False,
     via: FromAddress = "sender",
+    html: str = "",
 ) -> EmailMessage:
     """Send one message. Returns what went; raises `MailError` when it did not."""
-    msg = _build(to, subject, body, attachments, reply_to, cc, from_name, auto_reply, via)
+    msg = _build(to, subject, body, attachments, reply_to, cc, from_name, auto_reply, via, html)
     deliver(msg, to)
     return msg
 
