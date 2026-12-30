@@ -8,7 +8,8 @@ from invoke import task
 # One org-agnostic image; each org is a service in the deployment repo (own data dir
 # and host). GitHub Actions builds the image on a version tag (.github/workflows/image.yml);
 # this repo only restarts the services. Services, secrets and routing live in the deployment repo.
-IMAGE = "odas"  # local builds only; deployments pull ghcr.io/<owner>/odas
+IMAGE = "odas"  # local builds only; deployments pull REGISTRY_IMAGE
+REGISTRY_IMAGE = "ghcr.io/sjev/odas"
 
 
 @task
@@ -135,8 +136,43 @@ def build_image(c):
     print(f"Built {IMAGE}:{tag}")
 
 
-@task(help={"service": "Cycle one service only, e.g. odas-demo"})
-def deploy(c, service=""):
+def _release_version(c) -> str:
+    """The version of a clean, tagged commit. Exits when HEAD is not a release."""
+    if c.run("git status --porcelain", hide=True).stdout.strip():
+        raise SystemExit("Working tree is dirty. Commit or stash changes first.")
+    result = c.run("git describe --tags --exact-match --match 'v*'", hide=True, warn=True)
+    if not result.ok:
+        raise SystemExit("This commit has no version tag. Run `inv bump` first.")
+    return result.stdout.strip().lstrip("v")
+
+
+def _push_image(c) -> None:
+    """Build and push the release image from this machine."""
+    release = _release_version(c)
+    ci(c)
+    tags = [f"{REGISTRY_IMAGE}:{release}", f"{REGISTRY_IMAGE}:latest"]
+    c.run(f"docker build --network=host -t {tags[0]} -t {tags[1]} .")
+    for tag in tags:
+        c.run(f"docker push {tag}")
+
+
+def _wait_for_build(c, tag: str) -> None:
+    run = c.run(
+        f"gh run list --workflow=image.yml --branch={tag} -L1 --json databaseId -q '.[0].databaseId'",
+        hide=True,
+    ).stdout.strip()
+    if not run:
+        raise SystemExit(f"No Image workflow run for {tag}. Did `inv bump` push the tag?")
+    c.run(f"gh run watch {run} --exit-status", pty=True)
+
+
+@task(
+    help={
+        "service": "Cycle one service only, e.g. odas-demo",
+        "local": "Build and push the image here, for when GitHub Actions is down",
+    }
+)
+def deploy(c, service="", local=False):
     """Wait for the image build of the latest tag, then cycle the odas services.
 
     `inv bump` pushes the tag, and the tag starts the Image workflow. The VPS pulls
@@ -149,13 +185,10 @@ def deploy(c, service=""):
     if not vps:
         raise SystemExit("Set ODAS_DEPLOY_VPS in .env first.")
     tag = _latest_tag(c)
-    run = c.run(
-        f"gh run list --workflow=image.yml --branch={tag} -L1 --json databaseId -q '.[0].databaseId'",
-        hide=True,
-    ).stdout.strip()
-    if not run:
-        raise SystemExit(f"No Image workflow run for {tag}. Did `inv bump` push the tag?")
-    c.run(f"gh run watch {run} --exit-status", pty=True)
+    if local:
+        _push_image(c)
+    else:
+        _wait_for_build(c, tag)
 
     # Every odas service in the deployment repo is named `odas-*`, so a new org needs no edit here.
     all_odas = "$(docker compose config --services | grep '^odas-')"

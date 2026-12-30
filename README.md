@@ -111,6 +111,11 @@ inv bump patch   # tag and push vX.Y.Z; GitHub builds ghcr.io/sjev/odas
 inv deploy       # wait for that build, then restart the services
 ```
 
+When GitHub Actions is down, use `inv deploy --local` instead. It runs the checks,
+then builds and pushes the image from your machine. It needs one `docker login ghcr.io`
+with a token that has `write:packages`. Cancel queued Image runs of older versions:
+a late one overwrites `:latest`.
+
 `inv deploy` reads `ODAS_DEPLOY_VPS` and `ODAS_DEPLOY_STACK` (see
 [`.env.example`](.env.example)). Keep the services,
 secrets and routing of each organisation in your own deployment repo.
