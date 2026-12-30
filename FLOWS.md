@@ -158,7 +158,7 @@ Not built. Source: `ov-93507` in the AvdA data dir.
 4. ODAS makes at most one mail per `behandelaar` and one for all intake coordinators.
 5. A mail goes out when it holds a passed date or a new `IN`.
 6. The notice goes from `smtp.sender`, with the name and Reply-To of `smtp.noreply`, as in flow 5a.
-7. After the relay takes a mail, ODAS adds lines to `.app/digest.log`: one for the mail, with time and recipient, and one per new `IN`.
+7. After the relay takes a mail, ODAS adds lines to `.app/logs/digest.log`: one for the mail, with time and recipient, and one per new `IN`.
 8. A failed mail adds no line and writes a warning to the mail log. The next run tries again.
 
 Every mail has the same two sections. An empty section is left out.
