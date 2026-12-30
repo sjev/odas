@@ -206,7 +206,7 @@ def audit_sent(folder: Path, values: dict[str, str], direction: str, by: str) ->
     """One audit line per message that left, beside the line the log entry writes."""
 
 def collect_digests(team: list[User]) -> list[Digest]:
-    """One mail for each team member who has a waiting case."""
+    """One mail for each recipient who has a waiting case."""
 
 def coordinator_warning() -> str:
     """Which saved coordinators get no mail, for the Admin page; "" when all is well."""

@@ -79,7 +79,7 @@ Heeft uw organisatie de herinnering ingesteld, dan stuurt ODAS elke dag een e-ma
 
 | Wie | Welke zaken |
 | --- | --- |
-| De **behandelaar** | de eigen zaken |
+| De **behandelaar**, als uw organisatie dat heeft aangezet | de eigen zaken |
 | De **coördinatoren** | alle zaken, ook die zonder behandelaar |
 
 Iedereen krijgt hooguit één e-mail per dag. Een coördinator die ook behandelaar is, krijgt alleen de lijst met alle zaken.
@@ -170,7 +170,7 @@ Een back-up bevat geen eerdere back-ups. Met **Verwijder** verwijdert u een back
 
 ### Herinneringen
 
-Bij **Herinneringen** kiest u de coördinatoren. Typ `@` en kies een teamlid; met `@team` kiest u het hele team. Zij krijgen de dagelijkse herinnering over alle zaken. Is het veld leeg, dan krijgen alleen behandelaars een herinnering.
+Bij **Herinneringen** kiest u de coördinatoren. Typ `@` en kies een teamlid; met `@team` kiest u het hele team. Zij krijgen de dagelijkse herinnering over alle zaken. Behandelaars krijgen alleen een herinnering over de eigen zaken als `digest.behandelaars` in `.app/config.yaml` op `true` staat.
 
 ODAS weigert een naam die niet bij precies één teamlid hoort. Verlaat een coördinator later het team, dan krijgt die persoon geen e-mail meer en toont deze pagina een waarschuwing.
 

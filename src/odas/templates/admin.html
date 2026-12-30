@@ -62,7 +62,7 @@
         <label>Coördinatoren
             <textarea name="coordinatoren" rows="2" placeholder="Typ @ en kies een teamlid">{{ coordinators }}</textarea>
         </label>
-        <p><small>Zij krijgen elke dag één e-mail over alle zaken. Een andere behandelaar krijgt die over de eigen zaken.</small></p>
+        <p><small>Zij krijgen elke dag één e-mail over alle zaken.</small></p>
         <button type="submit">Opslaan</button>
     </form>
     {% if coordinators_saved == "ok" %}<p>Opgeslagen.</p>{% elif coordinators_saved %}<p>Niet opgeslagen: {{ coordinators_saved }}</p>{% endif %}

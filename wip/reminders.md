@@ -10,6 +10,7 @@ Released in v3.67.0. No cron job starts it yet.
 
 **Owner decisions**
 - Each person gets one mail a day. A `behandelaar` gets own cases, a coordinator all cases.
+- `digest.behandelaars` in the config turns the mail to each `behandelaar` on. It is off by default, for a trial with only a coordinator.
 - Only passed follow-up dates are in the mail. A list of new `IN` entries may become a separate function.
 - No record of sent digests. A second run mails everyone again.
 - The mail holds an HTML table, and plain text with the same rows.

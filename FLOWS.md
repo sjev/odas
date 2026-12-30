@@ -153,14 +153,14 @@ Source: `ov-93507` in the AvdA data dir.
 1. Each morning cron starts `odas digest`. No cron job means no digest. `--dry-run` prints the mails and sends nothing.
 2. ODAS reads the people from pocket-id and every case from disk. No directory: send nothing, exit with an error.
 3. ODAS collects the cases whose follow-up date is today or earlier. The flag decides. `opvolgen` and `status` are independent.
-4. Each team member with such a case gets one mail. No case means no mail.
+4. Each recipient with such a case gets one mail. No case means no mail.
 5. The notice goes from `smtp.sender`, with the name and Reply-To of `smtp.noreply`, as in flow 5a.
 6. A failed mail writes a warning to the mail log, and the run exits with an error. The other mails go out.
 
 | Recipient | Cases |
 |---|---|
 | Coordinators, set on the Admin page | All cases, so also cases without a `behandelaar` |
-| `behandelaar`, a team member found by full name, as a handle in flow 5a | Own cases |
+| `behandelaar`, only with `digest.behandelaars: true` in `.app/config.yaml`. A team member found by full name, as a handle in flow 5a | Own cases |
 
 Each line shows the ref, title, `behandelaar`, days passed and link. The oldest date comes first.
 A mail never shows the text of a message. It holds the cases twice: an HTML table, and plain text for a mail program without HTML.

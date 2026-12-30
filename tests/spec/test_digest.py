@@ -7,7 +7,8 @@ from email.message import EmailMessage
 from pathlib import Path
 
 import httpx2 as httpx
-from conftest import GRANTEE, TEAMLID, set_load_users
+import yaml
+from conftest import GRANTEE, TEAMLID, set_load_users, write_config
 from typer.testing import CliRunner, Result
 
 from odas import zaken
@@ -124,6 +125,28 @@ def test_a_coordinator_gets_every_case_in_one_mail(sandbox: Sandbox) -> None:
             assert "Marieke de Ruiter" in text
             assert "geen behandelaar" in text
             assert "vandaag" in text  # the date of zk-00001 is today
+
+
+def test_only_coordinators_get_a_mail_without_the_digest_setting(sandbox: Sandbox) -> None:
+    # given: Uma is coordinator, Marieke has a waiting case, and the config has no `digest`
+    _start(sandbox, now="2026-06-24 07:00")
+    config = yaml.safe_load((sandbox.root / ".app/config.yaml").read_text(encoding="utf8"))
+    del config["digest"]
+    write_config(sandbox.root, config)
+    _choose_coordinators(sandbox, "@Uma.Thurman")
+
+    # when: cron starts the digest
+    r = _digest()
+
+    # then: only Uma gets a mail, and it still holds the case of Marieke
+    assert r.exit_code == 0
+    [mail] = sandbox.sent
+    assert mail["To"] == UMA
+    assert _refs(mail) == FLAGGED
+    assert sandbox.changed_files() == {  # both by the given, none by the digest
+        ".app/config.yaml": "changed",
+        ".app/digest.md": "created",
+    }
 
 
 def test_a_coordinator_sees_which_behandelaar_is_not_in_the_team(sandbox: Sandbox) -> None:

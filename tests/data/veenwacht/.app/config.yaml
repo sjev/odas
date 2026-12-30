@@ -39,6 +39,10 @@ oidc:
 mailin:
   domains: [odas.veenwacht.example.nl]
 
+# The daily reminder. Without this section only the coordinators get it.
+digest:
+  behandelaars: true
+
 smtp:
   # A folder, so this example org sends for real without a relay. Each message
   # is written there as it went on the wire.

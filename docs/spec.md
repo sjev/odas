@@ -53,6 +53,7 @@ Each person gets one mail a day with the cases that wait for them. [test_digest.
 
 - A behandelaar gets a mail with only their own cases
 - A coordinator gets every case in one mail
+- Only coordinators get a mail without the digest setting
 - A coordinator sees which behandelaar is not in the team
 - A case comes back each day until a person clears the flag
 - A new message brings its case into the mail of the next day

@@ -114,6 +114,14 @@ class SmtpSettings(BaseModel):
     templates: dict[str, MailTemplate] = {}  # what the app may send, keyed by message name
 
 
+class DigestSettings(BaseModel):
+    """Who gets the daily digest. The coordinators always do."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    behandelaars: bool = False  # true = each `behandelaar` gets a mail with their own cases
+
+
 class MailinSettings(BaseModel):
     """Mail capture: the addresses this instance answers for on port 25.
 

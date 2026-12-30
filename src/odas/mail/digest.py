@@ -1,8 +1,9 @@
 """The daily digest: each person gets one mail with the cases that wait for them.
 
-A case waits when its follow-up date has passed. A `behandelaar` gets their own
-cases, a coordinator gets every case. ODAS keeps no record of a digest: each run
-mails everyone. It changes no case, because an audit line would stamp `gewijzigd`.
+A case waits when its follow-up date has passed. A coordinator gets every case. A
+`behandelaar` gets their own cases when `digest.behandelaars` is on. ODAS keeps no
+record of a digest: each run mails everyone. It changes no case, because an audit
+line would stamp `gewijzigd`.
 """
 
 from __future__ import annotations
@@ -116,11 +117,12 @@ def _coordinators(team: list[User]) -> list[User]:
 
 
 def collect_digests(team: list[User]) -> list[Digest]:
-    """One mail for each team member who has a waiting case."""
+    """One mail for each recipient who has a waiting case."""
     waiting = _waiting_cases(team)
     coordinators = _coordinators(team)
+    recipients = team if get_config().digest.behandelaars else coordinators
     digests = []
-    for u in team:
+    for u in recipients:
         if u in coordinators:
             cases, whose, intro = waiting, "Alle zaken", "Al deze zaken wachten op actie."
         else:
