@@ -1,7 +1,7 @@
 """The daily digest: each person gets one mail with the cases that wait for them.
 
 A case waits when its follow-up date has passed. A coordinator gets every case. A
-`behandelaar` gets their own cases when `digest.behandelaars` is on. ODAS keeps no
+`behandelaar` gets their own cases when the Admin page says so. ODAS keeps no
 record of a digest: each run mails everyone. It changes no case, because an audit
 line would stamp `gewijzigd`.
 """
@@ -20,7 +20,7 @@ from odas import config, zaken
 from odas.access import User, handle
 from odas.config import get_config
 from odas.mail import mail
-from odas.mail.coordinators import load_coordinators
+from odas.mail.digest_settings import load_digest_settings
 from odas.mail.mention import handles_in, resolve
 
 log = logging.getLogger(__name__)
@@ -109,8 +109,8 @@ def _waiting_cases(team: list[User]) -> list[WaitingCase]:
     return cases
 
 
-def _coordinators(team: list[User]) -> list[User]:
-    found, unclear = resolve(handles_in(load_coordinators()), team)
+def _coordinators(handles: str, team: list[User]) -> list[User]:
+    found, unclear = resolve(handles_in(handles), team)
     if unclear:
         log.warning(f"Digest coordinators without a mail, no single team member: {unclear}")
     return found
@@ -119,8 +119,9 @@ def _coordinators(team: list[User]) -> list[User]:
 def collect_digests(team: list[User]) -> list[Digest]:
     """One mail for each recipient who has a waiting case."""
     waiting = _waiting_cases(team)
-    coordinators = _coordinators(team)
-    recipients = team if get_config().digest.behandelaars else coordinators
+    settings = load_digest_settings()
+    coordinators = _coordinators(settings.coordinators, team)
+    recipients = team if settings.behandelaars else coordinators
     digests = []
     for u in recipients:
         if u in coordinators:

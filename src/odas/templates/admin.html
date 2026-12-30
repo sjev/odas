@@ -60,12 +60,16 @@
     <header class="article-header"><strong>Herinneringen</strong></header>
     <form method="post" action="/admin/herinneringen">
         <label>Coördinatoren
-            <textarea name="coordinatoren" rows="2" placeholder="Typ @ en kies een teamlid">{{ coordinators }}</textarea>
+            <textarea name="coordinatoren" rows="2" placeholder="Typ @ en kies een teamlid">{{ digest_settings.coordinators }}</textarea>
         </label>
-        <p><small>Zij krijgen elke dag één e-mail over alle zaken.</small></p>
+        <p><small>Coördinatoren krijgen de dagelijkse e-mail over alle zaken die op actie wachten.</small></p>
+        <label>
+            <input type="checkbox" name="behandelaars" value="ja"{% if digest_settings.behandelaars %} checked{% endif %}>
+            Stuur ook elke behandelaar een dagelijkse e-mail over de eigen zaken
+        </label>
         <button type="submit">Opslaan</button>
     </form>
-    {% if coordinators_saved == "ok" %}<p>Opgeslagen.</p>{% elif coordinators_saved %}<p>Niet opgeslagen: {{ coordinators_saved }}</p>{% endif %}
+    {% if digest_saved == "ok" %}<p>Opgeslagen.</p>{% elif digest_saved %}<p>Niet opgeslagen: {{ digest_saved }}</p>{% endif %}
     {% if coordinator_warning %}<p>{{ coordinator_warning }}</p>{% endif %}
 </article>
 <script src="/static/mention.js?v={{ version }}"></script>

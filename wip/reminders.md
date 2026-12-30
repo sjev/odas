@@ -10,7 +10,7 @@ Released in v3.67.0. No cron job starts it yet.
 
 **Owner decisions**
 - Each person gets one mail a day. A `behandelaar` gets own cases, a coordinator all cases.
-- `digest.behandelaars` in the config turns the mail to each `behandelaar` on. It is off by default, for a trial with only a coordinator.
+- A checkbox on the Admin page turns the mail to each `behandelaar` on. It is off by default, for a trial with only a coordinator.
 - Only passed follow-up dates are in the mail. A list of new `IN` entries may become a separate function.
 - No record of sent digests. A second run mails everyone again.
 - The mail holds an HTML table, and plain text with the same rows.
@@ -25,7 +25,7 @@ Released in v3.67.0. No cron job starts it yet.
 | File | Job |
 |---|---|
 | `mail/digest.py`, `mail/digest.html` | collects the cases per person, writes and sends the mail |
-| `mail/coordinators.py` | reads, checks and saves `.app/digest.md` |
+| `mail/digest_settings.py` | reads, checks and saves `.app/digest.md` |
 | `cli/cli_digest.py` | the verb `odas digest`, with `--dry-run` |
 | `scripts/show_mail.py` | opens an `.eml` in the browser, to inspect a mail |
 

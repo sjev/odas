@@ -21,7 +21,6 @@ from odas.config.settings import (
     AiSettings,
     AnalyticsSettings,
     DemoSettings,
-    DigestSettings,
     MailinSettings,
     OidcSettings,
     OrgProfile,
@@ -65,7 +64,6 @@ class AppConfig(BaseModel):
     oidc: OidcSettings = OidcSettings()
     smtp: SmtpSettings = SmtpSettings()
     mailin: MailinSettings = MailinSettings()
-    digest: DigestSettings = DigestSettings()
     ai: AiSettings | None = None  # no section = no button and no command
     analytics: AnalyticsSettings | None = None  # no section = nothing is counted
     demo: DemoSettings | None = None  # no section = an ordinary data dir

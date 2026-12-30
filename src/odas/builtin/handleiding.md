@@ -170,11 +170,11 @@ Een back-up bevat geen eerdere back-ups. Met **Verwijder** verwijdert u een back
 
 ### Herinneringen
 
-Bij **Herinneringen** kiest u de coördinatoren. Typ `@` en kies een teamlid; met `@team` kiest u het hele team. Zij krijgen de dagelijkse herinnering over alle zaken. Behandelaars krijgen alleen een herinnering over de eigen zaken als `digest.behandelaars` in `.app/config.yaml` op `true` staat.
+Bij **Herinneringen** kiest u de coördinatoren. Typ `@` en kies een teamlid; met `@team` kiest u het hele team. Zij krijgen de dagelijkse herinnering over alle zaken. Zet het vinkje aan om ook elke behandelaar een herinnering over de eigen zaken te sturen. Het vinkje staat standaard uit.
 
 ODAS weigert een naam die niet bij precies één teamlid hoort. Verlaat een coördinator later het team, dan krijgt die persoon geen e-mail meer en toont deze pagina een waarschuwing.
 
-De namen staan in `.app/digest.md`.
+De namen en het vinkje staan in `.app/digest.md`.
 
 ### Automatisch antwoord
 

@@ -160,7 +160,7 @@ Source: `ov-93507` in the AvdA data dir.
 | Recipient | Cases |
 |---|---|
 | Coordinators, set on the Admin page | All cases, so also cases without a `behandelaar` |
-| `behandelaar`, only with `digest.behandelaars: true` in `.app/config.yaml`. A team member found by full name, as a handle in flow 5a | Own cases |
+| `behandelaar`, only when the checkbox on the Admin page is on. It is off by default. A team member found by full name, as a handle in flow 5a | Own cases |
 
 Each line shows the ref, title, `behandelaar`, days passed and link. The oldest date comes first.
 A mail never shows the text of a message. It holds the cases twice: an HTML table, and plain text for a mail program without HTML.
@@ -169,7 +169,7 @@ A mail never shows the text of a message. It holds the cases twice: an HTML tabl
 
 1. On the Admin page a team member types `@` and picks people, as in flow 5a. The list offers only the team.
 2. Save checks each handle. An unknown or shared handle, or a person outside the team, refuses the save.
-3. ODAS keeps the handles in `.app/digest.md`. `@team` names the whole team.
+3. ODAS keeps the handles and the checkbox in `.app/digest.md`. `@team` names the whole team.
 4. Each run checks the handles again. A handle that fails gets no mail, and the mail log and the Admin page name it.
 
 **What repeats**

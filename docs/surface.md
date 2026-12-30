@@ -85,8 +85,8 @@ Each module's job, from its docstring. Root: `src/odas/`.
   - `typeregistry.py` Resolve the `types:` registry before any field is parsed.
 - **mail/** Mail in and out. Each message becomes a log entry.
   - `autoreply.py` The holiday autoreply: one message the team sets, sent back to whoever writes in.
-  - `coordinators.py` The intake coordinators: the team members whose daily digest shows every case.
   - `digest.py` The daily digest: each person gets one mail with the cases that wait for them.
+  - `digest_settings.py` Who gets the daily digest: the coordinators, and each `behandelaar` when the team turns it on.
   - `htmltext.py` Plain text out of an HTML mail part, so the log on disk stays readable.
   - `mail.py` What this app puts on the wire, and in whose words.
   - `mail_sent.py` File a message this app sent, the way a received one is filed.
@@ -188,6 +188,11 @@ class Autoreply:
     onderwerp: str
     tekst: str
 
+@dataclass
+class DigestSettings:
+    behandelaars: bool
+    coordinators: str
+
 FromAddress = Literal['sender', 'noreply']
 
 class MailError(RuntimeError):
@@ -229,8 +234,8 @@ def handles_in(text: str) -> list[str]:
 def load() -> Autoreply:
     """The autoreply as the file holds it. A missing or unreadable file is off."""
 
-def load_coordinators() -> str:
-    """The handles as the file holds them. A missing file names nobody."""
+def load_digest_settings() -> DigestSettings:
+    """The settings as the file holds them. A missing or unreadable file mails nobody."""
 
 def message_fields(msg: EmailMessage) -> dict[str, str]:
     """The headers a filed message keeps, limited to what this data dir declares."""
@@ -262,7 +267,7 @@ def sample_values() -> dict[str, str]:
 def save(reply: Autoreply) -> None:
     """Write the file. Raises `ValueError` when the words ask for an unknown placeholder."""
 
-def save_coordinators(text: str) -> None:
+def save_digest_settings(settings: DigestSettings) -> None:
     """Write the file. Raises `ValueError` when a word names no one, or not one person, in the team."""
 
 def send(to: list[str], subject: str, body: str, attachments: list[tuple[str, bytes]] | None, reply_to: str, cc: list[str] | None, from_name: str, auto_reply: bool, via: FromAddress, html: str) -> EmailMessage:
@@ -740,8 +745,8 @@ class Config:
     def autoreply_file(self) -> Path:
         """The holiday autoreply: on or off, its subject and its text. Absent means off."""
     @property
-    def coordinators_file(self) -> Path:
-        """The handles of the people whose daily digest shows every case. Absent means nobody."""
+    def digest_file(self) -> Path:
+        """Who gets the daily digest. Absent means nobody."""
     @property
     def zaken_dir(self) -> Path:
         """Root folder holding one subfolder per zaak."""
@@ -976,7 +981,7 @@ def type_prefix(name: str) -> str:
 | POST | `/admin/backup` | `team.routes_admin.make_backup` |  |
 | GET | `/admin/backups/{name}` | `team.routes_admin.download_backup` |  |
 | POST | `/admin/backups/{name}/verwijderen` | `team.routes_admin.delete_backup` |  |
-| POST | `/admin/herinneringen` | `team.routes_admin.save_coordinators` |  |
+| POST | `/admin/herinneringen` | `team.routes_admin.save_digest_settings` |  |
 | GET | `/admin/teamleden` | `team.routes_admin.team_members` | Who can be coordinator: the hint list behind `@`. |
 | POST | `/admin/testmail` | `team.routes_admin.send_testmail` |  |
 | POST | `/api/zaken` | `api.routes_api.create_zaak` | Create a new zaak from intake data. |

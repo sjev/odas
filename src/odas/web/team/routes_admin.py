@@ -46,9 +46,9 @@ async def admin_page(
             "mail_goes_out": bool(get_config().smtp.host),  # no host means no mail at all
             "intake_confirmed": mail.INTAKE_BEVESTIGING in get_config().smtp.templates,
             "bewaard": bewaard,  # "" before a save, "ok" after one, else the reason it was refused
-            "coordinators": mail.load_coordinators(),
+            "digest_settings": mail.load_digest_settings(),
             "coordinator_warning": coordinator_warning,
-            "coordinators_saved": coordinatoren,  # the same three states as `bewaard`
+            "digest_saved": coordinatoren,  # the same three states as `bewaard`
             "events": zaken.recent(EVENT_LIMIT),
             "app_log": _tail("app"),
             "mail_log": _tail("mail"),
@@ -103,10 +103,16 @@ async def team_members(request: Request) -> Response:
 
 
 @router.post("/admin/herinneringen", tags=["ui"])
-async def save_coordinators(request: Request, coordinatoren: str = Form("")) -> RedirectResponse:
+async def save_digest_settings(
+    request: Request, coordinatoren: str = Form(""), behandelaars: str | None = Form(None)
+) -> RedirectResponse:
     require_admin(request)
+    # A browser sends nothing for an empty checkbox.
+    settings = mail.DigestSettings(
+        behandelaars=behandelaars is not None, coordinators=coordinatoren
+    )
     try:
-        await run_in_threadpool(mail.save_coordinators, coordinatoren)
+        await run_in_threadpool(mail.save_digest_settings, settings)
         saved = "ok"
     except ValueError as e:
         saved = str(e)

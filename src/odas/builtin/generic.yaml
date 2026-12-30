@@ -53,9 +53,6 @@ version: 14              # on-disk layout revision, checked at startup
 # Capture is encrypted: the daemon makes its own certificate in `.app/` on the
 # first run. There is nothing to declare and nothing to renew.
 #
-# digest:                          # `odas digest` mails the coordinators, set on the Admin page
-#   behandelaars: true             # also mail each behandelaar their own cases
-#
 # server:
 #   log_level: INFO
 #   host: 0.0.0.0

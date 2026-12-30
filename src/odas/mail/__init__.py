@@ -1,8 +1,13 @@
 """Public API of odas.mail. Other packages import only these names."""
 
 from odas.mail.autoreply import Autoreply, load, save
-from odas.mail.coordinators import coordinator_warning, load_coordinators, save_coordinators
 from odas.mail.digest import collect_digests, digest_text, send_digest, site_url
+from odas.mail.digest_settings import (
+    DigestSettings,
+    coordinator_warning,
+    load_digest_settings,
+    save_digest_settings,
+)
 from odas.mail.mail import (
     INTAKE_BEVESTIGING,
     FromAddress,
@@ -25,6 +30,7 @@ __all__ = [
     "RAW_NAME",
     "TEAM",
     "Autoreply",
+    "DigestSettings",
     "FromAddress",
     "MailError",
     "Notice",
@@ -37,7 +43,7 @@ __all__ = [
     "file_sent",
     "handles_in",
     "load",
-    "load_coordinators",
+    "load_digest_settings",
     "message_fields",
     "notify",
     "parse_addresses",
@@ -48,7 +54,7 @@ __all__ = [
     "run",
     "sample_values",
     "save",
-    "save_coordinators",
+    "save_digest_settings",
     "send",
     "send_digest",
     "send_template",

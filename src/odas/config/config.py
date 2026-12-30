@@ -61,8 +61,8 @@ class Config:
         return self.data_dir / "autoreply.md"
 
     @property
-    def coordinators_file(self) -> Path:
-        """The handles of the people whose daily digest shows every case. Absent means nobody."""
+    def digest_file(self) -> Path:
+        """Who gets the daily digest. Absent means nobody."""
         return self.data_dir / "digest.md"
 
     @property
