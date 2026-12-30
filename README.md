@@ -107,12 +107,13 @@ app migrates a data dir with an old layout. `odas upgrade` shows the plan first.
 ## Deploy
 
 ```bash
+inv ci           # lint + tests; no deploy step runs them for you
 inv bump patch   # tag and push vX.Y.Z; GitHub builds ghcr.io/sjev/odas
 inv deploy       # wait for that build, then restart the services
 ```
 
-When GitHub Actions is down, use `inv deploy --local` instead. It runs the checks,
-builds the image on your machine and copies it to the VPS over ssh. The registry keeps
+When GitHub Actions is down, use `inv deploy --local` instead. It builds the
+image on your machine and copies it to the VPS over ssh. The registry keeps
 the old image until GitHub builds the tag, so a `docker compose pull` before that
 brings the old version back.
 

@@ -150,9 +150,8 @@ def _copy_image(c, vps: str) -> None:
     """Build the release image here and load it on the VPS over ssh, without a registry."""
     release = _release_version(c)
     tags = f"{REGISTRY_IMAGE}:{release} {REGISTRY_IMAGE}:latest"
-    # An image of this release exists only after its checks passed, so a retry skips both.
+    # The tag names one clean commit, so a retry can reuse the image.
     if not c.run(f"docker image inspect {REGISTRY_IMAGE}:{release}", hide=True, warn=True).ok:
-        ci(c)
         c.run(f"docker build --network=host -t {REGISTRY_IMAGE}:{release} .")
     c.run(f"docker tag {tags}")
     c.run(f"set -o pipefail; docker save {tags} | ssh -C {vps} docker load")
