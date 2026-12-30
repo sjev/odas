@@ -146,14 +146,16 @@ def _release_version(c) -> str:
     return result.stdout.strip().lstrip("v")
 
 
-def _push_image(c) -> None:
-    """Build and push the release image from this machine."""
+def _copy_image(c, vps: str) -> None:
+    """Build the release image here and load it on the VPS over ssh, without a registry."""
     release = _release_version(c)
-    ci(c)
-    tags = [f"{REGISTRY_IMAGE}:{release}", f"{REGISTRY_IMAGE}:latest"]
-    c.run(f"docker build --network=host -t {tags[0]} -t {tags[1]} .")
-    for tag in tags:
-        c.run(f"docker push {tag}")
+    tags = f"{REGISTRY_IMAGE}:{release} {REGISTRY_IMAGE}:latest"
+    # An image of this release exists only after its checks passed, so a retry skips both.
+    if not c.run(f"docker image inspect {REGISTRY_IMAGE}:{release}", hide=True, warn=True).ok:
+        ci(c)
+        c.run(f"docker build --network=host -t {REGISTRY_IMAGE}:{release} .")
+    c.run(f"docker tag {tags}")
+    c.run(f"set -o pipefail; docker save {tags} | ssh -C {vps} docker load")
 
 
 def _wait_for_build(c, tag: str) -> None:
@@ -169,7 +171,7 @@ def _wait_for_build(c, tag: str) -> None:
 @task(
     help={
         "service": "Cycle one service only, e.g. odas-demo",
-        "local": "Build and push the image here, for when GitHub Actions is down",
+        "local": "Build the image here and copy it over ssh, for when GitHub Actions is down",
     }
 )
 def deploy(c, service="", local=False):
@@ -186,14 +188,16 @@ def deploy(c, service="", local=False):
         raise SystemExit("Set ODAS_DEPLOY_VPS in .env first.")
     tag = _latest_tag(c)
     if local:
-        _push_image(c)
+        _copy_image(c, vps)
+        update = "docker compose up -d --pull never $S"
     else:
         _wait_for_build(c, tag)
+        update = "docker compose pull $S && docker compose up -d $S"
 
     # Every odas service in the deployment repo is named `odas-*`, so a new org needs no edit here.
     all_odas = "$(docker compose config --services | grep '^odas-')"
     pick = shlex.quote(service) if service else all_odas
-    remote = f"cd {stack} && S={pick} && docker compose pull $S && docker compose up -d $S"
+    remote = f"cd {stack} && S={pick} && {update}"
     c.run(f"ssh -t {vps} {shlex.quote(remote)}", pty=True)
     print(f"Deployed {tag}.")
 

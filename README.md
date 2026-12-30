@@ -112,9 +112,9 @@ inv deploy       # wait for that build, then restart the services
 ```
 
 When GitHub Actions is down, use `inv deploy --local` instead. It runs the checks,
-then builds and pushes the image from your machine. It needs one `docker login ghcr.io`
-with a token that has `write:packages`. Cancel queued Image runs of older versions:
-a late one overwrites `:latest`.
+builds the image on your machine and copies it to the VPS over ssh. The registry keeps
+the old image until GitHub builds the tag, so a `docker compose pull` before that
+brings the old version back.
 
 `inv deploy` reads `ODAS_DEPLOY_VPS` and `ODAS_DEPLOY_STACK` (see
 [`.env.example`](.env.example)). Keep the services,
