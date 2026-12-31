@@ -25,6 +25,11 @@ from odas.mail.mention import handles_in, resolve
 
 log = logging.getLogger(__name__)
 
+# The words of the mail. A coordinator gets the ALL texts, a `behandelaar` the OWN texts.
+SUBJECT_ALL = "Alle zaken: {count} op te volgen"
+SUBJECT_OWN = "Jouw zaken: {count} op te volgen"
+INTRO_ALL = "Al deze zaken wachten op actie."
+INTRO_OWN = "Deze zaken op jouw naam wachten op actie."
 FOOTER = (
     "Een zaak staat elke dag in deze e-mail tot iemand de datum weghaalt of verzet. "
     "Werk in ODAS, antwoord niet op deze e-mail."
@@ -125,12 +130,12 @@ def collect_digests(team: list[User]) -> list[Digest]:
     digests = []
     for u in recipients:
         if u in coordinators:
-            cases, whose, intro = waiting, "Alle zaken", "Al deze zaken wachten op actie."
+            cases, subject, intro = waiting, SUBJECT_ALL, INTRO_ALL
         else:
             cases = [c for c in waiting if c.owner == u]
-            whose, intro = "Jouw zaken", "Deze zaken op jouw naam wachten op actie."
+            subject, intro = SUBJECT_OWN, INTRO_OWN
         if cases:
-            subject = f"{whose}: {len(cases)} op te volgen"
+            subject = subject.format(count=len(cases))
             digests.append(Digest(to=u.email, subject=subject, intro=intro, cases=cases))
     return digests
 
