@@ -49,7 +49,7 @@ local_scheme = "no-local-version"
 [dependency-groups]
 dev = [
     "fastapi[standard]>=0.115",
-    "invoke>=2.2.0",
+    "invoke>=3.0.4",
     "mypy>=1.10",
     "pylint>=4.1.5",
     "pytest>=8.0",
