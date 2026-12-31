@@ -1,4 +1,8 @@
-"""Write log/ entries: dated documents in/out or internal notes on a zaak or dossier."""
+"""Write log/ entries: dated documents in/out or internal notes on a zaak or dossier.
+
+The date in the name is the day it happened, not the day of entry: the log is the
+legal record, so its order follows reality.
+"""
 
 from __future__ import annotations
 

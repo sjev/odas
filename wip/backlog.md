@@ -1,6 +1,5 @@
 # Backlog
 
-- Route language is undecided. The old CLAUDE.md said routes are English (`/edit`). Every route is Dutch (`/bewerken`, `/verwijderen`, `/bijlage`).
 - B2: the days left to a deadline count from the machine date, not the org clock.
   Spec: `tests/spec/test_case_page.py`. Cause: `date.today()` in `src/odas/config/fields/termijn.py:30`.
   The same call fills the default log date in `src/odas/web/zaken/zaak_view.py:158` and `src/odas/web/log/log_handlers.py:187`.
@@ -11,3 +10,5 @@
   It calls 15 `access` names, one per protocol step. Add a test with a fake pocket-id before merging them into a few calls.
 - The container output holds every `/inzien-` token. uvicorn's request log is on by default and prints the full path.
   Cause: `uvicorn.run` in `src/odas/web/core/server.py:23`. Whoever reads `docker logs` can open those cases. Mask the token.
+- Daily digest: clear the old follow-up flags. Each passed flag repeats in the mail every day.
+- Later: a `behandelaar` outside the team gets access through that field. This needs an address: names in pocket-id are not unique.

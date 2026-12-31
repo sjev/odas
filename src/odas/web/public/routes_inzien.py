@@ -55,6 +55,7 @@ async def reply_submit(
             request=request, name="zaak.html", context=ctx, status_code=422
         )
 
+    # No notice mail to the team: the IN sets the flag, and the digest carries the flag.
     by = values["naam"] or "indiener"
     await run_in_threadpool(  # reading the PDFs takes seconds; the loop serves everyone
         zaken.write_log_entry,

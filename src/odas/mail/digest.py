@@ -4,6 +4,10 @@ A case waits when its follow-up date has passed. A coordinator gets every case. 
 `behandelaar` gets their own cases when the Admin page says so. ODAS keeps no
 record of a digest: each run mails everyone. It changes no case, because an audit
 line would stamp `gewijzigd`.
+
+The flag alone decides, not the status: an `IN` on a closed case sets the flag too,
+and that message needs an answer. A case repeats each day on purpose. The way to
+stop the mail is to clear the flag or to choose a new date.
 """
 
 from __future__ import annotations

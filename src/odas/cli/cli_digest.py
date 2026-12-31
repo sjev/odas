@@ -1,4 +1,8 @@
-"""`odas digest`: mail each person the cases that wait for them. Cron runs it once a day."""
+"""`odas digest`: mail each person the cases that wait for them. Cron runs it once a day.
+
+On a copy of a data dir that holds mail credentials, a run mails real people. Use
+`--dry-run` there.
+"""
 
 from __future__ import annotations
 

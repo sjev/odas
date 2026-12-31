@@ -27,43 +27,26 @@ technical staff:
 - a log of each contact with the submitter, in or out, with e-mail capture;
 - documents with their extracted text, so you can search them;
 - a token link, so a submitter (*indiener*) can follow the case with no account;
-- an append-only audit trail of who changed what, and when;
-- for jurists, links to the law text that applies.
+- an append-only audit trail of who changed what, and when.
+
+For jurists, ODAS also keeps a local copy of law text, with its own search page.
 
 Read a real example: [`tests/data/veenwacht/`](tests/data/veenwacht/).
 Stichting Veenwacht and its zaken are invented.
 
-## How it fits together
+## What is around the app
 
-Boxes are packages of `src/odas`. [`tools/structure.yaml`](tools/structure.yaml) sets their layer order.
+| Outside | Reaches ODAS through |
+|---|---|
+| Team member, or a person in `toegang` | Browser, after a login at pocket-id |
+| *Indiener* | The public form, then the `/inzien-{token}` link. No account. |
+| Anyone with mail | A case address: `odas mailin` on port 25 |
+| Cron, once a day | `odas digest`, which mails the reminders |
+| Owner or agent in a terminal | The `odas` CLI, or the files themselves |
+| Import agent | The JSON API, in test mode only |
 
-```mermaid
-flowchart TB
-    team[Jurist / team / indiener<br/>browser]
-    client[Own mail client<br/>Bcc, or a forwarded letter]
-    pocketid[pocket-id<br/>identity + user directory]
-    relay[SMTP relay]
-    agent[Agent or terminal<br/>read only, optional]
-    cron[Cron<br/>once a day]
-    subgraph serve[odas serve]
-        web[web<br/>pages, routes, templates] --> access[access<br/>session, read scope, access rule]
-    end
-    mail[mail<br/>in: odas mailin on port 25<br/>out: notices from odas serve,<br/>reminders from odas digest]
-    zaken[zaken<br/>cases, logs, audit, schema]
-    cfg[config<br/>types, settings, secrets, layout version]
-    team -- HTTPS --> web
-    access -. OIDC .-> pocketid
-    web --> mail
-    mail -- notices + a typed log entry --> relay
-    client -- SMTP --> mail
-    cron -- odas digest --> mail
-    mail -. sender check .-> pocketid
-    access --> zaken
-    mail --> zaken
-    zaken --> cfg
-    zaken <--> datadir[(ODAS_DATA_DIR<br/>zaken/ + wetten/ + .app/)]
-    agent -.-> datadir
-```
+ODAS itself calls pocket-id (identity and the user directory), an SMTP relay, and
+an AI provider when the data dir names one.
 
 **Stack:** Python 3.12+, FastAPI, Jinja2 for server-rendered HTML, `aiosmtpd` for
 mail capture, `dkimpy` for sender checks, pocket-id for identity. There is no
@@ -82,27 +65,13 @@ run `rm -rf /tmp/odas-dev`. `./start_demo.sh` serves the public demo on :8001.
 For a data dir of your own, run `odas init` in an empty folder. Then run
 `odas config check`. `odas init` never writes into a dir that has `.app/`.
 
-## Documentation
-
-| File | Content |
-|---|---|
-| [`CLAUDE.md`](CLAUDE.md) | Invariants, and where each fact lives |
-| [`src/odas/builtin/handleiding.md`](src/odas/builtin/handleiding.md) | User manual (Dutch), served by the app |
-| [`wip/backlog.md`](wip/backlog.md) | Known gaps and open work |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute |
-| [`scripts/README.md`](scripts/README.md) | Helpers outside the app |
-
 ## Development
 
-```bash
-inv ci                     # lint + tests
-inv check                  # validate the zaken in a data dir
-inv format                 # format code
-uv run odas config check   # in a data dir, or set ODAS_DATA_DIR
-```
+Read [`CLAUDE.md`](CLAUDE.md) first: it holds the commands, the invariants and the
+place of each fact. [`CONTRIBUTING.md`](CONTRIBUTING.md) tells how to contribute.
+The [user manual](src/odas/builtin/handleiding.md) is in Dutch.
 
-Each change starts with a test; see [`CLAUDE.md`](CLAUDE.md). At start, the
-app migrates a data dir with an old layout. `odas upgrade` shows the plan first.
+At start, the app migrates a data dir with an old layout. `odas upgrade` shows the plan first.
 
 ## Deploy
 
@@ -112,10 +81,7 @@ inv bump patch   # tag and push vX.Y.Z; GitHub builds ghcr.io/sjev/odas
 inv deploy       # wait for that build, then restart the services
 ```
 
-When GitHub Actions is down, use `inv deploy --local` instead. It builds the
-image on your machine and copies it to the VPS over ssh. The registry keeps
-the old image until GitHub builds the tag, so a `docker compose pull` before that
-brings the old version back.
+When GitHub Actions is down, use `inv deploy --local`. `inv --help deploy` explains it.
 
 `inv deploy` reads `ODAS_DEPLOY_VPS` and `ODAS_DEPLOY_STACK` (see
 [`.env.example`](.env.example)). Keep the services,

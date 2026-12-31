@@ -41,10 +41,15 @@ def test(c, cov=False):
     c.run("node --test --test-reporter=dot 'tests/js/*.test.cjs'")
 
 
+@task(help={"package": "Print the exports of this package, e.g. mail"})
+def surface(c, package=""):
+    """Print the map of src/odas, or the public surface of one package."""
+    c.run(f"uv run python -m tools.surface {shlex.quote(package) if package else ''}")
+
+
 @task
-def surface(c):
-    """Regenerate docs/surface.md (structure, exports, routes, CLI) and docs/spec.md (specs)."""
-    c.run("uv run python -m tools.surface")
+def spec(c):
+    """Print what ODAS does: one line per spec."""
     c.run("uv run python -m tools.spec_doc")
 
 
@@ -181,6 +186,9 @@ def deploy(c, service="", local=False):
     `inv bump` pushes the tag, and the tag starts the Image workflow. The VPS pulls
     the image the compose files name. `up -d` recreates a service when the pulled
     image differs, so the services are cycled, not restarted.
+
+    After --local the registry keeps the old image until GitHub builds the tag. A
+    `docker compose pull` before that brings the old version back.
     """
     _load_env()
     vps = os.getenv("ODAS_DEPLOY_VPS", "")  # ssh alias from your ~/.ssh/config

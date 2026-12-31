@@ -3,7 +3,8 @@
 `.app/digest.md` holds both: `behandelaars` in the frontmatter, and the handles of
 the coordinators on one line as the body, `@Uma.Thurman @John.Travolta`. It is read
 on each use, so a change takes effect without a restart. A person can leave the team
-after the save, so each use checks the handles again.
+after the save, so each use checks the handles again. A coordinator must be in the
+team, because their mail shows every case.
 """
 
 from __future__ import annotations

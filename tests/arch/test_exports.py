@@ -1,7 +1,6 @@
 """Decision: every package export has a caller outside its package.
 
-Context: the exports in docs/surface.md are the system the PO must hold in one
-head. A name that no other package calls adds load and hides the package's job.
+Context: the package exports are the system the PO must hold in one head. A name that no other package calls adds load and hides the package's job.
 
 Decision: each name in a package's `__all__` is used by a module of another
 package under src/odas. A name is used when it is imported from

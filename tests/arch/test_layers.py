@@ -1,7 +1,7 @@
 """Decision: src/odas is split into layer packages.
 
 Context: the PO must keep the whole system in one head. The flat package made
-every module name public: 368 names in docs/surface.md.
+every module name public: 368 public names.
 
 Decision: the packages and their order live in tools/structure.yaml. A package
 imports only lower layers, never a sibling in its own layer, and only through

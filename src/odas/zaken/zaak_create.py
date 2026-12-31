@@ -83,6 +83,9 @@ def create_zaak(
 def create_minimal(titel: str, soort: str, by: str = "intaketeam") -> zaak.Zaak:
     """Create a near-empty zaak of the given soort. Raises `ValueError` if titel is empty.
 
+    A title is enough: a zaak must exist before the work starts, not after a form is
+    complete.
+
     The folder slug is frozen here: `titel` is editable afterwards and is the
     rename mechanism, but the folder never moves.
     """

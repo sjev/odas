@@ -82,7 +82,11 @@ def already_filed(folder: Path, message_id: str) -> bool:
 
 
 def _answers_note(folder: Path, msg: EmailMessage) -> bool:
-    """Whether the message answers a LOG entry directly; a longer thread is no proof."""
+    """Whether the message answers a LOG entry directly; a longer thread is no proof.
+
+    Only an older note can get an answer: since zk-55583 only a UIT entry leaves as
+    mail, because the answers of an indiener to a mailed note were filed as LOG.
+    """
     answered = set(" ".join(msg.get_all("In-Reply-To", [])).split())
     return any(
         e.direction == "LOG" and e.frontmatter.get("message_id") in answered
