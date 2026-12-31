@@ -96,10 +96,13 @@ def test_a_behandelaar_gets_a_mail_with_only_their_own_cases(sandbox: Sandbox) -
     assert mail["To"] == MARIEKE
     assert mail["From"] == "ODAS <noreply@hulpvraag.veenwacht.example.nl>"
     assert mail["Reply-To"] == "ODAS <systeem@hulpvraag.veenwacht.example.nl>"
-    assert mail["Subject"] == "Jouw zaken: 1 op te volgen"
+    assert mail["Subject"] == "[ODAS] 1 zaak op jouw naam op te volgen"
     assert _refs(mail) == [OWN]
     for kind in ("plain", "html"):
         text = _part(mail, kind)
+        assert "ODAS-zakenoverzicht van 24 juni 2026" in text
+        assert "1 zaak op jouw naam wacht op opvolging." in text
+        assert "omdat je behandelaar bent van deze zaak." in text
         assert "Kapvergunning euromast rotterdam" in text
         assert "Marieke de Ruiter" in text
         assert "18 dagen" in text  # 6 to 24 June
@@ -120,10 +123,13 @@ def test_a_coordinator_gets_every_case_in_one_mail(sandbox: Sandbox) -> None:
     assert r.exit_code == 0
     assert [m["To"] for m in sandbox.sent] == [UMA, MARIEKE]
     for mail in sandbox.sent:
-        assert mail["Subject"] == "Alle zaken: 4 op te volgen"
+        assert mail["Subject"] == "[ODAS] 4 zaken op te volgen"
         assert _refs(mail) == FLAGGED
         for kind in ("plain", "html"):
             text = _part(mail, kind)
+            assert "ODAS-zakenoverzicht van 24 juni 2026" in text
+            assert "4 zaken wachten op opvolging." in text
+            assert "omdat je coördinator bent in ODAS." in text
             assert "Marieke de Ruiter" in text
             assert "geen behandelaar" in text
             assert "vandaag" in text  # the date of zk-00001 is today
@@ -234,7 +240,7 @@ def test_a_dry_run_prints_the_mails_and_sends_nothing(sandbox: Sandbox) -> None:
     # then: the terminal shows the recipient and the text, and nothing left
     assert r.exit_code == 0
     assert f"To: {MARIEKE}" in r.output
-    assert "Subject: Jouw zaken: 1 op te volgen" in r.output
+    assert "Subject: [ODAS] 1 zaak op jouw naam op te volgen" in r.output
     assert "Kapvergunning euromast rotterdam" in r.output
     assert sandbox.sent == []
     # the save on the Admin page wrote this file; a dry run changes nothing

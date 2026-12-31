@@ -77,6 +77,8 @@ Een naam die ODAS niet kent, of die bij twee personen hoort, houdt het opslaan t
 
 Heeft uw organisatie de herinnering ingesteld, dan stuurt ODAS elke dag een e-mail met de zaken waarvan de datum bij **Opvolgen** vandaag of eerder is. De status van de zaak telt niet mee. Is er niets te melden, dan komt er geen e-mail.
 
+Het onderwerp begint met `[ODAS]`, net als bij een e-mail over een vermelding met `@`. Daarmee kunt u in uw e-mailprogramma een filter maken.
+
 | Wie | Welke zaken |
 | --- | --- |
 | De **behandelaar**, als uw organisatie dat heeft aangezet | de eigen zaken |

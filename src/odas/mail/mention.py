@@ -77,7 +77,7 @@ def _body(n: Notice) -> str:
         "--\n"
         f"{n.author} noemt je in een logboek-item bij {n.ref}.\n"
         f"Open de zaak: {n.link}\n"
-        "Antwoord in ODAS, niet op deze e-mail.\n"
+        "Dit is een automatisch bericht. Antwoord in ODAS en niet op deze e-mail.\n"
     )
 
 
@@ -88,7 +88,7 @@ def notify(folder: Path, n: Notice, people: list[User], by: str) -> list[str]:
     line and the caller's warning say who was not told.
     """
     failed: list[str] = []
-    subject = f"{n.author} noemt je in {n.ref}: {n.onderwerp}"
+    subject = f"{mail.SUBJECT_TAG} {n.author} noemt je in {n.ref}: {n.onderwerp}"
     for u in people:
         naam = f"{u.first_name} {u.last_name}".strip()
         # The audit names the address: a name says who was meant, the address where it went.

@@ -4,6 +4,7 @@
 <html lang="nl">
 <head><meta charset="utf-8"></head>
 <body style="font-family: Arial, sans-serif; font-size: 14px; color: #222;">
+<h1 style="font-size: 18px;">{{ d.heading }}</h1>
 <p>{{ d.intro }}</p>
 <table style="border-collapse: collapse; font-size: 14px;">
 <tr>
@@ -21,6 +22,6 @@
 </tr>
 {% endfor %}
 </table>
-<p style="color: #666; font-size: 12px;">{{ footer }}</p>
+<p style="color: #666; font-size: 12px;">{% for line in d.footer %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
 </body>
 </html>

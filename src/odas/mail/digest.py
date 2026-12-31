@@ -25,14 +25,16 @@ from odas.mail.mention import handles_in, resolve
 
 log = logging.getLogger(__name__)
 
-# The words of the mail. A coordinator gets the ALL texts, a `behandelaar` the OWN texts.
-SUBJECT_ALL = "Alle zaken: {count} op te volgen"
-SUBJECT_OWN = "Jouw zaken: {count} op te volgen"
-INTRO_ALL = "Al deze zaken wachten op actie."
-INTRO_OWN = "Deze zaken op jouw naam wachten op actie."
-FOOTER = (
-    "Een zaak staat elke dag in deze e-mail tot iemand de datum weghaalt of verzet. "
-    "Werk in ODAS, antwoord niet op deze e-mail."
+# Written out here: `strftime` follows the locale of the server, which may not be Dutch.
+MONTHS = (
+    "januari", "februari", "maart", "april", "mei", "juni",
+    "juli", "augustus", "september", "oktober", "november", "december",
+)  # fmt: skip
+STAYS = (
+    "Een zaak blijft in dit overzicht staan tot iemand de datum bij Opvolgen wijzigt of verwijdert."
+)
+AUTOMATIC = (
+    "Dit is een automatisch bericht. Werk de zaak bij in ODAS en beantwoord deze e-mail niet."
 )
 
 
@@ -55,7 +57,9 @@ class Digest:
 
     to: str
     subject: str
+    heading: str
     intro: str
+    footer: list[str]  # one item per line; the first says why this person gets the mail
     cases: list[WaitingCase]
 
 
@@ -121,6 +125,27 @@ def _coordinators(handles: str, team: list[User]) -> list[User]:
     return found
 
 
+def _compose(to: str, cases: list[WaitingCase], coordinator: bool) -> Digest:
+    """The words around the cases. A `behandelaar` reads that the cases are their own."""
+    one = len(cases) == 1
+    count = "1 zaak" if one else f"{len(cases)} zaken"
+    if coordinator:
+        reason = "Je ontvangt deze e-mail omdat je coördinator bent in ODAS."
+    else:
+        count += " op jouw naam"
+        which = "deze zaak" if one else "deze zaken"
+        reason = f"Je ontvangt deze e-mail omdat je behandelaar bent van {which}."
+    today = config.now().date()
+    return Digest(
+        to=to,
+        subject=f"{mail.SUBJECT_TAG} {count} op te volgen",
+        heading=f"ODAS-zakenoverzicht van {today.day} {MONTHS[today.month - 1]} {today.year}",
+        intro=f"{count} {'wacht' if one else 'wachten'} op opvolging.",
+        footer=[reason, STAYS, AUTOMATIC],
+        cases=cases,
+    )
+
+
 def collect_digests(team: list[User]) -> list[Digest]:
     """One mail for each recipient who has a waiting case."""
     waiting = _waiting_cases(team)
@@ -129,29 +154,25 @@ def collect_digests(team: list[User]) -> list[Digest]:
     recipients = team if settings.behandelaars else coordinators
     digests = []
     for u in recipients:
-        if u in coordinators:
-            cases, subject, intro = waiting, SUBJECT_ALL, INTRO_ALL
-        else:
-            cases = [c for c in waiting if c.owner == u]
-            subject, intro = SUBJECT_OWN, INTRO_OWN
+        coordinator = u in coordinators
+        cases = waiting if coordinator else [c for c in waiting if c.owner == u]
         if cases:
-            subject = subject.format(count=len(cases))
-            digests.append(Digest(to=u.email, subject=subject, intro=intro, cases=cases))
+            digests.append(_compose(u.email, cases, coordinator))
     return digests
 
 
 def digest_text(d: Digest) -> str:
     """The plain text, for a dry run and for a mail program without HTML."""
-    lines = [d.intro, ""]
+    lines = [d.heading, "", d.intro, ""]
     for c in d.cases:
         lines += [f"- {c.ref} {c.titel}", f"  {c.behandelaar}, {c.age}", f"  {c.link}"]
-    return "\n".join([*lines, "", "--", FOOTER, ""])
+    return "\n".join([*lines, "", "--", *d.footer, ""])
 
 
 def _html(d: Digest) -> str:
     # Titles come from the public form, so the template escapes every value.
     env = Environment(loader=FileSystemLoader(Path(__file__).parent), autoescape=True)
-    return env.get_template("digest.html").render(d=d, footer=FOOTER)
+    return env.get_template("digest.html").render(d=d)
 
 
 def send_digest(d: Digest) -> None:

@@ -25,6 +25,7 @@ from odas.mail.mail_transport import MailError, deliver
 # so it is part of this module's face.
 __all__ = [
     "INTAKE_BEVESTIGING",
+    "SUBJECT_TAG",
     "FromAddress",
     "MailError",
     "parse_addresses",
@@ -38,6 +39,9 @@ log = logging.getLogger(__name__)
 # The messages the app knows how to send. The words are the data dir's, under
 # `smtp.templates`; only these names are code, the way `public_intake` is.
 INTAKE_BEVESTIGING = "intake_bevestiging"
+
+# Opens the subject of each notice to the team, so one mail filter catches them all.
+SUBJECT_TAG = "[ODAS]"
 
 # How a message presents itself. `noreply` is for system notices, such as a
 # mention, that nobody should answer: its name in From, its line in Reply-To.
