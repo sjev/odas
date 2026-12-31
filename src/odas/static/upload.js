@@ -185,8 +185,8 @@ async function sendWithProgress(form, submitter, files, status) {
     };
     xhr.onerror = xhr.onabort = () => {
         done();
-        status.fail('Het uploaden is niet gelukt: de verbinding viel weg. Uw tekst en bestanden '
-            + 'staan er nog. Controleer uw verbinding en probeer het opnieuw.');
+        status.fail('Het uploaden is niet gelukt: de verbinding viel weg. De tekst en bestanden '
+            + 'staan er nog. Controleer de verbinding en probeer het opnieuw.');
     };
     buttons.forEach(b => { b.disabled = true; });
     status.show('Uploaden…', 0);

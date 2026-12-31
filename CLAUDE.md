@@ -50,6 +50,7 @@ A decision that no longer holds is deleted; git keeps the history.
 ## Language
 
 - A name on disk stays Dutch. Other code names are English. Text a person reads in the app is Dutch.
+- Text for the team uses `je`: the app, the manual, notices to colleagues. Text for an outsider uses `u`: the public form, the `/inzien-{token}` page, mail to an `indiener`. Text that both see avoids both forms.
 - CLI verbs and `.app/config.yaml` keys are English (`summarize`, `display_name`). Dutch keys appear only where an org declares frontmatter (`titel`, `soort`).
 - A CLI read verb is short and top level: `odas show REF`, not `odas zaak show REF`.
 - Form inputs keep their disk key (`titel`, `soort`). `/inzien-{token}` is mailed to indieners. Never change it.

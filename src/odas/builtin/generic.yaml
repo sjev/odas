@@ -16,7 +16,7 @@ version: 14              # on-disk layout revision, checked at startup
 # the section out to take the neutral name and the two dates.
 #
 # org:
-#   display_name: Uw organisatie
+#   display_name: Je organisatie
 #   logo: /assets/logo.svg       # .app/assets/ beside this file is served at /assets/
 #   favicon: /assets/favicon.png
 #   columns: [aangemaakt, gewijzigd, status, termijn]
