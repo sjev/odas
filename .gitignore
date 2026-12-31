@@ -61,9 +61,6 @@ coverage.xml
 # Jupyter Notebook
 .ipynb_checkpoints/
 
-# pyenv
-.python-version
-
 # IDEs and editors
 .vscode/
 .idea/
