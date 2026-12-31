@@ -36,8 +36,8 @@ def lint(c):
 def test(c, cov=False):
     """Run tests; --cov also measures coverage."""
     coverage = "--cov=src --cov-report=term-missing" if cov else ""
-    # Not `-n auto`: it counts hyperthreads, and 8 workers on 4 cores are slower than 4.
-    c.run(f"uv run pytest -n 4 {coverage}")
+    # `auto` counts physical cores only because psutil is installed; hyperthreads make the run slower.
+    c.run(f"uv run pytest -n auto {coverage}")
     c.run("node --test --test-reporter=dot 'tests/js/*.test.cjs'")
 
 
