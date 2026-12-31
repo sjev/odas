@@ -48,8 +48,9 @@ SOLO_ZAKEN = 3
 
 # Every config needs a `fields.log` carrying `onderwerp`, because the entry name
 # is derived from it. A hand-built config has to bring one.
-LOG_FIELDS: dict[str, Any] = yaml.safe_load(
-    (EXAMPLE_DATA / "veenwacht" / ".app" / "config.yaml").read_text(encoding="utf8")
+LOG_FIELDS: dict[str, Any] = yaml.load(
+    (EXAMPLE_DATA / "veenwacht" / ".app" / "config.yaml").read_text(encoding="utf8"),
+    Loader=yaml.CSafeLoader,
 )["fields"]
 
 
@@ -78,7 +79,11 @@ def write_config(tmp_path: Path, config: dict[str, Any] | str) -> Path:
     if isinstance(config, dict):
         config = {"version": DATA_VERSION, **config}
     # sort_keys=False: declaration order is the field order, so it must survive.
-    text = config if isinstance(config, str) else yaml.safe_dump(config, sort_keys=False)
+    text = (
+        config
+        if isinstance(config, str)
+        else yaml.dump(config, Dumper=yaml.CSafeDumper, sort_keys=False)
+    )
     target.write_text(text, encoding="utf8")
 
     from odas.config.appconfig import get_config
@@ -104,7 +109,9 @@ def write_secrets(tmp_path: Path, secrets: dict[str, Any] | str) -> Path:
 def use_outbox(tmp_path: Path) -> Path:
     """Point the active data dir's `smtp.host` at a folder. Mail lands there as .eml."""
     outbox = tmp_path / "outbox"
-    config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
+    config = yaml.load(
+        (tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"), Loader=yaml.CSafeLoader
+    )
     config["smtp"] = {**config.get("smtp", {}), "host": str(outbox)}
     write_config(tmp_path, config)
     return outbox
@@ -112,7 +119,9 @@ def use_outbox(tmp_path: Path) -> Path:
 
 def use_mailin(tmp_path: Path, domain: str = "odas.example.nl") -> None:
     """Declare mail capture on the active data dir, so the zaak address exists."""
-    config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
+    config = yaml.load(
+        (tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"), Loader=yaml.CSafeLoader
+    )
     config["mailin"] = {"domains": [domain]}
     write_config(tmp_path, config)
 
@@ -123,7 +132,9 @@ def use_analytics(
     website_id: str = "test-website-id",
 ) -> None:
     """Declare a visitor counter on the active data dir, so the pages carry its tag."""
-    config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
+    config = yaml.load(
+        (tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"), Loader=yaml.CSafeLoader
+    )
     config["analytics"] = {"src": src, "website_id": website_id}
     write_config(tmp_path, config)
 
@@ -202,7 +213,7 @@ def use_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **org: Any) -> P
     """An empty data dir holding the shipped template, with `org` keys overridden."""
     from odas.config.configload import CONFIG_TEMPLATE
 
-    config = yaml.safe_load(CONFIG_TEMPLATE.read_text(encoding="utf8"))
+    config = yaml.load(CONFIG_TEMPLATE.read_text(encoding="utf8"), Loader=yaml.CSafeLoader)
     config.setdefault("org", {}).update(org)
     monkeypatch.setenv("ODAS_DATA_DIR", str(tmp_path))
     write_config(tmp_path, config)
@@ -336,7 +347,9 @@ def rename_field(tmp_path: Path, soort: str, old: str, new: str) -> None:
     A semantic field is resolved by its kind, never by its key, so an organisation
     may call it what it likes. This is how a test states that.
     """
-    config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
+    config = yaml.load(
+        (tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"), Loader=yaml.CSafeLoader
+    )
     declared = config["types"][soort]
     assert old in declared, old
     config["types"][soort] = {(new if k == old else k): v for k, v in declared.items()}

@@ -33,10 +33,12 @@ def lint(c):
 
 
 @task
-def test(c):
-    """Run tests with coverage."""
-    c.run("uv run pytest --cov=src --cov-report=term-missing -n auto")
-    c.run("node --test 'tests/js/*.test.cjs'")
+def test(c, cov=False):
+    """Run tests; --cov also measures coverage."""
+    coverage = "--cov=src --cov-report=term-missing" if cov else ""
+    # Not `-n auto`: it counts hyperthreads, and 8 workers on 4 cores are slower than 4.
+    c.run(f"uv run pytest -n 4 {coverage}")
+    c.run("node --test --test-reporter=dot 'tests/js/*.test.cjs'")
 
 
 @task
@@ -48,9 +50,9 @@ def surface(c):
 
 @task
 def ci(c):
-    """Run lint and tests."""
+    """Run lint and tests, and hold the coverage limit."""
     lint(c)
-    test(c)
+    test(c, cov=True)
     print("All checks passed!")
 
 

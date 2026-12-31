@@ -27,7 +27,7 @@ MISSING_HINT = (
 )
 
 
-class _StrictLoader(yaml.SafeLoader):
+class _StrictLoader(yaml.CSafeLoader):
     """A loader that refuses a key declared twice in the same mapping.
 
     YAML keeps the last of two equal keys and drops the first without a word. A
@@ -36,7 +36,7 @@ class _StrictLoader(yaml.SafeLoader):
     """
 
 
-def _no_duplicate_keys(loader: yaml.SafeLoader, node: yaml.MappingNode) -> dict[Any, Any]:
+def _no_duplicate_keys(loader: yaml.CSafeLoader, node: yaml.MappingNode) -> dict[Any, Any]:
     seen: set[Any] = set()
     for key_node, _ in node.value:
         key = loader.construct_object(key_node, deep=True)

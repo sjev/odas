@@ -64,21 +64,27 @@ def create_app() -> FastAPI:
     # others and the scheme is right before any route reads it. `*` is safe
     # because the port is exposed to the compose network, never published.
     app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="*")
-    app.include_router(auth_router)
+    routers = [auth_router]
     if intake_type():  # the route exists because a type declares it, never because of a flag
-        app.include_router(intake_router)
-    app.include_router(zaak_router)
-    app.include_router(zaak_edit_router)
-    app.include_router(inzien_router)
-    app.include_router(log_router)
-    app.include_router(summary_router)
-    app.include_router(team_router)
-    app.include_router(admin_router)
-    # Unconditional: a law can be fetched while the app runs, so the page carries
-    # its own empty state rather than the route disappearing at startup.
-    app.include_router(wetten_router)
-    app.include_router(handleiding_router)
-    app.include_router(api_router)
+        routers.append(intake_router)
+    routers += [
+        zaak_router,
+        zaak_edit_router,
+        inzien_router,
+        log_router,
+        summary_router,
+        team_router,
+        admin_router,
+        # Unconditional: a law can be fetched while the app runs, so the page carries
+        # its own empty state rather than the route disappearing at startup.
+        wetten_router,
+        handleiding_router,
+        api_router,
+    ]
+    # Not include_router: it builds each route a second time, which dominated the cost of an app.
+    # shortcut: options on FastAPI() do not reach these routes; use include_router when one is set.
+    for router in routers:
+        app.router.routes.extend(router.routes)
 
     # Case data and a demo's hourly sandbox alike must never reach an index.
     # llms.txt is the exception: an assistant that obeys robots.txt must still read it.

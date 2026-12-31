@@ -55,7 +55,7 @@ def get_secrets() -> AppSecrets:
     path = secrets_path()
     if not path.is_file():
         return AppSecrets()
-    loaded = yaml.safe_load(path.read_text(encoding="utf8")) or {}
+    loaded = yaml.load(path.read_text(encoding="utf8"), Loader=yaml.CSafeLoader) or {}
     if not isinstance(loaded, dict):
         raise ValueError(f"{path}: secrets must be a mapping.")
     os.chmod(path, FILE_MODE)  # a credential file that others can read is a finding

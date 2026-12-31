@@ -43,7 +43,8 @@ def parse(text: str) -> tuple[dict[str, str], str]:
     parts = text.split("---", 2)
     if len(parts) != 3:
         raise yaml.YAMLError("Frontmatter-blok is niet afgesloten met ---.")
-    loaded = yaml.safe_load(parts[1]) or {}
+    # The C parser: a page reads every case from disk, and the Python one is many times slower.
+    loaded = yaml.load(parts[1], Loader=yaml.CSafeLoader) or {}
     if not isinstance(loaded, dict):
         raise yaml.YAMLError("Frontmatter moet een lijst 'sleutel: waarde' regels zijn.")
     return {str(k): _coerce(v) for k, v in loaded.items()}, parts[2].strip()
