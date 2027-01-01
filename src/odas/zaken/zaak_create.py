@@ -68,13 +68,16 @@ def create_zaak(
 
     # Always one entry, with or without attachments: the submission is an incoming
     # message, so it sets the flag until a person clears it.
-    log_write.write_log_entry(
+    log_write.file_entry_unaudited(
         folder,
-        "IN",
-        "indiening",
-        "Indiening via het webformulier.",
-        attachments=documents,
-        by=by,
+        log_write.LogDraft(
+            direction="IN",
+            day="",
+            fields={"onderwerp": "indiening"},
+            body="Indiening via het webformulier.",
+            files=documents or [],
+        ),
+        by,
     )
 
     return zaak.load(folder)

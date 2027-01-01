@@ -34,6 +34,28 @@ def test_an_entry_added_from_a_terminal_is_filed_and_named_in_the_audit_trail(
     assert "[claude] log-item aangemaakt (LOG): Voorbereiding hulpvraag" in trail
 
 
+def test_an_entry_keeps_what_was_typed_and_goes_by_its_name_without_a_subject(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A key the data dir does not declare stays on disk, and the trail still names the entry."""
+    from conftest import ZAAK, ZAAK_FOLDER, use_example_data
+
+    use_example_data("veenwacht", tmp_path, monkeypatch)
+
+    result = CliRunner().invoke(
+        app,
+        ["log", "add", ZAAK, "-", "--datum", "2026-10-06"],
+        input="---\nbron: archief\n---\nx\n",
+    )
+
+    assert result.exit_code == 0, result.output
+    folder = tmp_path / "zaken" / ZAAK_FOLDER
+    entry = result.output.strip()
+    assert "bron: archief" in (folder / "log" / f"{entry}.md").read_text(encoding="utf8")
+    trail = (folder / "audit.log").read_text(encoding="utf8")
+    assert trail.endswith(f"[cli] log-item aangemaakt (LOG): {entry}\n")
+
+
 def test_an_unknown_zaak_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A typo in the ref files nothing anywhere."""
     from conftest import use_example_data

@@ -1,7 +1,7 @@
 """Log-entry CRUD: the flow behind the routes in `routes_log`.
 
-The routes hold the URLs and the auth; this holds what a save does. Every entry
-lands in the audit, so the flow writes that line itself.
+The routes hold the URLs, the auth and the making of a new entry; this holds the
+send and what an edit does. An edit writes its audit line here.
 
 An entry may also go out as mail. That is one act: the message leaves first,
 and only a message the relay took is filed. The zaak address is the Reply-To,
@@ -10,7 +10,6 @@ so the answer comes back into this same log.
 
 from __future__ import annotations
 
-from datetime import date
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -24,7 +23,6 @@ from odas.web.core import forms
 from odas.web.core.forms import read_uploads
 from odas.web.core.templating import templates
 from odas.web.log import log_mention, log_reply
-from odas.web.zaken.zaak_view import zaak_context
 
 TEMPLATE = "log_bewerken.html"
 
@@ -40,7 +38,7 @@ def find_entry(folder: Path, entry_name: str) -> zaken.LogEntry | None:
 
 
 def audit_entry(folder: Path, by: str, verb: str, direction: str, label: str) -> None:
-    """One audit line per log entry made, changed or removed."""
+    """One audit line per log entry changed or removed. `zaken.file_entry` writes its own."""
     zaken.write(folder, f"log-item {verb} ({direction}): {label}", by=by)
 
 
@@ -118,90 +116,14 @@ async def send_entry(
         raise mail.MailError(f"Versturen is niet gelukt: {e} De tekst staat er nog.") from e
 
 
-async def handle_log_create(
-    request: Request,
-    folder: Path,
-    ref: str,
-    *,
-    direction: str,
-    entry_date: str,
-    velden: dict[str, str],
-    body: str,
-    documenten: list[UploadFile],
-    by: str,
-    send: bool = False,
-) -> Response:
-    """Make one log entry. A refused save comes back on the zaak page it was typed on."""
-    content = zaken.dump(velden, body, fields=config.log_fields())
-    docs, error = await read_uploads([f for f in documenten if f.filename])
-    if not error and send and direction != "UIT":
-        error = ONLY_UIT
-    mentions = log_mention.check(folder, body)
-    error = error or mentions.error
+async def send_and_file(folder: Path, ref: str, draft: zaken.LogDraft, by: str) -> Path:
+    """Mail a typed entry, then file the message itself, so the log holds its bytes.
 
-    # The wire first: an entry that claims it went out when it did not is the one
-    # state a person cannot recover from.
-    msg: EmailMessage | None = None
-    mail_error = ""
-    if not error and send:
-        try:
-            msg = await send_entry(ref, velden, body, by, docs)
-        except mail.MailError as e:
-            error = mail_error = str(e)
-
-    entry_path: Path | None = None
-    if not error:
-        try:
-            # A sent entry is filed from the message itself, so it carries the bytes.
-            # Both run in a worker thread: reading the PDFs takes seconds, and the
-            # loop serves everyone.
-            if msg is not None:
-                entry_path = await run_in_threadpool(
-                    mail.file_sent,
-                    folder,
-                    msg,
-                    body,
-                    by=by,
-                    direction=direction,
-                    entry_date=entry_date,
-                    attachments=docs,
-                )
-            else:
-                entry_path = await run_in_threadpool(
-                    zaken.create_log_entry,
-                    folder,
-                    direction,
-                    entry_date,
-                    content,
-                    attachments=docs,
-                    by=by,
-                    author=access.sender(by),
-                )
-        except ValueError as e:
-            error = str(e)
-
-    if error or entry_path is None:
-        return templates.TemplateResponse(
-            request=request,
-            name="zaak.html",
-            context=zaak_context(
-                request,
-                folder,
-                log_error=error,
-                mail_error=mail_error,
-                log_fm=velden,
-                log_body=body,
-                log_direction=direction,
-                log_date=entry_date or date.today().isoformat(),
-            ),
-            status_code=422,
-        )
-
-    label = velden.get("onderwerp") or entry_path.name
-    if msg is None:  # a sent entry writes its own audit line, where the bytes are kept
-        audit_entry(folder, by, "aangemaakt", direction, label)
-    target = log_mention.tell(request, folder, ref, mentions, label, body, by)
-    return RedirectResponse(target, status_code=303)
+    The wire first: an entry that claims it went out when it did not is the one
+    state a person cannot recover from.
+    """
+    msg = await send_entry(ref, draft.fields, draft.body, by, draft.files)
+    return await run_in_threadpool(mail.file_sent, folder, msg, draft, by)
 
 
 async def handle_log_edit(

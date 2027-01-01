@@ -9,18 +9,33 @@ from __future__ import annotations
 import logging
 import os
 import threading
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
 from odas import config
 from odas.config import FlagField, declared_key
-from odas.zaken import documents, schema, zaak
+from odas.zaken import audit, documents, schema, zaak
 from odas.zaken.folder_store import write_text_atomic
 from odas.zaken.index_write import parse_raw, set_flag
 from odas.zaken.naming import _parse_date, _safe_filename, next_letter, slugify
+from odas.zaken.zaak import Direction
 
 log = logging.getLogger(__name__)
 _naming = threading.Lock()  # one process, many worker threads
+
+
+@dataclass(frozen=True)
+class LogDraft:
+    """What an entry will hold. `file_entry` makes the entry; `LogEntry` is one read from disk."""
+
+    direction: Direction
+    day: str  # the day it happened, JJJJ-MM-DD; empty is today
+    fields: dict[str, str]
+    body: str
+    sender: str = ""  # `Naam <adres>`; fills `van` when the fields name none
+    files: list[tuple[str, bytes]] = field(default_factory=list)
+    at: datetime | None = None  # a message brings its own moment; a typed entry is now
 
 
 def _letters_on(log_dir: Path, name_date: str) -> set[str]:
@@ -34,42 +49,28 @@ def _letters_on(log_dir: Path, name_date: str) -> set[str]:
     return taken
 
 
-def _write_log_dir(
-    folder: Path,
-    name_date: str,
-    direction: str,
-    slug: str,
-    fm: dict[str, str],
-    body: str,
-    attachments: list[tuple[str, bytes]] | None,
-    at: datetime | None = None,
-    author: str = "",
-) -> Path:
-    """Write a dated log entry; flat .md without attachments, dir+index.md with.
-
-    `at` is the moment it happened: a message brings its own, a typed entry is now.
-    `author` is the writer as a sender, from `users.sender`. The caller looks the
-    name up: the store knows no people.
-    """
-    # A message brings its own sender; an entry a person types has none, so the
-    # person who typed it is the sender.
+def _write_entry(folder: Path, draft: LogDraft) -> Path:
+    """Write a dated log entry; flat .md without files, dir+index.md with."""
+    name_date = _parse_date(draft.day)
+    slug = slugify(draft.fields.get("onderwerp", "")) or "entry"
+    fm = {**draft.fields, "aangemaakt": config.stamp(draft.at)}
+    # A data dir that declares no `van` gets none: its own schema calls the key unknown.
     if "van" in config.log_fields() and not fm.get("van"):
-        fm = {**fm, "van": author}
-    fm = {**fm, "aangemaakt": config.stamp(at)}
+        fm["van"] = draft.sender
     log_dir = folder / "log"
     log_dir.mkdir(exist_ok=True)
-    text = schema.dump(fm, body, config.log_fields())
+    text = schema.dump(fm, draft.body, config.log_fields())
     # Handlers write from worker threads: a name stays free until it is on disk,
     # so two entries made at once could take the same one.
     with _naming:
         letter = next_letter(_letters_on(log_dir, name_date))
-        base = f"{name_date}-{letter}-{direction}-{slug or 'entry'}"
+        base = f"{name_date}-{letter}-{draft.direction}-{slug}"
         name = base
         i = 2
         while (log_dir / f"{name}.md").exists() or (log_dir / name).exists():
             name = f"{base}-{i}"
             i += 1
-        if not attachments:
+        if not draft.files:
             entry = log_dir / f"{name}.md"
             write_text_atomic(entry, text)
             return entry
@@ -78,7 +79,7 @@ def _write_log_dir(
 
     write_text_atomic(entry / "index.md", text)
     taken: set[str] = {"index.md"}
-    for fname, content in attachments:
+    for fname, content in draft.files:
         (entry / _safe_filename(fname, taken)).write_bytes(content)
     documents.extract_dir(entry)
     return entry
@@ -99,62 +100,30 @@ def _flag(folder: Path, direction: str, by: str) -> None:
     set_flag(folder, due, by)
 
 
-def write_log_entry(
-    folder: Path,
-    direction: str,
-    onderwerp: str,
-    body: str,
-    aan: str = "",
-    attachments: list[tuple[str, bytes]] | None = None,
-    by: str = "systeem",
-    datum: str | None = None,
-    author: str = "",
-) -> Path:
-    """Write a log/ entry from explicit fields (used by intake's indiening entry).
+def file_entry_unaudited(folder: Path, draft: LogDraft, by: str) -> Path:
+    """Write the entry and set the flag. No audit line of its own, no check of the fields.
 
-    `datum` (JJJJ-MM-DD) sets the entry date; defaults to today when omitted.
-    `author` is the sender when the entry names none: see `_write_log_dir`.
+    Only for a writer inside this package whose own line covers the entry.
     """
-    # A data dir that never sends mail declares no `aan`, so writing one would put
-    # a key on disk that its own schema calls unknown.
-    declared = config.log_fields()
-    fm = {k: v for k, v in (("onderwerp", onderwerp), ("aan", aan)) if k in declared}
-    name_date = _parse_date(datum or "")
-    entry = _write_log_dir(
-        folder, name_date, direction, slugify(onderwerp), fm, body, attachments, author=author
-    )
-    _flag(folder, direction, by)
-    log.info(f"Log entry added: ref={folder.name!r} direction={direction!r} by={by!r}")
+    entry = _write_entry(folder, draft)
+    _flag(folder, draft.direction, by)
+    log.info(f"Log entry added: ref={folder.name!r} direction={draft.direction!r} by={by!r}")
     return entry
 
 
-def create_log_entry(
-    folder: Path,
-    direction: str,
-    datum: str,
-    raw_text: str,
-    attachments: list[tuple[str, bytes]] | None = None,
-    by: str = "unknown",
-    at: datetime | None = None,
-    author: str = "",
-) -> Path:
-    """Write a log/ entry from a raw frontmatter+body editor (inline add form).
+def file_entry(folder: Path, draft: LogDraft, by: str, act: str = "") -> Path:
+    """File one entry in the log of a case: the entry, the flag and the audit line.
 
-    Date and direction live in the name, so both come in as separate controls.
-    Validates against `config.log_fields()`, derives the slug from `onderwerp`. Raises
-    `ValueError` (Dutch) on bad input. `author` is the sender when the entry names
-    none: see `_write_log_dir`.
+    The line reads `<act>: <subject>`, or the entry name when there is no subject.
+    Without an `act` the entry was typed: `log-item aangemaakt (<direction>)`.
+    Raises `ValueError` (Dutch) on a bad day or field, before anything is written.
     """
-    if direction not in zaak.DIRECTIONS:
-        raise ValueError(f"Ongeldige richting: {direction}.")
-    name_date = _parse_date(datum)
-    fm, body = parse_raw(raw_text)
-    schema.validate(fm, config.log_fields())
-    slug = slugify(fm.get("onderwerp", ""))
-    entry = _write_log_dir(folder, name_date, direction, slug, fm, body, attachments, at, author)
-    _flag(folder, direction, by)
-    log.info(f"Log entry added: ref={folder.name!r} direction={direction!r} by={by!r}")
-    return entry
+    schema.validate(draft.fields, config.log_fields())
+    path = file_entry_unaudited(folder, draft, by)
+    subject = draft.fields.get("onderwerp") or path.name.removesuffix(".md")
+    act = act or f"log-item aangemaakt ({draft.direction})"
+    audit.write(folder, f"{act}: {subject}", by)
+    return path
 
 
 def entry_path(folder: Path, name: str) -> Path | None:
@@ -208,8 +177,8 @@ def update_log_entry(
     index = _entry_index_path(folder, name)
     if index is None:
         raise FileNotFoundError(name)
-    if direction and direction not in zaak.DIRECTIONS:
-        raise ValueError(f"Ongeldige richting: {direction}.")
+    if direction:
+        zaak.parse_direction(direction)
     fm, body = parse_raw(raw_text)
     schema.validate(fm, config.log_fields())
     if attachments:

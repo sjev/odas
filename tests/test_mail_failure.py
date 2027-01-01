@@ -12,12 +12,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import LEEG, set_mail_send, use_outbox
+from conftest import LEEG, add_entry, set_mail_send, use_outbox
 from fastapi.testclient import TestClient
 
 from odas.mail import mail
 from odas.web.public import intake_guard
-from odas.zaken import log_write, zaak
+from odas.zaken import zaak
 
 BASE = f"/zaken/{LEEG}"
 REASON = "relay.example.nl nam het bericht niet aan."
@@ -69,9 +69,7 @@ def test_a_send_from_the_editor_that_did_not_go_opens_a_popup_with_the_reason(
     """The same popup on the page that edits a saved entry."""
     folder = zaak.find(LEEG)
     assert folder is not None
-    name = log_write.write_log_entry(
-        folder, "UIT", "Uw hulpvraag", "Hallo.", aan="b@example.org"
-    ).name
+    name = add_entry(folder, "UIT", "Uw hulpvraag", "Hallo.", aan="b@example.org").name
     _refuse(monkeypatch)
     r = client.post(
         f"{BASE}/log/{name.removesuffix('.md')}/bewerken",

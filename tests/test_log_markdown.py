@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from conftest import LEEG, post_log
+from conftest import LEEG, add_entry, post_log
 from fastapi.testclient import TestClient
 
-from odas.zaken import log_write, zaak
+from odas.zaken import zaak
 
 BASE = f"/zaken/{LEEG}"  # an example zaak with no log yet
 
@@ -51,9 +51,7 @@ def test_a_ticked_box_stands_in_the_entry_on_disk(client: TestClient) -> None:
 
 def test_unticking_the_box_shows_the_entry_as_plain_text_again(client: TestClient) -> None:
     """The edit page shows the box ticked; saving it unticked turns the Markdown off."""
-    name = log_write.create_log_entry(
-        _folder(), "LOG", "2026-05-20", "---\nonderwerp: notitie\nmarkdown: ja\n---\n\n*let op*\n"
-    ).stem
+    name = add_entry(_folder(), "LOG", "notitie", "*let op*", markdown="ja", day="2026-05-20").stem
     assert "checked" in client.get(f"{BASE}/log/{name}/bewerken").text.split('name="markdown"')[1]
 
     r = client.post(

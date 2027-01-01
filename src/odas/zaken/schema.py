@@ -14,6 +14,7 @@ import yaml
 from odas.config import Field
 
 __all__ = [
+    "declared",
     "dump",
     "frontmatter",
     "parse",
@@ -112,6 +113,15 @@ def dump(values: dict[str, str], body: str, fields: dict[str, Field]) -> str:
             lines += _dump_field(key, _UNKNOWN_FIELD, clean(key))
     lines.append("---")
     return "\n".join(lines) + "\n\n" + body.strip() + "\n"
+
+
+def declared(values: dict[str, str], fields: dict[str, Field]) -> dict[str, str]:
+    """The values this schema declares, for a writer that fills in fixed keys.
+
+    Any other key would stand on disk as an unknown field. Never pass what a person
+    typed: that is kept, declared or not.
+    """
+    return {k: v for k, v in values.items() if k in fields}
 
 
 def undeclared(fm: dict[str, str], fields: dict[str, Field]) -> dict[str, str]:

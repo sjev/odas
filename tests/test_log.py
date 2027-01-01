@@ -21,6 +21,7 @@ from conftest import (
     SOLO_LEEG,
     SOLO_ZAAK,
     ZAAK,
+    add_entry,
     eml_files,
     post_log,
     read_msg,
@@ -32,7 +33,7 @@ from conftest import (
 from fastapi.testclient import TestClient
 
 from odas.mail import mail, mailin_store
-from odas.zaken import log_write, zaak
+from odas.zaken import zaak
 
 BASE = f"/zaken/{LEEG}"  # an example zaak with no log yet
 
@@ -68,7 +69,7 @@ def route_line(html: str) -> str:
 
 
 def test_an_onderwerp_with_a_colon_survives_the_round_trip(client: TestClient) -> None:
-    log_write.write_log_entry(_folder(), "IN", "Fw: ecologisch rapport", "body", datum="2026-01-15")
+    add_entry(_folder(), "IN", "Fw: ecologisch rapport", "body", day="2026-01-15")
     entry = zaak.load(_folder()).log_entries[0]
     assert entry.datum == "2026-01-15"
     assert entry.frontmatter["onderwerp"] == "Fw: ecologisch rapport"  # YAML-escaped on disk
@@ -107,15 +108,13 @@ def test_the_log_line_of_a_note_reads_as_a_name(client: TestClient) -> None:
 
 def test_an_entry_written_by_a_script_names_no_author(client: TestClient) -> None:
     """`api` is a word, not a person, so nothing is put where an address belongs."""
-    log_write.write_log_entry(_folder(), "LOG", "notitie", "Tekst.", by="api")
+    add_entry(_folder(), "LOG", "notitie", "Tekst.", by="api")
 
     assert zaak.load(_folder()).log_entries[0].frontmatter["van"] == ""
 
 
 def test_editing_an_entry_keeps_its_name(client: TestClient) -> None:
-    name = log_write.create_log_entry(
-        _folder(), "LOG", "2026-05-20", "---\nonderwerp: notitie\n---\n\nEerst.\n"
-    ).stem
+    name = add_entry(_folder(), "LOG", "notitie", "Eerst.", day="2026-05-20").stem
 
     assert "Eerst." in client.get(f"{BASE}/log/{name}/bewerken").text
     r = client.post(
@@ -130,12 +129,8 @@ def test_editing_an_entry_keeps_its_name(client: TestClient) -> None:
 
 def test_the_direction_of_an_entry_can_change_after_the_fact(client: TestClient) -> None:
     """A note filed as LOG by mistake becomes UIT; the text and the files come along."""
-    name = log_write.create_log_entry(
-        _folder(),
-        "LOG",
-        "2026-05-20",
-        "---\nonderwerp: brief\n---\n\nVerzonden.\n",
-        attachments=[("brief.txt", b"data")],
+    name = add_entry(
+        _folder(), "LOG", "brief", "Verzonden.", day="2026-05-20", files=[("brief.txt", b"data")]
     ).stem
     assert '<select name="direction"' in client.get(f"{BASE}/log/{name}/bewerken").text
 
@@ -156,9 +151,7 @@ def test_the_direction_of_an_entry_can_change_after_the_fact(client: TestClient)
 
 def test_a_flat_entry_becomes_a_folder_on_its_first_attachment(client: TestClient) -> None:
     """Promotion is invisible: same name, same URL, one more file inside."""
-    name = log_write.create_log_entry(
-        _folder(), "LOG", "2026-05-20", "---\nonderwerp: notitie\n---\n\nNotitie.\n"
-    ).stem
+    name = add_entry(_folder(), "LOG", "notitie", "Notitie.", day="2026-05-20").stem
     assert (_folder() / "log" / f"{name}.md").is_file()
 
     r = client.post(
@@ -177,12 +170,13 @@ def test_a_flat_entry_becomes_a_folder_on_its_first_attachment(client: TestClien
 
 
 def test_an_attachment_can_be_removed_again(client: TestClient) -> None:
-    name = log_write.create_log_entry(
+    name = add_entry(
         _folder(),
         "LOG",
-        "2026-05-20",
-        "---\nonderwerp: notitie\n---\n\nNotitie.\n",
-        attachments=[("weg.txt", b"a"), ("blijft.txt", b"b")],
+        "notitie",
+        "Notitie.",
+        day="2026-05-20",
+        files=[("weg.txt", b"a"), ("blijft.txt", b"b")],
     ).name
 
     r = client.post(
@@ -238,12 +232,8 @@ def _an_entry(
     onderwerp: str = "notitie", attachments: list[tuple[str, bytes]] | None = None
 ) -> str:
     """Write one entry on LEEG and return its name."""
-    return log_write.create_log_entry(
-        _folder(),
-        "LOG",
-        "2026-05-20",
-        f"---\nonderwerp: {onderwerp}\n---\n\nNotitie.\n",
-        attachments=attachments,
+    return add_entry(
+        _folder(), "LOG", onderwerp, "Notitie.", day="2026-05-20", files=attachments
     ).stem
 
 
@@ -325,12 +315,13 @@ def test_deleting_an_unknown_entry_is_a_404(client: TestClient) -> None:
 
 
 def test_an_attachment_is_served_inline(client: TestClient) -> None:
-    name = log_write.create_log_entry(
+    name = add_entry(
         _folder(),
         "LOG",
-        "2026-05-20",
-        "---\nonderwerp: notitie\n---\n\nNotitie.\n",
-        attachments=[("besluit.pdf", b"%PDF-1.4 fake")],
+        "notitie",
+        "Notitie.",
+        day="2026-05-20",
+        files=[("besluit.pdf", b"%PDF-1.4 fake")],
     ).name
 
     r = client.get(f"{BASE}/log/{name}/bijlage/besluit.pdf")
@@ -341,12 +332,13 @@ def test_an_attachment_is_served_inline(client: TestClient) -> None:
 
 def test_an_attached_web_page_downloads_and_never_runs_on_the_site(client: TestClient) -> None:
     """An indiener can attach any file, so a web page is saved, not opened as ours."""
-    name = log_write.create_log_entry(
+    name = add_entry(
         _folder(),
         "IN",
-        "2026-05-20",
-        "---\nonderwerp: reactie\n---\n\nZie bijlage.\n",
-        attachments=[("pagina.html", b"<script>fetch('/zaken')</script>")],
+        "reactie",
+        "Zie bijlage.",
+        day="2026-05-20",
+        files=[("pagina.html", b"<script>fetch('/zaken')</script>")],
     ).name
 
     r = client.get(f"{BASE}/log/{name}/bijlage/pagina.html")
@@ -360,12 +352,15 @@ def test_a_mail_entry_lists_its_documents_and_not_the_message_itself(
     client: TestClient,
 ) -> None:
     """The logboek names the documents of a message; the message is the .eml link."""
-    name = log_write.create_log_entry(
+    name = add_entry(
         _folder(),
         "IN",
-        "2026-05-20",
-        "---\nonderwerp: brief\nvan: griffie@gemeente.example.nl\nmessage_id: <brief-1@gemeente.example.nl>\n---\n\nBrief.\n",
-        attachments=[
+        "brief",
+        "Brief.",
+        van="griffie@gemeente.example.nl",
+        message_id="<brief-1@gemeente.example.nl>",
+        day="2026-05-20",
+        files=[
             ("bericht.eml", b"From: griffie@gemeente.example.nl"),
             ("bezwaar.pdf", b"%PDF-1.4"),
         ],
@@ -388,9 +383,7 @@ def test_a_mail_entry_lists_its_documents_and_not_the_message_itself(
 def test_an_attachment_request_that_resolves_to_nothing_is_a_404(
     client: TestClient, filename: str, why: str
 ) -> None:
-    name = log_write.create_log_entry(
-        _folder(), "LOG", "2026-05-20", "---\nonderwerp: notitie\n---\n\nx.\n"
-    ).name
+    name = add_entry(_folder(), "LOG", "notitie", "x.", day="2026-05-20").name
     assert client.get(f"{BASE}/log/{name}/bijlage/{filename}").status_code == 404, why
 
 
@@ -436,7 +429,7 @@ def test_a_log_entry_carries_no_recipient_when_the_data_dir_never_mails(
     folder = zaak.find(SOLO_LEEG)
     assert folder is not None
 
-    log_write.write_log_entry(folder, "LOG", "Dossier doorgenomen", "Notitie.", by="a.jansen")
+    add_entry(folder, "LOG", "Dossier doorgenomen", "Notitie.", by="a.jansen")
 
     entry = zaak.load(folder).log_entries[-1]
     assert "aan" not in entry.frontmatter  # not declared, so not written
@@ -834,9 +827,7 @@ def test_the_window_reads_an_html_message_as_text(client: TestClient) -> None:
 
 def test_an_entry_without_a_message_has_nothing_to_show(client: TestClient) -> None:
     """A typed note is not a message, so there is no window to open."""
-    name = log_write.create_log_entry(
-        _folder(), "LOG", "2026-05-20", "---\nonderwerp: notitie\n---\n\nNotitie.\n"
-    ).name
+    name = add_entry(_folder(), "LOG", "notitie", "Notitie.", day="2026-05-20").name
 
     assert client.get(f"{BASE}/log/{name}/bericht").status_code == 404
 

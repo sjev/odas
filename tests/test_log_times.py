@@ -13,7 +13,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
-from conftest import LEEG, TEAMLID, ZAAK, post_log, write_config
+from conftest import LEEG, TEAMLID, ZAAK, add_entry, post_log, write_config
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
@@ -152,7 +152,12 @@ def test_a_new_entry_is_not_marked_as_changed(client: TestClient) -> None:
 
 def test_a_line_the_app_adds_to_an_entry_is_no_change_by_a_person(client: TestClient) -> None:
     """The intake adds whether the confirmation went; nobody edited the entry."""
-    name = log_write.write_log_entry(_folder(), "IN", "indiening", "Formulier.").stem
+    name = add_entry(
+        _folder(),
+        "IN",
+        "indiening",
+        "Formulier.",
+    ).stem
     raw = log_write.read_log_entry_raw(_folder(), name) or ""
     log_write.update_log_entry(_folder(), name, f"{raw}\nBevestiging verstuurd.\n")
 

@@ -7,6 +7,7 @@ import string
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
+from typing import Literal, get_args
 
 from odas import config
 from odas.config import (
@@ -32,7 +33,8 @@ AUDIT_FILE = "audit.log"
 TEXT_SUFFIX = ".tekst.md"
 SUMMARY_SUFFIX = ".samenvatting.md"
 SIDECARS = (TEXT_SUFFIX, SUMMARY_SUFFIX)
-DIRECTIONS = ("IN", "UIT", "LOG")
+Direction = Literal["IN", "UIT", "LOG"]
+DIRECTIONS: tuple[Direction, ...] = get_args(Direction)
 ORDER_LETTERS = string.ascii_uppercase  # A..Z, orders same-day log entries
 ENTRY_GRAMMAR = "JJJJ-MM-DD-A-{IN|UIT|LOG}-slug"
 
@@ -195,6 +197,14 @@ def parse_entry_name(stem: str) -> tuple[str, str, str, str] | None:
     if direction not in DIRECTIONS:
         return None
     return "-".join(parts[0:3]), letter, direction, "-".join(rest)
+
+
+def parse_direction(text: str) -> Direction:
+    """The direction a person gave. Raises `ValueError` (Dutch) on any other word."""
+    for direction in DIRECTIONS:
+        if text == direction:
+            return direction
+    raise ValueError(f"Ongeldige richting: {text}.")
 
 
 def _read_entry(

@@ -1,17 +1,20 @@
-"""Zaak log-entry routes: the URLs and the auth; the flow is in log_handlers."""
+"""Zaak log-entry routes: the URLs, the auth and the making of a new entry."""
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
+from starlette.concurrency import run_in_threadpool
 
-from odas import mail, zaken
-from odas.web.core.forms import log_values
+from odas import access, mail, zaken
+from odas.web.core.forms import log_values, read_uploads
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import get_by, zaak_folder
 from odas.web.log import log_files, log_handlers, log_mention
+from odas.web.zaken.zaak_view import zaak_context
 
 router = APIRouter()
 
@@ -21,6 +24,24 @@ def _entry_or_404(folder: Path, entry_name: str) -> zaken.LogEntry:
     if entry is None:
         raise HTTPException(status_code=404, detail="log-item niet gevonden")
     return entry
+
+
+async def _refused(request: Request, folder: Path, error: str, mail_error: str = "") -> Response:
+    """The zaak page again, with the error and everything the person typed."""
+    form = await request.form()
+    context = zaak_context(
+        request,
+        folder,
+        log_error=error,
+        mail_error=mail_error,
+        log_fm=await log_values(request),
+        log_body=form.get("body"),
+        log_direction=form.get("direction") or "LOG",
+        log_date=form.get("entry_date") or date.today().isoformat(),
+    )
+    return templates.TemplateResponse(
+        request=request, name="zaak.html", context=context, status_code=422
+    )
 
 
 @router.post("/zaken/{ref}/log", tags=["ui"])
@@ -33,19 +54,40 @@ async def log_create(
     action: str = Form(""),  # "send" = the Verstuur e-mail button
     documenten: list[UploadFile] = File(default=[]),
 ) -> Response:
+    """Make one log entry. A refused save comes back on the zaak page it was typed on."""
     folder = zaak_folder(request, ref)
-    return await log_handlers.handle_log_create(
-        request,
-        folder,
-        ref,
-        direction=direction,
-        entry_date=entry_date,
-        velden=await log_values(request),
-        body=body,
-        documenten=documenten,
-        by=get_by(request),
-        send=action == "send",
-    )
+    by = get_by(request)
+    docs, upload_error = await read_uploads([f for f in documenten if f.filename])
+    if upload_error:
+        return await _refused(request, folder, upload_error)
+    if action == "send" and direction != "UIT":
+        return await _refused(request, folder, log_handlers.ONLY_UIT)
+    mentions = log_mention.check(folder, body)
+    if mentions.error:
+        return await _refused(request, folder, mentions.error)
+
+    try:
+        draft = zaken.LogDraft(
+            direction=zaken.parse_direction(direction),
+            day=entry_date,
+            fields=await log_values(request),
+            body=body,
+            sender=access.sender(by),
+            files=docs,
+        )
+        if action == "send":
+            entry = await log_handlers.send_and_file(folder, ref, draft, by)
+        else:
+            # A worker thread: reading the PDFs takes seconds, and the loop serves everyone.
+            entry = await run_in_threadpool(zaken.file_entry, folder, draft, by)
+    except mail.MailError as e:
+        return await _refused(request, folder, str(e), mail_error=str(e))
+    except ValueError as e:
+        return await _refused(request, folder, str(e))
+
+    label = draft.fields.get("onderwerp") or entry.name.removesuffix(".md")
+    target = log_mention.tell(request, folder, ref, mentions, label, body, by)
+    return RedirectResponse(target, status_code=303)
 
 
 @router.get("/zaken/{ref}/personen", tags=["ui"])

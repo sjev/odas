@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from conftest import write_config
+from conftest import add_entry, write_config
 from typer.testing import CliRunner
 
 from odas.cli.cli import app
@@ -527,6 +527,8 @@ def test_a_data_dir_without_a_transport_says_nothing_was_sent(tmp_path: Path) ->
 
 # ── `odas clean-log`: take the quoted chain out of the entries already on disk ──
 
+QUOTED_SUBJECT = "RE: Antwoord op het verzoek"
+QUOTED_SENDER = "m.dekker@veenwacht.example.nl"
 QUOTED_BODY = """De perceelnummers volgen hieronder.
 
 Met vriendelijke groet,
@@ -546,7 +548,7 @@ def _quoted_entry() -> str:
     from odas.zaken import schema
 
     fields = log_fields()
-    fm = {"onderwerp": "RE: Antwoord op het verzoek", "van": "m.dekker@veenwacht.example.nl"}
+    fm = {"onderwerp": QUOTED_SUBJECT, "van": QUOTED_SENDER}
     return schema.dump({k: v for k, v in fm.items() if k in fields}, QUOTED_BODY, fields)
 
 
@@ -554,14 +556,16 @@ def _quoted_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, original: b
     """A zaak holding one mail entry that repeats the message it answers."""
     from conftest import LEEG, use_example_data
 
-    from odas.zaken import log_write, zaak
+    from odas.zaken import zaak
 
     use_example_data("veenwacht", tmp_path, monkeypatch)
     folder = zaak.find(LEEG)
     assert folder is not None
     raw = _quoted_entry()
     files = [("bericht.eml", raw.encode())] if original else []
-    log_write.create_log_entry(folder, "UIT", "2026-08-26", raw, attachments=files)
+    add_entry(
+        folder, "UIT", QUOTED_SUBJECT, QUOTED_BODY, day="2026-08-26", files=files, van=QUOTED_SENDER
+    )
     return folder
 
 
@@ -643,14 +647,20 @@ def test_clean_log_without_a_zaak_walks_every_zaak(
     """One command reports the whole data dir, so a backfill needs no list of refs."""
     from conftest import LEEG, ZAAK
 
-    from odas.zaken import log_write, zaak
+    from odas.zaken import zaak
 
     _quoted_case(tmp_path, monkeypatch, original=True)
     other = zaak.find(ZAAK)
     assert other is not None
     raw = _quoted_entry()
-    log_write.create_log_entry(
-        other, "UIT", "2026-08-27", raw, attachments=[("bericht.eml", raw.encode())]
+    add_entry(
+        other,
+        "UIT",
+        QUOTED_SUBJECT,
+        QUOTED_BODY,
+        day="2026-08-27",
+        files=[("bericht.eml", raw.encode())],
+        van=QUOTED_SENDER,
     )
 
     out = _clean()

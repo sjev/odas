@@ -12,10 +12,11 @@ person is answered by a bounce, and a bounce is a message like any other.
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from email.message import EmailMessage
 from pathlib import Path
 
-from odas import access, config, zaken
+from odas import config, zaken
 from odas.mail import mailin_store
 
 log = logging.getLogger(__name__)
@@ -29,8 +30,7 @@ def message_fields(msg: EmailMessage) -> dict[str, str]:
         "cc": str(msg["Cc"] or ""),
         "message_id": str(msg["Message-ID"] or ""),
     }
-    declared = config.log_fields()
-    return {k: v for k, v in values.items() if k in declared}
+    return zaken.declared(values, config.log_fields())
 
 
 def proof(msg: EmailMessage) -> tuple[str, bytes]:
@@ -39,32 +39,13 @@ def proof(msg: EmailMessage) -> tuple[str, bytes]:
 
 
 def audit_sent(folder: Path, values: dict[str, str], direction: str, by: str) -> None:
-    """One audit line per message that left, beside the line the log entry writes."""
+    """The audit line of an entry on disk that left as mail. `file_sent` writes its own."""
     zaken.write(folder, f"e-mail verstuurd ({direction}): {values.get('onderwerp', '')}", by=by)
 
 
-def file_sent(
-    folder: Path,
-    msg: EmailMessage,
-    body: str,
-    *,
-    by: str,
-    direction: str = "UIT",
-    entry_date: str = "",
-    attachments: list[tuple[str, bytes]] | None = None,
-) -> Path:
-    """Write the sent message as one log entry, with `bericht.eml` beside it."""
-    values = message_fields(msg)
-    content = zaken.dump(values, body, config.log_fields())
-    entry = zaken.create_log_entry(
-        folder,
-        direction,
-        entry_date,
-        content,
-        attachments=[proof(msg), *(attachments or [])],
-        by=by,
-        author=access.sender(by),
-    )
-    audit_sent(folder, values, direction, by)
-    log.info(f"Mail filed: ref={folder.name!r} entry={entry.name!r} to={values.get('aan', '')!r}")
+def file_sent(folder: Path, msg: EmailMessage, draft: zaken.LogDraft, by: str) -> Path:
+    """File a draft that left as `msg`: its headers are the fields, and `bericht.eml` is the proof."""
+    sent = replace(draft, fields=message_fields(msg), files=[proof(msg), *draft.files])
+    entry = zaken.file_entry(folder, sent, by, act=f"e-mail verstuurd ({sent.direction})")
+    log.info(f"Mail filed: ref={folder.name!r} entry={entry.name!r} to={str(msg['To'] or '')!r}")
     return entry

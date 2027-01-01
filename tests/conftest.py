@@ -23,6 +23,8 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
+from odas.zaken import Direction, LogDraft, file_entry
+
 EXAMPLE_DATA = Path(__file__).parent / "data"
 
 # Landmarks in the veenwacht example data. Read tests/data/veenwacht/zaken/ to see them whole.
@@ -382,6 +384,23 @@ def read_msg(path: Path) -> EmailMessage:
 
 def eml_files(outbox: Path) -> list[Path]:
     return sorted(outbox.glob("*.eml")) if outbox.is_dir() else []
+
+
+def add_entry(
+    folder: Path,
+    direction: Direction,
+    onderwerp: str,
+    body: str,
+    *,
+    day: str = "",
+    files: list[tuple[str, bytes]] | None = None,
+    by: str = "systeem",
+    **fields: str,
+) -> Path:
+    """File a log entry through the one writer, as a test arranges its case."""
+    values = {"onderwerp": onderwerp, **fields}
+    draft = LogDraft(direction=direction, day=day, fields=values, body=body, files=files or [])
+    return file_entry(folder, draft, by)
 
 
 def create_dossier(client: TestClient, titel: str = "Veegproject") -> str:

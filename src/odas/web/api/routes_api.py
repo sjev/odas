@@ -1,20 +1,19 @@
 """JSON API for the AI import agent: create zaken and log entries.
 
 The agent posts structured JSON; the routes
-validate and write via `zaak_create`/`log_write`, so the agent never touches raw YAML.
+validate and write via `odas.zaken`, so the agent never touches raw YAML.
 Enabled only in test_mode (local dev); not exposed in production.
 """
 
 from __future__ import annotations
 
 import base64
-from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from odas import zaken
-from odas.config import Config
+from odas.config import Config, log_fields
 
 
 def require_test_mode() -> None:
@@ -35,7 +34,7 @@ class ZaakIn(BaseModel):
 
 
 class LogEntryIn(BaseModel):
-    direction: Literal["IN", "UIT", "LOG"]
+    direction: zaken.Direction
     datum: str
     onderwerp: str
     body: str = ""
@@ -64,14 +63,13 @@ def create_log_entry(ref: str, payload: LogEntryIn) -> dict[str, str]:
         except Exception as e:
             raise HTTPException(status_code=400, detail=f"Ongeldige bijlage {fname}: {e}") from e
 
-    entry = zaken.write_log_entry(
-        folder,
-        payload.direction,
-        payload.onderwerp,
-        payload.body,
-        aan=payload.aan,
-        attachments=attachments or None,
-        by="api",
-        datum=payload.datum,
+    values = {"onderwerp": payload.onderwerp, "aan": payload.aan}
+    draft = zaken.LogDraft(
+        direction=payload.direction,
+        day=payload.datum,
+        fields=zaken.declared(values, log_fields()),
+        body=payload.body,
+        files=attachments,
     )
+    entry = zaken.file_entry(folder, draft, by="api")
     return {"entry": entry.name}

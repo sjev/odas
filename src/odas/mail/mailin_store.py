@@ -38,7 +38,7 @@ def sender_of(msg: EmailMessage) -> str:
     return _addresses(msg, "From").split(",")[0].strip()
 
 
-def direction_of(msg: EmailMessage, rcpt: str, folder: Path) -> str:
+def direction_of(msg: EmailMessage, rcpt: str, folder: Path) -> zaken.Direction:
     """Where the sender put the zaak address: Cc is a note, To came in, Bcc went out.
 
     A Bcc stands in no header, so an address named nowhere was a Bcc. An answer
@@ -118,7 +118,7 @@ def _heading(fwd: mailin_forward.Forward) -> str:
     return "\n".join(["Doorgestuurd bericht:"] + [f"{k}: {v}" for k, v in lines.items() if v])
 
 
-def file_message(folder: Path, direction: str, raw: bytes) -> Path | None:
+def file_message(folder: Path, direction: zaken.Direction, raw: bytes) -> Path | None:
     """Write one received message as a log entry. None when it is already there.
 
     A forward from us is filed as the letter it carries: the wrapper gives the
@@ -167,23 +167,15 @@ def file_message(folder: Path, direction: str, raw: bytes) -> Path | None:
         zaken.write(folder, f"e-mail al eerder ontvangen: {values['onderwerp']}", by=sender)
         return None
 
-    # Only what this data dir declares: writing more would put keys on disk that
-    # its own schema calls unknown.
-    declared = config.log_fields()
-    fm = {k: v for k, v in values.items() if k in declared}
-    content = zaken.dump(fm, body, declared)
+    draft = zaken.LogDraft(
+        direction=direction,
+        day=datum or _day(at),
+        fields=zaken.declared(values, config.log_fields()),
+        body=body,
+        files=files,
+        at=at,
+    )
     # The forwarder is the one who delivered it, so the trail names them, not the
     # correspondent the entry now carries.
     by = sender or "e-mail"
-    entry = zaken.create_log_entry(
-        folder,
-        direction,
-        datum or _day(at),
-        content,
-        attachments=files,
-        by=by,
-        at=at,
-        author=access.sender(by),
-    )
-    zaken.write(folder, f"e-mail vastgelegd ({direction}): {values['onderwerp']}", by=by)
-    return entry
+    return zaken.file_entry(folder, draft, by, act=f"e-mail vastgelegd ({direction})")

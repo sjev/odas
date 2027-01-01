@@ -18,6 +18,7 @@ from conftest import (
     VMS_ZAKEN,
     ZAAK,
     ZAAK_TITEL,
+    add_entry,
     leave_behind,
     use_example_data,
 )
@@ -25,7 +26,7 @@ from fastapi.testclient import TestClient
 
 from odas.config.appconfig import field_for_key, type_fields
 from odas.config.fields import StatusField
-from odas.zaken import index_write, log_write, schema, zaak, zaak_check, zaak_create
+from odas.zaken import index_write, schema, zaak, zaak_check, zaak_create
 
 # ── The example data itself ─────────────────────────────────────────────────────────
 
@@ -382,10 +383,10 @@ def test_new_entries_get_consecutive_letters(client: TestClient) -> None:
     folder = zaak.find(LEEG)
     assert folder is not None
     for onderwerp in ("eerste", "tweede", "derde"):
-        log_write.write_log_entry(folder, "LOG", onderwerp, "x", datum="2026-05-12")
+        add_entry(folder, "LOG", onderwerp, "x", day="2026-05-12")
 
     assert [e.letter for e in zaak.load(folder).log_entries] == ["A", "B", "C"]
-    log_write.write_log_entry(folder, "LOG", "andere dag", "x", datum="2026-05-13")
+    add_entry(folder, "LOG", "andere dag", "x", day="2026-05-13")
     assert zaak.load(folder).log_entries[-1].letter == "A"  # a new date starts at A again
 
 

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from conftest import GRANTEE, LEEG, ZAAK, leave_behind, rename_field, write_config
+from conftest import GRANTEE, LEEG, ZAAK, add_entry, leave_behind, rename_field, write_config
 from fastapi.testclient import TestClient
 from markupsafe import escape
 
@@ -327,13 +327,10 @@ def test_the_delete_is_recorded_inside_the_deleted_folder(client: TestClient) ->
 
 def test_a_deleted_zaak_carries_its_own_prullenbak_along(client: TestClient) -> None:
     """The entry deleted yesterday is still recoverable after the case goes."""
-    from odas.zaken import log_write
 
     folder = zaak.find(LEEG)
     assert folder is not None
-    entry = log_write.create_log_entry(
-        folder, "LOG", "2026-05-20", "---\nonderwerp: weg\n---\n\nNotitie.\n"
-    ).stem
+    entry = add_entry(folder, "LOG", "weg", "Notitie.", day="2026-05-20").stem
     client.post(f"/zaken/{LEEG}/log/{entry}/verwijderen")
 
     client.post(f"/zaken/{LEEG}/verwijderen")
@@ -367,13 +364,9 @@ def test_the_export_leaves_the_prullenbak_out(client: TestClient) -> None:
     import io
     import zipfile
 
-    from odas.zaken import log_write
-
     folder = zaak.find(LEEG)
     assert folder is not None
-    entry = log_write.create_log_entry(
-        folder, "LOG", "2026-05-20", "---\nonderwerp: weg\n---\n\nNotitie.\n"
-    ).stem
+    entry = add_entry(folder, "LOG", "weg", "Notitie.", day="2026-05-20").stem
     client.post(f"/zaken/{LEEG}/log/{entry}/verwijderen")
 
     r = client.get(f"/zaken/{LEEG}/export.zip")

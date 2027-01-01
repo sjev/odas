@@ -27,31 +27,39 @@ def woo_verzoek(today: date, termijn_days: int) -> str:
         },
         by="demo",
     )
-    zaken.write_log_entry(
+    zaken.file_entry(
         folder,
-        "UIT",
-        "Woo-verzoek ingediend",
-        "Verzoek om alle stukken achter het verkeersbesluit Molenstraat: het\n"
-        "verkeerskundig onderzoek, de interne advisering en de correspondentie\n"
-        "met de provincie.\n",
-        aan="info@middelvoort.example.nl",
-        datum=(today - timedelta(days=95)).isoformat(),
+        zaken.LogDraft(
+            direction="UIT",
+            day=(today - timedelta(days=95)).isoformat(),
+            fields={"onderwerp": "Woo-verzoek ingediend", "aan": "info@middelvoort.example.nl"},
+            body="Verzoek om alle stukken achter het verkeersbesluit Molenstraat: het\n"
+            "verkeerskundig onderzoek, de interne advisering en de correspondentie\n"
+            "met de provincie.\n",
+        ),
+        by="demo",
     )
-    zaken.write_log_entry(
+    zaken.file_entry(
         folder,
-        "IN",
-        "Ontvangstbevestiging",
-        "De gemeente bevestigt de ontvangst en verdaagt de beslistermijn met\nvier weken.\n",
-        datum=(today - timedelta(days=88)).isoformat(),
+        zaken.LogDraft(
+            direction="IN",
+            day=(today - timedelta(days=88)).isoformat(),
+            fields={"onderwerp": "Ontvangstbevestiging"},
+            body="De gemeente bevestigt de ontvangst en verdaagt de beslistermijn met\nvier weken.\n",
+        ),
+        by="demo",
     )
-    entry = zaken.write_log_entry(
+    entry = zaken.file_entry(
         folder,
-        "IN",
-        "Besluit gedeeltelijke openbaarmaking",
-        "Het college wijst het verzoek gedeeltelijk toe. De interne notitie\n"
-        "blijft geheim op grond van artikel 5.2 Woo.\n",
-        attachments=[("besluit-woo-0143.pdf", BESLUIT)],
-        datum=(today - timedelta(days=41)).isoformat(),
+        zaken.LogDraft(
+            direction="IN",
+            day=(today - timedelta(days=41)).isoformat(),
+            fields={"onderwerp": "Besluit gedeeltelijke openbaarmaking"},
+            body="Het college wijst het verzoek gedeeltelijk toe. De interne notitie\n"
+            "blijft geheim op grond van artikel 5.2 Woo.\n",
+            files=[("besluit-woo-0143.pdf", BESLUIT)],
+        ),
+        by="demo",
     )
     # Written through the app's own summary writer, so the hash beside the file
     # is the one the page checks before it shows the text.
@@ -73,12 +81,15 @@ geweigerd op grond van artikel 5.2 lid 1 Woo.
 waarom een geanonimiseerde versie niet kan.
 """,
     )
-    zaken.write_log_entry(
+    zaken.file_entry(
         folder,
-        "LOG",
-        "Weigering onvoldoende gemotiveerd",
-        "Het college motiveert niet waarom een geanonimiseerde versie van de\n"
-        "notitie niet kan. Dat is de kern van het bezwaar.\n",
-        datum=(today - timedelta(days=38)).isoformat(),
+        zaken.LogDraft(
+            direction="LOG",
+            day=(today - timedelta(days=38)).isoformat(),
+            fields={"onderwerp": "Weigering onvoldoende gemotiveerd"},
+            body="Het college motiveert niet waarom een geanonimiseerde versie van de\n"
+            "notitie niet kan. Dat is de kern van het bezwaar.\n",
+        ),
+        by="demo",
     )
     return woo.ref

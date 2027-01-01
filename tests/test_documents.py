@@ -16,12 +16,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import LEEG, TEAMLID, ZAAK, token_of
+from conftest import LEEG, TEAMLID, ZAAK, add_entry, token_of
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
 from odas.cli import cli
-from odas.zaken import documents, index, log_write, schema, zaak
+from odas.zaken import documents, index, schema, zaak
 
 PDF = "log/2026-02-10-A-IN-hulpvraag/ecologisch-onderzoek.pdf"
 ENTRY = "2026-02-10-A-IN-hulpvraag"
@@ -688,12 +688,13 @@ def test_a_summary_fits_beside_an_attachment_with_the_longest_allowed_name(
 ) -> None:
     """A document keeps room for its summary, so the button never fails on the name."""
     long_name = "beantwoording-artikel-44-vragen-d66-" * 6 + "19-11-2024.pdf"
-    entry = log_write.create_log_entry(
+    entry = add_entry(
         _folder(LEEG),
         "IN",
-        "2026-05-20",
-        "---\nonderwerp: stukken\n---\n\nOntvangen.\n",
-        attachments=[(long_name, b"%PDF-1.4 ")],
+        "stukken",
+        "Ontvangen.",
+        day="2026-05-20",
+        files=[(long_name, b"%PDF-1.4 ")],
     )
     document = next(p for p in entry.iterdir() if p.suffix == ".pdf")
 

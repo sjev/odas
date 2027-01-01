@@ -40,22 +40,30 @@ def bezwaar_kapvergunning(today: date, termijn_days: int) -> str:
         },
         by="demo",
     )
-    zaken.write_log_entry(
+    zaken.file_entry(
         folder,
-        "IN",
-        "Kapvergunning verleend",
-        "De gemeente verleent een vergunning voor het kappen van elf lindes\n"
-        "aan de Molenstraat. De boomeffectanalyse ontbreekt bij het besluit.\n",
-        datum=(today - timedelta(days=30)).isoformat(),
+        zaken.LogDraft(
+            direction="IN",
+            day=(today - timedelta(days=30)).isoformat(),
+            fields={"onderwerp": "Kapvergunning verleend"},
+            body="De gemeente verleent een vergunning voor het kappen van elf lindes\n"
+            "aan de Molenstraat. De boomeffectanalyse ontbreekt bij het besluit.\n",
+        ),
+        by="demo",
     )
-    zaken.write_log_entry(
+    zaken.file_entry(
         folder,
-        "UIT",
-        "Bezwaarschrift ingediend",
-        "Bezwaar tegen de kapvergunning: de boomeffectanalyse ontbreekt en de\n"
-        "herplantplicht is niet als voorschrift opgenomen.\n",
-        aan="bezwaar@middelvoort.example.nl",
-        datum=(today - timedelta(days=16)).isoformat(),
+        zaken.LogDraft(
+            direction="UIT",
+            day=(today - timedelta(days=16)).isoformat(),
+            fields={
+                "onderwerp": "Bezwaarschrift ingediend",
+                "aan": "bezwaar@middelvoort.example.nl",
+            },
+            body="Bezwaar tegen de kapvergunning: de boomeffectanalyse ontbreekt en de\n"
+            "herplantplicht is niet als voorschrift opgenomen.\n",
+        ),
+        by="demo",
     )
     set_body(
         folder,

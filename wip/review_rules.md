@@ -1,0 +1,68 @@
+# Review rules
+
+For the agent that reviews a diff in place of the owner.
+
+**The test:** read each caller from top to bottom without opening what it calls.
+Each place where you must stop and think is a finding, also when the code works.
+
+## Rules
+
+| # | Rule | Failed the owner's review | Form that replaced it |
+|---|---|---|---|
+| 1 | A caller states facts. A rule about those facts stays behind the function it calls. | `fields=with_sender(fields, by)` | `sender=access.sender(by)`; the log writer decides about `van` |
+| 2 | A name does not claim more than the object is. | `NewEntry`, when nothing is filed yet | `LogDraft` |
+| 3 | A name is the shortest one that is clear with its package name in front, and it matches its sibling. | `zaken.EntryDraft`: an entry of what? | `zaken.LogDraft`, beside `LogEntry` |
+| 4 | Known values are plain names. A dict is only for code that needs a dict, such as a template. | `values["bericht"]` | `bericht` |
+| 5 | Code is flat. Return early on an error. Do not carry `error` or a `None` result through branches. | `if not error: try: if msg is not None:` | `if upload_error: return ...` |
+| 6 | Values that travel together are one object. Pass the object, not its parts. | `f(folder, ref, day, velden, body, docs, by)` | `f(folder, ref, draft, by)` |
+| 7 | A function is short and has one job. | `log_create`: checks, files, mails and draws the error page | Open, see `package-doors.md` |
+| 8 | No function inside a function. | `refused()` inside `log_create` | Open, see `package-doors.md` |
+
+Rule 6 and methods: make it a method when the function needs only the data of the object.
+Keep it a function when a method would import a higher layer (`tools/structure.yaml`).
+
+## Limits
+
+The owner gave no numbers. These are proposals, so that an agent can measure.
+
+| Measure | Limit |
+|---|---|
+| Lines in a function | 40 |
+| Parameters | 4; a route or a CLI verb may have one for each input field |
+| Levels of `if`, `for`, `try` in a function | 2 |
+
+```bash
+FILES=$(git diff --name-only --diff-filter=d HEAD -- 'src/*.py')
+uv run ruff check --select PLR0913,PLR1702 --preview \
+  --config 'lint.pylint.max-args=4' \
+  --config 'lint.pylint.max-nested-blocks=2' --output-format concise $FILES
+uv run python - $FILES <<'PY'
+import ast, sys
+DEF = (ast.FunctionDef, ast.AsyncFunctionDef)
+for path in sys.argv[1:]:
+    for f in ast.walk(ast.parse(open(path, encoding="utf8").read())):
+        if isinstance(f, DEF):
+            if (n := f.end_lineno - f.lineno + 1) > 40:
+                print(f"{path}:{f.lineno} {f.name}: {n} lines")
+            for g in ast.walk(f):
+                if g is not f and isinstance(g, DEF):
+                    print(f"{path}:{g.lineno} {g.name}: inside {f.name}")
+PY
+```
+
+The commands cover rules 5 to 8. Rules 1 to 4 need reading.
+
+## Procedure
+
+1. Review one package or one caller at a time.
+2. Run the commands. Then read each changed caller against rules 1 to 4.
+3. Fix each finding in code that the diff changed. List the others; do not fix them.
+4. Keep the behaviour. A change in behaviour needs the owner.
+5. After a fix, review the new form again. A fix for one rule often breaks another: the fix for rule 5 broke rules 6 and 8.
+6. Run `inv ci`.
+
+## Report to the owner
+
+- Ask one question at a time, and only what these rules do not answer.
+- Give one link, one question and your recommendation.
+- Do not ask the owner to check what an agent can check.

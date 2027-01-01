@@ -24,11 +24,7 @@ def add(
     by: str = typer.Option("cli", "--by", help="Who the audit trail names."),
 ) -> None:
     """File a log entry, and print the name it was filed under."""
-    from datetime import date
-
     from odas import access, zaken
-    from odas.web import audit_entry
-    from odas.zaken import parse_raw
 
     folder = zaken.find(ref)
     if folder is None:
@@ -36,16 +32,15 @@ def add(
     raw = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf8")
     direction = direction.upper()
     try:
-        entry = zaken.create_log_entry(
-            folder,
-            direction,
-            datum or date.today().isoformat(),
-            raw,
-            by=by,
-            author=access.sender(by),
+        fields, body = zaken.parse_raw(raw)
+        draft = zaken.LogDraft(
+            direction=zaken.parse_direction(direction),
+            day=datum,
+            fields=fields,
+            body=body,
+            sender=access.sender(by),
         )
+        entry = zaken.file_entry(folder, draft, by)
     except ValueError as e:
         raise typer.BadParameter(str(e)) from e
-    onderwerp = parse_raw(raw)[0].get("onderwerp") or entry.name.removesuffix(".md")
-    audit_entry(folder, by, "aangemaakt", direction, onderwerp)
     typer.echo(entry.name.removesuffix(".md"))  # the name `odas show` prints

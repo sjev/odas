@@ -6,10 +6,10 @@ is and drops what only the app needs. An attachment is named, never read in.
 
 from __future__ import annotations
 
-from conftest import DOSSIER, LEEG, ZAAK, ZAAK_FOLDER, ZAAK_TITEL, token_of
+from conftest import DOSSIER, LEEG, ZAAK, ZAAK_FOLDER, ZAAK_TITEL, add_entry, token_of
 from fastapi.testclient import TestClient
 
-from odas.zaken import index, log_write, zaak
+from odas.zaken import index, zaak
 
 
 def test_the_text_opens_with_a_reading_key_then_gegevens_samenvatting_and_logboek(
@@ -72,9 +72,7 @@ def test_the_text_leaves_out_the_token_the_audit_log_and_the_prullenbak(
     """Like the zip, the text leaves the building."""
     folder = zaak.find(LEEG)
     assert folder is not None
-    gone = log_write.create_log_entry(
-        folder, "LOG", "2026-05-20", "---\nonderwerp: weg\n---\n\nWeggegooide notitie.\n"
-    ).stem
+    gone = add_entry(folder, "LOG", "weg", "Weggegooide notitie.", day="2026-05-20").stem
     client.post(f"/zaken/{LEEG}/log/{gone}/verwijderen")
 
     text = client.get(f"/zaken/{LEEG}/export.md").text

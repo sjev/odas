@@ -41,10 +41,9 @@ async def reply_submit(
     documenten: list[UploadFile] = File(default=[]),
 ) -> Response:
     folder = token_folder(request, token)
-    values = {"naam": naam.strip(), "onderwerp": onderwerp.strip(), "bericht": bericht.strip()}
-    errors = {
-        f: "Dit veld is verplicht." for f in ("naam", "onderwerp", "bericht") if not values[f]
-    }
+    naam, onderwerp, bericht = naam.strip(), onderwerp.strip(), bericht.strip()
+    values = {"naam": naam, "onderwerp": onderwerp, "bericht": bericht}  # fills the form again
+    errors = {key: "Dit veld is verplicht." for key, value in values.items() if not value}
     docs, doc_error = await read_uploads([f for f in documenten if f.filename])
     if doc_error:
         errors["documenten"] = doc_error
@@ -56,18 +55,16 @@ async def reply_submit(
         )
 
     # No notice mail to the team: the IN sets the flag, and the digest carries the flag.
-    by = values["naam"] or "indiener"
-    await run_in_threadpool(  # reading the PDFs takes seconds; the loop serves everyone
-        zaken.write_log_entry,
-        folder,
-        "IN",
-        values["onderwerp"],
-        values["bericht"],
-        attachments=docs,
-        by=by,
-        author=access.sender(by),
+    draft = zaken.LogDraft(
+        direction="IN",
+        day="",
+        fields={"onderwerp": onderwerp},
+        body=bericht,
+        sender=access.sender(naam),
+        files=docs,
     )
-    zaken.write(folder, f"reactie ontvangen: {values['onderwerp']}", by=by)
+    # Reading the PDFs takes seconds; the loop serves everyone.
+    await run_in_threadpool(zaken.file_entry, folder, draft, naam, act="reactie ontvangen")
     return RedirectResponse(f"/inzien-{token}?sent=1#success-banner", status_code=303)
 
 

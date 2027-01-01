@@ -23,13 +23,14 @@ from odas.zaken.index import (
 )
 from odas.zaken.index_write import parse_raw, set_field, set_flag, update_fields, update_index
 from odas.zaken.log_write import (
-    create_log_entry,
+    LogDraft,
+    file_entry,
     read_log_entry_raw,
     update_log_entry,
-    write_log_entry,
 )
 from odas.zaken.naming import looks_like_ref
 from odas.zaken.schema import (
+    declared,
     dump,
     frontmatter,
     parse,
@@ -41,6 +42,7 @@ from odas.zaken.search import terms
 from odas.zaken.trash import TRASH, trash_log_entry, trash_zaak
 from odas.zaken.zaak import (
     AUDIT_FILE,
+    Direction,
     LogEntry,
     Zaak,
     find,
@@ -50,6 +52,7 @@ from odas.zaken.zaak import (
     list_ids,
     load,
     load_safe,
+    parse_direction,
     scan_log,
 )
 from odas.zaken.zaak_check import check_all
@@ -63,19 +66,22 @@ __all__ = [
     "SKIP",
     "TOKEN_FILE",
     "TRASH",
+    "Direction",
     "Document",
+    "LogDraft",
     "LogEntry",
     "Zaak",
     "by_entry",
     "check_all",
-    "create_log_entry",
     "create_minimal",
     "create_zaak",
+    "declared",
     "delete",
     "digest",
     "documents_of",
     "dump",
     "extract_one_safe",
+    "file_entry",
     "files_of",
     "find",
     "find_backup",
@@ -90,6 +96,7 @@ __all__ = [
     "looks_like_ref",
     "pages_of",
     "parse",
+    "parse_direction",
     "parse_or_raw",
     "parse_raw",
     "read_log_entry_raw",
@@ -114,7 +121,6 @@ __all__ = [
     "validate",
     "write",
     "write_index",
-    "write_log_entry",
     "write_summary",
     "write_text_atomic",
 ]

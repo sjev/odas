@@ -13,11 +13,11 @@ from email.message import EmailMessage
 from pathlib import Path
 
 import pytest
-from conftest import LEEG, ZAAK, leave_behind, token_of, use_example_data
+from conftest import LEEG, ZAAK, add_entry, leave_behind, token_of, use_example_data
 from fastapi.testclient import TestClient
 
 from odas.mail import mailin_store
-from odas.zaken import log_write, zaak
+from odas.zaken import zaak
 
 
 def test_the_zaak_page_offers_the_link_the_indiener_opens(client: TestClient) -> None:
@@ -173,12 +173,12 @@ def test_a_document_of_an_internal_note_is_not_behind_the_token(client: TestClie
     """The note is off the page, so guessing its name must not fetch its file."""
     folder = zaak.find(ZAAK)
     assert folder is not None
-    entry = log_write.write_log_entry(
+    entry = add_entry(
         folder,
         "LOG",
         "interne notitie",
         "Niet voor de indiener.",
-        attachments=[("geheim.pdf", b"%PDF-1.4 geheim")],
+        files=[("geheim.pdf", b"%PDF-1.4 geheim")],
     ).name
 
     r = client.get(f"/inzien-{token_of(ZAAK)}/log/{entry}/bijlage/geheim.pdf")

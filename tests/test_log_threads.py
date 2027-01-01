@@ -6,7 +6,7 @@ import threading
 import time
 
 import pytest
-from conftest import LEEG
+from conftest import LEEG, add_entry
 from fastapi.testclient import TestClient
 
 from odas.zaken import log_write, naming, zaak
@@ -25,9 +25,9 @@ def test_two_entries_made_at_once_both_stay_on_disk(
     monkeypatch.setattr(log_write, "next_letter", slow_letter)
     threads = [
         threading.Thread(
-            target=log_write.write_log_entry,
+            target=add_entry,
             args=(folder, "LOG", "notitie", f"Tekst {i}."),
-            kwargs={"datum": "2026-01-15"},
+            kwargs={"day": "2026-01-15"},
         )
         for i in (1, 2)
     ]

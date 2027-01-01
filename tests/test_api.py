@@ -4,10 +4,11 @@ import base64
 from pathlib import Path
 
 import pytest
-from conftest import set_load_users
+from conftest import LEEG, set_load_users
 from fastapi.testclient import TestClient
 
 from odas.access.users import User
+from odas.zaken import zaak
 
 
 def test_team_page_lists_pocketid_users(
@@ -133,6 +134,21 @@ def test_api_create_log_entry_with_attachment(client: TestClient) -> None:
     )
     assert r.status_code == 201
     assert "2026-06-01-A-IN-bezwaarschrift" in r.json()["entry"]
+
+
+@pytest.mark.parametrize("direction", ["IN", "UIT", "LOG"])
+def test_an_entry_through_the_api_leaves_one_audit_line(client: TestClient, direction: str) -> None:
+    """The import agent is a writer like any other, so the trail names what it filed."""
+    r = client.post(
+        f"/api/zaken/{LEEG}/log",
+        json={"direction": direction, "datum": "2026-06-01", "onderwerp": "brief"},
+    )
+    assert r.status_code == 201
+
+    folder = zaak.find(LEEG)
+    assert folder is not None
+    trail = (folder / "audit.log").read_text(encoding="utf8")
+    assert trail.count(f"[api] log-item aangemaakt ({direction}): brief\n") == 1
 
 
 def test_api_unknown_zaak_404(client: TestClient) -> None:
