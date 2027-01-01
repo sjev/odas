@@ -20,12 +20,11 @@ from urllib.parse import urlsplit
 
 from jinja2 import Environment, FileSystemLoader
 
-from odas import config, zaken
+from odas import config, mail, zaken
 from odas.access import User, handle
 from odas.config import get_config
-from odas.mail import mail
-from odas.mail.digest_settings import load_digest_settings
-from odas.mail.mention import handles_in, resolve
+from odas.notices.digest_settings import load_digest_settings
+from odas.notices.mention import SUBJECT_TAG, handles_in, resolve
 
 log = logging.getLogger(__name__)
 
@@ -65,6 +64,13 @@ class Digest:
     intro: str
     footer: list[str]  # one item per line; the first says why this person gets the mail
     cases: list[WaitingCase]
+
+    def text(self) -> str:
+        """The plain text, for a dry run and for a mail program without HTML."""
+        lines = [self.heading, "", self.intro, ""]
+        for c in self.cases:
+            lines += [f"- {c.ref} {c.titel}", f"  {c.behandelaar}, {c.age}", f"  {c.link}"]
+        return "\n".join([*lines, "", "--", *self.footer, ""])
 
 
 def site_url() -> str:
@@ -142,7 +148,7 @@ def _compose(to: str, cases: list[WaitingCase], coordinator: bool) -> Digest:
     today = config.now().date()
     return Digest(
         to=to,
-        subject=f"{mail.SUBJECT_TAG} {count} op te volgen",
+        subject=f"{SUBJECT_TAG} {count} op te volgen",
         heading=f"ODAS-zakenoverzicht van {today.day} {MONTHS[today.month - 1]} {today.year}",
         intro=f"{count} {'wacht' if one else 'wachten'} op opvolging.",
         footer=[reason, STAYS, AUTOMATIC],
@@ -165,14 +171,6 @@ def collect_digests(team: list[User]) -> list[Digest]:
     return digests
 
 
-def digest_text(d: Digest) -> str:
-    """The plain text, for a dry run and for a mail program without HTML."""
-    lines = [d.heading, "", d.intro, ""]
-    for c in d.cases:
-        lines += [f"- {c.ref} {c.titel}", f"  {c.behandelaar}, {c.age}", f"  {c.link}"]
-    return "\n".join([*lines, "", "--", *d.footer, ""])
-
-
 def _html(d: Digest) -> str:
     # Titles come from the public form, so the template escapes every value.
     env = Environment(loader=FileSystemLoader(Path(__file__).parent), autoescape=True)
@@ -181,4 +179,4 @@ def _html(d: Digest) -> str:
 
 def send_digest(d: Digest) -> None:
     """Send one mail. Raises `MailError` when it did not go."""
-    mail.send([d.to], d.subject, digest_text(d), via="noreply", html=_html(d))
+    mail.send([d.to], d.subject, d.text(), via="noreply", html=_html(d))

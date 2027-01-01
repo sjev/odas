@@ -12,5 +12,9 @@
   Cause: `uvicorn.run` in `src/odas/web/core/server.py:23`. Whoever reads `docker logs` can open those cases. Mask the token.
 - A visitor can type the address of a colleague as the name of a reaction. The audit line then names that colleague as the actor.
   Cause: `reply_submit` in `src/odas/web/public/routes_inzien.py` passes the typed name as `by`. Mark a name from outside in the trail.
+- A mention mail blocks the server while it leaves. A slow mail relay then stops each page for everyone.
+  Cause: `log_create` and `handle_log_edit` in `src/odas/web/log/` call `notices.send_mentions` on the event loop. Use `run_in_threadpool`.
+- No warning shows when a mention mail fails for a person without a name in pocket-id.
+  Cause: `send_mentions` in `src/odas/notices/mention.py` returns an empty name. Return the address.
 - Daily digest: clear the old follow-up flags. Each passed flag repeats in the mail every day.
 - Later: a `behandelaar` outside the team gets access through that field. This needs an address: names in pocket-id are not unique.

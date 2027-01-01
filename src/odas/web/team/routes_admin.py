@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, backup, mail, zaken
+from odas import access, backup, mail, notices, zaken
 from odas.config import Config, get_config
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import require_admin
@@ -33,7 +33,7 @@ async def admin_page(
     request: Request, sent: str = "", bewaard: str = "", coordinatoren: str = ""
 ) -> Response:
     require_admin(request)
-    coordinator_warning = await run_in_threadpool(mail.coordinator_warning)  # asks pocket-id
+    coordinator_warning = await run_in_threadpool(notices.coordinator_warning)  # asks pocket-id
     return templates.TemplateResponse(
         request=request,
         name="admin.html",
@@ -46,7 +46,7 @@ async def admin_page(
             "mail_goes_out": bool(get_config().smtp.host),  # no host means no mail at all
             "intake_confirmed": mail.INTAKE_BEVESTIGING in get_config().smtp.templates,
             "bewaard": bewaard,  # "" before a save, "ok" after one, else the reason it was refused
-            "digest_settings": mail.load_digest_settings(),
+            "digest_settings": notices.load_digest_settings(),
             "coordinator_warning": coordinator_warning,
             "digest_saved": coordinatoren,  # the same three states as `bewaard`
             "events": zaken.recent(EVENT_LIMIT),
@@ -108,11 +108,11 @@ async def save_digest_settings(
 ) -> RedirectResponse:
     require_admin(request)
     # A browser sends nothing for an empty checkbox.
-    settings = mail.DigestSettings(
+    settings = notices.DigestSettings(
         behandelaars=behandelaars is not None, coordinators=coordinatoren
     )
     try:
-        await run_in_threadpool(mail.save_digest_settings, settings)
+        await run_in_threadpool(notices.save_digest_settings, settings)
         saved = "ok"
     except ValueError as e:
         saved = str(e)

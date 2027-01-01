@@ -10,7 +10,7 @@ import logging
 
 import typer
 
-from odas import access, config, mail
+from odas import access, config, mail, notices
 from odas.config import setup_logging
 
 log = logging.getLogger(__name__)
@@ -22,7 +22,7 @@ def digest(
     """Mail each person their cases with a passed follow-up date. Each run mails everyone."""
     setup_logging("mail")  # nobody watches a cron job: a failed mail has to be on disk
     config.ensure()
-    if not mail.site_url():
+    if not notices.site_url():
         typer.echo("Not sent: oidc.redirect_uri is empty, so a mail cannot link to a case.")
         raise typer.Exit(code=1)
     team = access.mentionable(set())
@@ -30,17 +30,17 @@ def digest(
         typer.echo("Not sent: the directory did not answer, or its team is empty.")
         raise typer.Exit(code=1)
 
-    digests = mail.collect_digests(team)
+    digests = notices.collect_digests(team)
     if dry_run:
         for d in digests:
-            typer.echo(f"To: {d.to}\nSubject: {d.subject}\n\n{mail.digest_text(d)}")
+            typer.echo(f"To: {d.to}\nSubject: {d.subject}\n\n{d.text()}")
         typer.echo(f"Dry run: {len(digests)} mail(s), nothing sent.")
         return
 
     failed = 0
     for d in digests:
         try:
-            mail.send_digest(d)
+            notices.send_digest(d)
         except mail.MailError as e:
             log.warning(f"Digest failed: to={d.to!r} reason={e}")
             typer.echo(f"FAILED {d.to}: {e}")

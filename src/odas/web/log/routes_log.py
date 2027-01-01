@@ -9,7 +9,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, mail, zaken
+from odas import access, mail, notices, zaken
 from odas.web.core.forms import log_values, read_uploads
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import get_by, zaak_folder
@@ -62,7 +62,7 @@ async def log_create(
         return await _refused(request, folder, upload_error)
     if action == "send" and direction != "UIT":
         return await _refused(request, folder, log_handlers.ONLY_UIT)
-    mentions = log_mention.check(folder, body)
+    mentions = notices.check_mentions(folder, body)
     if mentions.error:
         return await _refused(request, folder, mentions.error)
 
@@ -86,8 +86,10 @@ async def log_create(
         return await _refused(request, folder, str(e))
 
     label = draft.fields.get("onderwerp") or entry.name.removesuffix(".md")
-    target = log_mention.tell(request, folder, ref, mentions, label, body, by)
-    return RedirectResponse(target, status_code=303)
+    link = str(request.url_for("zaak_view", zaak_id=ref))
+    notice = notices.MentionNotice(ref=ref, onderwerp=label, text=body, link=link, by=by)
+    not_told = notices.send_mentions(folder, notice, mentions)
+    return RedirectResponse(log_mention.case_url(ref, not_told), status_code=303)
 
 
 @router.get("/zaken/{ref}/personen", tags=["ui"])

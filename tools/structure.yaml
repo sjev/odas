@@ -6,6 +6,7 @@
 layers:
   - [cli]
   - [web]
+  - [notices]
   - [mail, wetten, ai, backup]
   - [access]
   - [zaken]
@@ -23,6 +24,7 @@ packages:
       team: The team page and the admin page.
       reference: The manual and the law pages.
       api: The JSON API for the import agent.
+  notices: Mail to colleagues. Mentions and the daily digest.
   mail: Mail in and out. Each message becomes a log entry.
   wetten: Local copies of law text.
   ai: Summaries of documents.

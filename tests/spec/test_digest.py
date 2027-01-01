@@ -14,7 +14,8 @@ from odas import zaken
 from odas.access import User
 from odas.cli.cli import app
 from odas.config.clock import zone
-from odas.mail import DigestSettings, MailError
+from odas.mail import MailError
+from odas.notices import DigestSettings
 from spec.harness import Sandbox, page
 
 MARIEKE = "marieke@example.org"

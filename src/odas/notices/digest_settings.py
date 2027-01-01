@@ -16,7 +16,7 @@ import yaml
 
 from odas import access, zaken
 from odas.config import Config
-from odas.mail.mention import handles_in, refusal, resolve
+from odas.notices.mention import handles_in, refusal, resolve
 from odas.zaken import write_text_atomic
 
 log = logging.getLogger(__name__)

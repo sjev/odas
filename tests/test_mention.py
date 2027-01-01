@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from odas.access import User
-from odas.mail.mention import handles_in, resolve
+from odas.notices.mention import handles_in, resolve
 
 VINCENT = User(
     first_name="Vincent", last_name="van Gogh", email="vincent@example.org", is_team=True

@@ -51,8 +51,7 @@ Step 1 is committed on the branch `refactor/package-doors`. It is not pushed or 
 - The owner approves a commit. A fix of a fault is its own commit, with a test that fails on the old code.
 
 **Facts for step 2**
-- `backup` is done. `notices` and `textfile` are left.
-- `mention.py`, `digest.py`, `digest_settings.py` and `digest.html` become `notices`. They import `mail`; no other module in `mail` imports them, so there is no cycle.
+- `backup` and `notices` are done. `textfile` is left.
 - `parse`, `parse_or_raw`, `frontmatter` and `write_text_atomic` need no `config`. `dump`, `validate`, `declared` and `undeclared` use `Field`, so they stay in `zaken`.
 
 **Facts for step 3**
@@ -65,6 +64,6 @@ Step 1 is committed on the branch `refactor/package-doors`. It is not pushed or 
 
 **Working rules**
 - `tests/arch/` enforces the layers and fails on an export without an outside caller. Do not add to `KNOWN`.
-- Report the exports per package before and after. Now: `zaken` 58, `backup` 5, `config` 49, `mail` 34, `access` 34, `web` 1. The count is a signal; the owner's reading is the test.
+- Report the exports per package before and after. Now: `zaken` 58, `backup` 5, `config` 49, `mail` 20, `notices` 11, `access` 34, `web` 1. The count is a signal; the owner's reading is the test.
 - Do not hide many options behind one function to lower the count.
 - Delete this file and `review_rules.md` in the commit that ships the last step. Ask the owner first if the review rules must move to `CLAUDE.md`.

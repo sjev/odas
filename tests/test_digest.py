@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 from odas.access import User
 from odas.cli.cli import app
 from odas.config import Config
-from odas.mail import (
+from odas.notices import (
     DigestSettings,
     collect_digests,
     load_digest_settings,

@@ -17,7 +17,7 @@ from fastapi import HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, config, mail, zaken
+from odas import access, config, mail, notices, zaken
 from odas.config import mailin_address
 from odas.web.core import forms
 from odas.web.core.forms import read_uploads
@@ -160,7 +160,7 @@ async def handle_log_edit(
     now = direction or existing.direction
     if not error and send and now != "UIT":
         error = ONLY_UIT
-    mentions = log_mention.check(folder, body)
+    mentions = notices.check_mentions(folder, body)
     error = error or mentions.error
 
     # The wire first, as on a new entry. A page that has gone stale may ask to
@@ -213,5 +213,7 @@ async def handle_log_edit(
         mail.audit_sent(folder, fm, now, by)
     else:
         audit_entry(folder, by, "bewerkt", now, label)
-    target = log_mention.tell(request, folder, ref, mentions, label, body, by)
-    return RedirectResponse(target, status_code=303)
+    link = str(request.url_for("zaak_view", zaak_id=ref))
+    notice = notices.MentionNotice(ref=ref, onderwerp=label, text=body, link=link, by=by)
+    not_told = notices.send_mentions(folder, notice, mentions)
+    return RedirectResponse(log_mention.case_url(ref, not_told), status_code=303)
