@@ -114,7 +114,7 @@ def ours(sender: str) -> bool:
 
 def _heading(fwd: mailin_forward.Forward) -> str:
     """Who wrote the forwarded letter, as a mail client writes it above one."""
-    lines = {"Van": fwd.van, "Datum": fwd.datum, "Aan": fwd.aan, "Onderwerp": fwd.onderwerp}
+    lines = {"Van": fwd.van, "Datum": _day(fwd.sent), "Aan": fwd.aan, "Onderwerp": fwd.onderwerp}
     return "\n".join(["Doorgestuurd bericht:"] + [f"{k}: {v}" for k, v in lines.items() if v])
 
 
@@ -137,7 +137,7 @@ def _draft_of(
         "message_id": (msg["Message-ID"] or "").strip(),
     }
     at = mailin_forward.moment(msg["Date"] or "")
-    own, letter, datum, files = body_text(msg), "", "", _attachments(msg, raw)
+    own, letter, files = body_text(msg), "", _attachments(msg, raw)
 
     fwd = mailin_forward.unwrap(msg)
     if fwd is not None:
@@ -148,10 +148,7 @@ def _draft_of(
             values |= {k: v for k, v in carried.items() if v}
             values["onderwerp"] = mailin_forward.plain_subject(values["onderwerp"])
             values["message_id"] = fwd.message_id or values["message_id"]
-            # A wrapper that gives a day and no time keeps the time of the forward;
-            # the page shows no time that falls on another day.
             at = fwd.sent or at
-            datum = fwd.datum
         else:
             # The entry keeps the forwarder's headers, so the letter names its own writer.
             letter = f"{_heading(fwd)}\n\n{letter}"
@@ -164,7 +161,7 @@ def _draft_of(
 
     return zaken.LogDraft(
         direction=direction,
-        day=datum or _day(at),
+        day=_day(at),
         fields=zaken.declared(values, config.log_fields()),
         body=body,
         files=files,

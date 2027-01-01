@@ -129,6 +129,52 @@ def test_a_team_forward_keeps_the_original_sender_date_and_subject_and_the_remar
     }
 
 
+@pytest.mark.parametrize(
+    "written",
+    [
+        "30/07/2026 14:02 CEST",
+        "7/30/2026 2:02 PM CEST",
+        "2026-07-30T12:02:00+0000",
+        "donderdag 30 juli 2026 14:02",
+    ],
+)
+def test_a_team_forward_keeps_the_original_date_and_time_in_any_common_format(
+    sandbox: Sandbox, written: str
+) -> None:
+    # given: a case; a letter of 30 July, its date as one mail client writes it
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+    forward = mail(
+        TEAMLID,
+        "Fwd: Besluit op uw Woo-verzoek",
+        "---------- Original Message ----------\n"
+        "From: Gemeente Schutterij <woo@schutterij.example.nl>\n"
+        f"To: <{TEAMLID}>\n"
+        f"Date: {written}\n"
+        "Subject: Besluit op uw Woo-verzoek\n\n"
+        "Hierbij het besluit.\n",
+        To=ADDRESS,
+    )
+
+    # when: a team member forwards it to the case address
+    assert sandbox.receive(forward, ADDRESS) == f"250 2.0.0 Vastgelegd op {REF}"
+
+    # then: the entry has the day and the time of the letter
+    [entry] = sandbox.zaak(REF).log_entries
+    assert entry.name == "2026-07-30-A-IN-besluit-op-uw-woo-verzoek"
+    assert entry.time == "14:02"
+
+    assert sandbox.new_audit(REF) == [
+        (TEAMLID, "Opvolgen gewijzigd: — → 2026-08-02"),
+        (TEAMLID, "e-mail vastgelegd (IN): Besluit op uw Woo-verzoek"),
+    ]
+    assert sandbox.changed_files() == {
+        f"{FOLDER}/index.md": "changed",
+        f"{FOLDER}/audit.log": "changed",
+        f"{FOLDER}/log/{entry.name}/index.md": "created",
+        f"{FOLDER}/log/{entry.name}/bericht.eml": "created",
+    }
+
+
 def test_the_case_address_in_bcc_files_uit_and_in_cc_files_log(sandbox: Sandbox) -> None:
     # given: a case
     sandbox.datadir("veenwacht", now="2026-08-01 10:00")

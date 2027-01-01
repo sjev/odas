@@ -279,7 +279,9 @@ def test_a_forwarded_letter_sent_late_at_night_keeps_the_day_here(amsterdam: Non
     """The letter inside a wrapper is read by the same clock as the wrapper itself."""
     from odas.mail import mailin_forward
 
-    assert mailin_forward._day(LATE_NIGHT) == "2026-08-21"
+    at = mailin_forward.moment(LATE_NIGHT)
+    assert at is not None
+    assert at.date().isoformat() == "2026-08-21"
 
 
 def test_the_same_message_arriving_twice_is_filed_once(capture: ModuleType) -> None:

@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import datetime
 from email.message import EmailMessage
-from email.utils import parsedate_to_datetime
+
+import dateparser
 
 from odas import clock
 from odas.mail import htmltext
@@ -29,12 +30,12 @@ ADDRESS_KEYS = {"from", "van", "afzender", "to", "aan", "ontvanger", "cc", "kopi
 # A client can write `<woo@gemeente.example.nl mailto:woo@gemeente.example.nl?to=...>`, no address list at all.
 ADDRESS = re.compile(r"(?<!mailto:)\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 FWD_PREFIX = re.compile(r"^\s*(fwd?|doorst|doorgestuurd)\s*:\s*", re.I)
-# The month names a person writes, English and Dutch, on their first three letters.
-MONTHS = {
-    "jan": 1, "feb": 2, "mar": 3, "mrt": 3, "apr": 4, "may": 5, "mei": 5, "jun": 6,
-    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "okt": 10, "nov": 11, "dec": 12,
-}  # fmt: skip
-MONTH = re.compile(rf"\b({'|'.join(MONTHS)})[a-z]*\b", re.I)
+# Mail here writes the day first. "12" and "gisteren" are no dates: a guess would file on a wrong day.
+DATE_RULES = {
+    "DATE_ORDER": "DMY",
+    "REQUIRE_PARTS": ["day", "month", "year"],
+    "PARSERS": ["absolute-time"],
+}
 
 # More text than a covering note above the marker means a message of its own.
 NOTE_LINES = 15
@@ -48,7 +49,6 @@ class Forward:
     aan: str = ""
     cc: str = ""
     onderwerp: str = ""
-    datum: str = ""
     sent: datetime | None = None  # the moment, when the wrapper states one
     message_id: str = ""
     note: str = ""
@@ -87,7 +87,6 @@ def _attached(msg: EmailMessage) -> Forward | None:
             aan=_addresses(letter.get("To", "")),
             cc=_addresses(letter.get("Cc", "")),
             onderwerp=(letter["Subject"] or "").strip(),
-            datum=_day(letter.get("Date", "")),
             sent=moment(letter.get("Date", "")),
             message_id=(letter["Message-ID"] or "").strip(),
             body=htmltext.part_text(body.get_content(), body.get_content_type())
@@ -145,7 +144,6 @@ def _read(lines: list[str], marker: int, note: str) -> Forward | None:
         aan=_addresses(one("to", "aan", "ontvanger")),
         cc=_addresses(one("cc", "kopie")),
         onderwerp=one("subject", "onderwerp").strip(),
-        datum=_day(one("sent", "verzonden", "date", "datum")),
         sent=moment(one("sent", "verzonden", "date", "datum")),
         note=note,
         body="\n".join(lines[i:]).strip(),
@@ -158,24 +156,9 @@ def _addresses(value: str) -> str:
 
 
 def moment(value: str) -> datetime | None:
-    """A mail date with its zone. None when it states no time a machine can read."""
+    """The moment a mail states, on the clock of the org. None when it states no full date."""
     try:
-        return parsedate_to_datetime(value.strip())
-    except Exception:
+        at = dateparser.parse(value, languages=["nl", "en"], settings=DATE_RULES)
+        return clock.local(at) if at else None
+    except OverflowError:  # the last day of year 9999 in another zone; the mail must still file
         return None
-
-
-def _day(value: str) -> str:
-    """The date a wrapper states, as JJJJ-MM-DD by the clock of the org. Empty when unreadable."""
-    if at := moment(value):
-        return clock.local(at).date().isoformat()
-    if iso := re.search(r"\b\d{4}-\d{2}-\d{2}\b", value):
-        return iso.group(0)
-    month, year = MONTH.search(value), re.search(r"\b\d{4}\b", value)
-    day = re.search(r"\b\d{1,2}\b", value)
-    if not (month and year and day):
-        return ""
-    try:
-        return date(int(year[0]), MONTHS[month[1].lower()], int(day[0])).isoformat()
-    except ValueError:
-        return ""

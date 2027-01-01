@@ -31,6 +31,7 @@ dependencies = [
     "openai>=2.54.0",
     "pyzipper>=0.4.0",
     "tzdata>=2026.4",
+    "dateparser>=1.5.1",
 ]
 
 [project.scripts]
@@ -58,6 +59,7 @@ dev = [
     "ruff>=0.4",
     "types-pyyaml>=6.0.12.20260518",
     "types-markdown>=3.7",
+    "types-dateparser>=1.5.0.20261223",
 ]
 
 [tool.mypy]
