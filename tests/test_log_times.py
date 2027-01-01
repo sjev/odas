@@ -152,13 +152,9 @@ def test_a_new_entry_is_not_marked_as_changed(client: TestClient) -> None:
 
 def test_a_line_the_app_adds_to_an_entry_is_no_change_by_a_person(client: TestClient) -> None:
     """The intake adds whether the confirmation went; nobody edited the entry."""
-    name = add_entry(
-        _folder(),
-        "IN",
-        "indiening",
-        "Formulier.",
-    ).stem
-    log_write.append_line_unaudited(_folder(), name, "Bevestiging verstuurd.")
+    add_entry(_folder(), "IN", "indiening", "Formulier.")
+    entry = zaak.load(_folder()).log_entries[0]
+    log_write.append_line(_folder(), entry, "Bevestiging verstuurd.", by="systeem")
 
     assert ">bewerkt<" not in client.get(BASE).text
 

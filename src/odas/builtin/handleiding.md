@@ -136,7 +136,7 @@ Met **.eml** kun je een ontvangen of verstuurd bericht inclusief kopregels bekij
 
 Een openbaar formulier maakt automatisch een zaak aan. Het formulier staat op de startpagina van de site en op `/indienen`. De zakenlijst staat op `/zaken`. Bijlagen komen als één logboek-item binnen. De indiener krijgt een bevestiging met een **inzienlink**.
 
-Is de bevestiging niet verstuurd, dan toont het scherm na indienen een algemene melding. De indiener ziet daar ook het kenmerk en de inzienlink. De oorzaak staat alleen in het logboek-item **indiening**.
+Is de bevestiging niet verstuurd, dan toont het scherm na indienen een algemene melding. De indiener ziet daar ook het kenmerk en de inzienlink. De oorzaak staat in het logboek-item **indiening** en in het **Audit log** van de zaak.
 
 Het logboek-item **indiening** toont of de bevestiging is verstuurd, en zo niet, waarom. Je kunt de link dan zelf versturen.
 

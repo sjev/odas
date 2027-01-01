@@ -18,7 +18,7 @@ from odas.config import FlagField, declared_key
 from odas.zaken import audit, documents, schema, zaak
 from odas.zaken.index_write import parse_raw, set_flag
 from odas.zaken.naming import _parse_date, _safe_filename, next_letter, slugify
-from odas.zaken.zaak import Direction
+from odas.zaken.zaak import Direction, LogEntry
 
 log = logging.getLogger(__name__)
 _naming = threading.Lock()  # one process, many worker threads
@@ -208,16 +208,19 @@ def change_entry(folder: Path, change: LogChange, by: str, audit_line: str = "")
     )
 
 
-def append_line_unaudited(folder: Path, name: str, line: str) -> None:
-    """Add a line of the app itself below the text of an entry. It leaves no audit line.
+def append_line(folder: Path, entry: LogEntry, line: str, by: str) -> None:
+    """Add a sentence of the app itself below the text of an entry.
 
-    It sets no `gewijzigd` either: that stamp says a person changed the words.
+    The audit line is the same sentence, without its capital and its full stop.
+    It sets no `gewijzigd` on the entry: that stamp says a person changed the words.
+    No check of the fields: the line must also land on an entry with a fault.
     """
-    index = _entry_index_path(folder, name)
+    index = _entry_index_path(folder, entry.name)
     if index is None:
-        raise FileNotFoundError(name)
+        raise FileNotFoundError(entry.name)
     raw = index.read_text(encoding="utf8").rstrip()
-    textfile.write_text(index, _checked(f"{raw}\n\n{line}\n"))
+    textfile.write_text(index, f"{raw}\n\n{line}\n")
+    audit.add_audit_line(folder, line[:1].lower() + line[1:].removesuffix("."), by)
 
 
 def _text_of(change: LogChange) -> str:

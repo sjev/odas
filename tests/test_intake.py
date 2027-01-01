@@ -498,3 +498,32 @@ def test_the_upload_block_asks_for_the_decision_and_the_own_documents(client: Te
     assert "Besluit en uw documenten" in form
     assert "uw zienswijze, bezwaar, beroep" in form
     assert "max 150 MB per bestand" in form
+
+
+def test_a_sent_confirmation_is_in_the_trail_when_the_entry_lacks_a_required_field(
+    client: TestClient, tmp_path: Path
+) -> None:
+    """The form cannot fill a log field of the team, and the mail is already gone."""
+    outbox = use_outbox(tmp_path)
+    config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
+    config["fields"]["log"]["kenmerk"] = {"type": "str", "required": True}
+    write_config(tmp_path, config)
+
+    r = client.post(
+        "/indienen",
+        data={
+            "titel": "Kapvergunning boom",
+            "omschrijving": "Zorgen over een vergunning.",
+            "contact_naam": "A. de Vries",
+            "contact_email": "a@example.org",
+            "mail_toestemming": "nee",
+        },
+    )
+
+    assert r.status_code == 200
+    assert len(eml_files(outbox)) == 1
+    folder = zaak.find(re.search(r"zk-\d{5}", r.text).group())  # type: ignore[union-attr]
+    assert folder is not None
+    z = zaak.load(folder)
+    assert z.log_entries[0].body.endswith("Bevestiging verstuurd naar a@example.org.")
+    assert z.history.endswith("[systeem] bevestiging verstuurd naar a@example.org")

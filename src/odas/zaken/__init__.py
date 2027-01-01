@@ -24,7 +24,7 @@ from odas.zaken.index_write import parse_raw, set_field, set_flag, update_fields
 from odas.zaken.log_write import (
     LogChange,
     LogDraft,
-    append_line_unaudited,
+    append_line,
     change_entry,
     file_entry,
     read_log_entry_raw,
@@ -71,7 +71,7 @@ __all__ = [
     "LogEntry",
     "Zaak",
     "add_audit_line",
-    "append_line_unaudited",
+    "append_line",
     "by_entry",
     "change_entry",
     "check_all",

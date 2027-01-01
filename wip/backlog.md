@@ -30,9 +30,6 @@
   A send from such an address mails first and then gives a 404, so the mail is not in the log.
   Cause: `find_entry` in `src/odas/zaken/zaak.py` removes the suffix; `entry_path` in `src/odas/zaken/log_write.py` does not.
   Fix: pass the `LogEntry` to the writers, or answer 404 everywhere. The app itself makes no such address.
-- The note that an intake confirmation did not leave changes the indiening without an audit line (invariant 5).
-  Cause: `_note` in `src/odas/web/public/routes_intake.py` calls `zaken.append_line_unaudited`.
-  Fix: an audited `zaken.append_line`, which can also replace the separate line for a confirmation that left.
 - The entry editor loses a typed direction when it refuses a save. It shows the direction on disk again.
   Cause: `page_context` in `src/odas/web/log/log_edit.py`.
 - `zaken.write_index` leaves no audit line, and its name does not say so. Only the demo data uses it outside `zaken`.

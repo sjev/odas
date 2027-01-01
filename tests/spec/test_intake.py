@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
+from odas.mail import MailError
 from spec.harness import Sandbox, page
 
 EXAMPLE_PDF = "zaken/zk-00001-mestverwerking-grubbenvorst/log/2026-02-10-A-IN-hulpvraag/ecologisch-onderzoek.pdf"
@@ -67,6 +70,59 @@ def test_the_public_form_creates_a_case_files_the_documents_and_mails_a_token_li
         f"{folder}/log/{entry.name}/index.md": "created",
         f"{folder}/log/{entry.name}/besluit.pdf": "created",
         f"{folder}/log/{entry.name}/besluit.pdf.tekst.md": "created",
+    }
+
+
+def _refuse(*args: object) -> None:
+    raise MailError("relay.example.nl nam het bericht niet aan.")
+
+
+def test_a_confirmation_that_did_not_leave_is_noted_on_the_entry_and_in_the_trail(
+    sandbox: Sandbox, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # given: the help desk, and a mail relay that refuses each message
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+    monkeypatch.setattr("odas.mail.mail_transport._to_folder", _refuse)
+    answers = {
+        "titel": "Kap van de eikenlaan",
+        "body": "De gemeente wil 40 eiken kappen.",
+        "velden": {
+            "contact_naam": "Bram de Vries",
+            "contact_email": "bram@example.org",
+            "mail_toestemming": "nee",
+        },
+    }
+
+    # when: a visitor submits the form
+    r = sandbox.visitor().post(
+        "/indienen", data={"zaak": json.dumps(answers), "website": "", "bedenktijd": "40"}
+    )
+
+    # then: the case stands, and the team reads the reason; the visitor reads only that no mail left
+    assert r.status_code == 200, r.text
+    done = r.json()
+    assert done["melding"].startswith("Er ging geen bevestiging per e-mail uit.")
+    assert "relay.example.nl" not in done["melding"]
+    assert sandbox.sent == []
+
+    ref = done["ref"]
+    [entry] = sandbox.zaak(ref).log_entries
+    reason = "relay.example.nl nam het bericht niet aan"
+    assert entry.body.endswith(f"Bevestiging niet verstuurd naar bram@example.org: {reason}.")
+    assert entry.edited == ""  # no person changed the words
+
+    assert sandbox.new_audit(ref) == [
+        ("indiener", "zaak aangemaakt"),
+        ("indiener", "Opvolgen gewijzigd: — → 2026-08-02"),
+        ("systeem", f"bevestiging niet verstuurd naar bram@example.org: {reason}"),
+    ]
+
+    folder = f"zaken/{ref}-kap-van-de-eikenlaan"
+    assert sandbox.changed_files() == {
+        f"{folder}/index.md": "created",
+        f"{folder}/audit.log": "created",
+        f"{folder}/.access-token": "created",
+        f"{folder}/log/{entry.name}.md": "created",
     }
 
 

@@ -29,12 +29,7 @@ One commit for each step, and for each package in step 6. A fix comes with a tes
 
 1. Done: a login never leads to another site.
 2. Done: a subject with `---` does not break a case.
-3. **A note about the intake confirmation leaves an audit line.** `_note` in `src/odas/web/public/routes_intake.py` leaves none
-   when the mail did not leave.
-   - Replace `zaken.append_line_unaudited` with an audited `zaken.append_line`. It also replaces the separate
-     `zaken.add_audit_line` for a mail that left, so each outcome gives one line.
-   - Keep the line for a mail that left: `tests/spec/test_intake.py` asserts it. Add a spec for a mail that did not leave.
-   - It sets no `gewijzigd` on the entry: that stamp says a person changed the words.
+3. Done: a note about the intake confirmation leaves an audit line.
 4. **An entry address that ends in `.md` works**, for the edit form, a save, a send and a delete.
    - Pass the `LogEntry`, not its name: `zaken.trash_entry(folder, entry, by)` and `LogChange(entry=...)`.
      Each then needs one lookup. `_kept_files` in `log_send.py` needs none.

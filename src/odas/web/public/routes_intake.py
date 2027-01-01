@@ -148,14 +148,13 @@ async def _confirm(new_zaak: zaken.Zaak, to: str, inzien_url: str) -> bool:
         _note(folder, f"Bevestiging niet verstuurd naar {to}: {e}")
         return False
     if msg is not None:
-        # The audit line too, not a UIT entry: a message the app sends by itself
-        # must not look like the team's answer to the indiener.
-        zaken.add_audit_line(folder, f"bevestiging verstuurd naar {to}", by="systeem")
+        # Not a UIT entry: a message the app sends by itself must not look like
+        # the team's answer to the indiener.
         _note(folder, f"Bevestiging verstuurd naar {to}.")
     return True
 
 
 def _note(folder: Path, line: str) -> None:
-    """Append one line to the body of the indiening, the zaak's first entry."""
-    name = zaken.load(folder).log_entries[0].name
-    zaken.append_line_unaudited(folder, name, line)
+    """Add a line to the indiening, the first entry of the zaak."""
+    indiening = zaken.load(folder).log_entries[0]
+    zaken.append_line(folder, indiening, line, by="systeem")
