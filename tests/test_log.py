@@ -1060,16 +1060,8 @@ def test_a_send_from_the_editor_that_fails_changes_nothing(
     assert entry.attachments == []
 
 
-@pytest.mark.parametrize(
-    ("typed", "refusal"),
-    [
-        ({"onderwerp": "Uw hulpvraag"}, "Veld &#39;kenmerk&#39; is verplicht."),
-        ({"onderwerp": "Uw\x07 hulpvraag", "kenmerk": "K-1"}, "Ongeldige frontmatter"),
-    ],
-    ids=["a required field is empty", "the file cannot hold the subject"],
-)
 def test_the_editor_refuses_a_bad_field_before_the_mail_leaves(
-    client: TestClient, tmp_path: Path, typed: dict[str, str], refusal: str
+    client: TestClient, tmp_path: Path
 ) -> None:
     """A mail that left cannot be refused any more, and the person could send it twice."""
     outbox = use_outbox(tmp_path)
@@ -1080,11 +1072,16 @@ def test_the_editor_refuses_a_bad_field_before_the_mail_leaves(
 
     r = client.post(
         f"{BASE}/log/{name}/bewerken",
-        data={"body": "x.", "aan": "b@example.org", "action": "send", **typed},
+        data={
+            "onderwerp": "Uw hulpvraag",
+            "body": "x.",
+            "aan": "b@example.org",
+            "action": "send",
+        },
     )
 
     assert r.status_code == 422
-    assert refusal in r.text
+    assert "Veld &#39;kenmerk&#39; is verplicht." in r.text
     assert eml_files(outbox) == []
     assert zaak.load(_folder()).log_entries[-1].body == "We kijken ernaar."  # nothing was written
 

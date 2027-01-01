@@ -16,7 +16,7 @@ from pathlib import Path
 from odas import clock, config, textfile
 from odas.fields import FlagField, declared_key
 from odas.zaken import audit, documents, schema, zaak
-from odas.zaken.index_write import parse_raw, set_flag
+from odas.zaken.index_write import set_flag
 from odas.zaken.naming import _parse_date, _safe_filename, next_letter, slugify
 from odas.zaken.zaak import Direction, LogEntry
 
@@ -59,7 +59,7 @@ class LogChange:
 
     def check(self) -> None:
         """Raise `ValueError` (Dutch) on a bad field."""
-        _text_of(self)
+        schema.validate(self.fields, config.log_fields())
 
 
 def _letters_on(log_dir: Path, name_date: str) -> set[str]:
@@ -143,6 +143,15 @@ def file_entry(folder: Path, draft: LogDraft, by: str, act: str = "") -> Path:
     Raises `ValueError` (Dutch) on a bad day or field, before anything is written.
     """
     draft.check()
+    return file_entry_unchecked(folder, draft, by, act)
+
+
+def file_entry_unchecked(folder: Path, draft: LogDraft, by: str, act: str = "") -> Path:
+    """File an entry as `file_entry` does, without a check of its fields.
+
+    For a writer that cannot fill the fields of the organisation, such as a visitor: what
+    they sent must land, and the team completes the entry.
+    """
     path = file_entry_unaudited(folder, draft, by)
     subject = draft.fields.get("onderwerp") or path.name.removesuffix(".md")
     act = act or f"log-item aangemaakt ({draft.direction})"
@@ -181,7 +190,8 @@ def change_entry(folder: Path, change: LogChange, by: str, act: str = "") -> Non
     Raises `FileNotFoundError`, or `ValueError` (Dutch), before anything is written.
     """
     index = _index_path(folder, change.entry)
-    text = _text_of(change)
+    change.check()
+    text = schema.dump(change.fields, change.body, config.log_fields())
     if change.add:
         index = _promote(index)
     textfile.write_text(index, text)
@@ -204,21 +214,6 @@ def append_line(folder: Path, entry: LogEntry, line: str, by: str) -> None:
     raw = index.read_text(encoding="utf8").rstrip()
     textfile.write_text(index, f"{raw}\n\n{line}\n")
     audit.add_audit_line(folder, line[:1].lower() + line[1:].removesuffix("."), by)
-
-
-def _text_of(change: LogChange) -> str:
-    """The text of the changed entry. Raises `ValueError` (Dutch) on a bad field."""
-    return _checked(schema.dump(change.fields, change.body, config.log_fields()))
-
-
-def _checked(raw_text: str) -> str:
-    """The text as it goes to disk. Raises `ValueError` (Dutch) on what the entry cannot hold.
-
-    It is read back first: a value the file cannot hold must be refused, not stored.
-    """
-    fm, body = parse_raw(raw_text)
-    schema.validate(fm, config.log_fields())
-    return schema.dump(fm, body, config.log_fields())
 
 
 def _change_files(entry_dir: Path, change: LogChange) -> None:

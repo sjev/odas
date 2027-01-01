@@ -64,7 +64,9 @@ async def reply_submit(
         files=docs,
     )
     # Reading the PDFs takes seconds; the loop serves everyone.
-    await run_in_threadpool(zaken.file_entry, folder, draft, naam, act="reactie ontvangen")
+    await run_in_threadpool(
+        zaken.file_entry_unchecked, folder, draft, naam, act="reactie ontvangen"
+    )
     return RedirectResponse(f"/inzien-{token}?sent=1#success-banner", status_code=303)
 
 

@@ -37,6 +37,26 @@ def test_editing_the_summary_and_a_field_writes_the_case_and_one_audit_line(
     }
 
 
+def test_the_case_editor_refuses_a_deadline_on_a_day_that_does_not_exist(
+    sandbox: Sandbox,
+) -> None:
+    # given: a new case
+    sandbox.datadir("veenwacht", now="2026-08-01 09:00")
+    ref = "zk-48595"
+    shown = dict(sandbox.zaak(ref).frontmatter)  # what the editor fills in
+
+    # when: a team member types 30 February as the deadline, then saves
+    form = {**shown, "termijn_datum": "2026-02-30", "body": "Woo-verzoek ingediend op 25 juli."}
+    r = sandbox.client.post(f"/zaken/{ref}/bewerken", data=form, follow_redirects=False)
+
+    # then: the editor comes back with the typed day, and the case stays as it was
+    assert r.status_code == 422
+    assert 'name="termijn_datum" value="2026-02-30"' in r.text
+
+    assert sandbox.new_audit(ref) == []
+    assert sandbox.changed_files() == {}
+
+
 @pytest.mark.xfail(strict=True, reason="B2")
 def test_the_case_list_shows_the_days_left_until_the_deadline(sandbox: Sandbox) -> None:
     # given: a case whose deadline is 2026-08-28

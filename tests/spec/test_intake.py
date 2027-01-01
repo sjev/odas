@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 
 import pytest
+import yaml
+from conftest import write_config
 
 from odas.mail import MailError
 from spec.harness import Sandbox, page
@@ -159,6 +161,42 @@ def test_a_reaction_through_the_token_link_lands_as_in_and_flags_the_case(sandbo
         ("Bram de Vries", "reactie ontvangen: Aanvulling"),
     ]
     assert sandbox.changed_files() == {
+        f"{folder}/index.md": "changed",
+        f"{folder}/audit.log": "changed",
+        f"{folder}/log/{entry.name}.md": "created",
+    }
+
+
+def test_a_reaction_is_filed_when_the_log_requires_a_field_that_the_visitor_does_not_see(
+    sandbox: Sandbox,
+) -> None:
+    # given: a data dir whose log entries require a field of the organisation itself
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+    config = yaml.safe_load((sandbox.root / ".app" / "config.yaml").read_text(encoding="utf8"))
+    config["fields"]["log"]["kenmerk"] = {"type": "str", "required": True}
+    write_config(sandbox.root, config)
+    ref = "zk-48595"
+    folder = "zaken/zk-48595-woo-schutterij"
+
+    # when: the indiener reacts
+    r = sandbox.visitor().post(
+        f"/inzien-{sandbox.zaak(ref).token}",
+        data={"naam": "Bram de Vries", "onderwerp": "Aanvulling", "bericht": "Zie het besluit."},
+        follow_redirects=False,
+    )
+
+    # then: the case holds the reaction, and the team can fill the field later
+    assert r.status_code == 303
+    [entry] = sandbox.zaak(ref).log_entries
+    assert entry.name == "2026-08-01-A-IN-aanvulling"
+    assert entry.frontmatter["kenmerk"] == ""
+
+    assert sandbox.new_audit(ref) == [
+        ("Bram de Vries", "Opvolgen gewijzigd: — → 2026-08-02"),
+        ("Bram de Vries", "reactie ontvangen: Aanvulling"),
+    ]
+    assert sandbox.changed_files() == {
+        ".app/config.yaml": "changed",
         f"{folder}/index.md": "changed",
         f"{folder}/audit.log": "changed",
         f"{folder}/log/{entry.name}.md": "created",

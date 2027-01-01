@@ -71,5 +71,5 @@ def create_log_entry(ref: str, payload: LogEntryIn) -> dict[str, str]:
         body=payload.body,
         files=attachments,
     )
-    entry = zaken.file_entry(folder, draft, by="api")
+    entry = zaken.file_entry_unchecked(folder, draft, by="api")
     return {"entry": entry.name}

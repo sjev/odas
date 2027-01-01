@@ -266,12 +266,33 @@ def test_saving_an_unknown_status_through_the_writer_is_refused(client: TestClie
         "  ingesprongen  ",  # leading and trailing space would be eaten
         "{niet} [echt]",  # flow-style openers
         "Kap # 12",  # a hash would start a comment
+        "=",  # a YAML tag without a value
+        "<<",  # a merge key
+        "2026-02-30",  # a date that does not exist
+        "no",  # a boolean
+        "1.10",  # a number that loses its zero
+        "010",  # an octal number
+        "null",  # an empty value
+        "bel\x07 del\x7f nel\x85 ls\u2028 \U0001f333",  # not every one may stand raw in YAML
+        "regel\reinde",  # a line break of its own
     ],
 )
 def test_a_titel_that_looks_like_yaml_survives_a_round_trip(titel: str) -> None:
     """Quoting is what keeps a jurist's own words from re-parsing as structure."""
     text = schema.dump({"id": "zk-1", "titel": titel}, "Body.", type_fields("procedure"))
     assert textfile.parse(text)[0]["titel"] == titel.strip()
+
+
+def test_a_multi_field_keeps_an_item_that_looks_like_yaml() -> None:
+    text = schema.dump({"id": "ds-1", "zaken": "no, a: b, 010"}, "", type_fields("dossier"))
+    assert textfile.parse(text)[0]["zaken"] == "no, a: b, 010"
+
+
+@pytest.mark.parametrize("value", ["2026-09-01", "12", "Kap van de linde", "Café 🌳"])
+def test_a_value_that_reads_back_as_the_same_text_stays_bare(value: str) -> None:
+    """A person reads and searches the file, so quotes stand only where YAML needs them."""
+    text = schema.dump({"id": "zk-1", "titel": value}, "", type_fields("procedure"))
+    assert f"titel: {value}" in text
 
 
 def test_a_yaml_date_and_a_null_read_back_as_text(client: TestClient) -> None:

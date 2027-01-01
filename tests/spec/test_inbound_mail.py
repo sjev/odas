@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from email import message_from_string
 from email.message import EmailMessage
+from email.policy import default
 
 import pytest
 from conftest import TEAMLID
@@ -157,4 +159,38 @@ def test_the_case_address_in_bcc_files_uit_and_in_cc_files_log(sandbox: Sandbox)
         f"{FOLDER}/log/{uit}/bericht.eml": "created",
         f"{FOLDER}/log/{log}/index.md": "created",
         f"{FOLDER}/log/{log}/bericht.eml": "created",
+    }
+
+
+@pytest.mark.parametrize("subject", ["=", "2026-02-30", "=?utf-8?q?a=07b?="])
+def test_a_message_is_filed_whatever_its_subject_and_the_case_stays_readable(
+    sandbox: Sandbox, subject: str
+) -> None:
+    # given: a case
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+
+    # when: a message arrives with a subject that means something else in YAML
+    raw = (
+        f"From: b@example.org\r\nTo: {ADDRESS}\r\nSubject: {subject}\r\n"
+        "Date: Sat, 01 Aug 2026 09:30:00 +0200\r\nMessage-ID: <1@example.org>\r\n\r\nHallo.\r\n"
+    )
+    message = message_from_string(raw, _class=EmailMessage, policy=default)
+    typed = message["Subject"]
+    assert sandbox.receive(message, ADDRESS) == f"250 2.0.0 Vastgelegd op {REF}"
+
+    # then: the entry holds that exact text, and the case page opens
+    [entry] = sandbox.zaak(REF).log_entries
+    assert entry.frontmatter["onderwerp"] == typed
+    assert sandbox.client.get(f"/zaken/{REF}").status_code == 200
+
+    assert sandbox.new_audit(REF) == [
+        ("b@example.org", "Opvolgen gewijzigd: — → 2026-08-02"),
+        ("b@example.org", f"e-mail vastgelegd (IN): {typed}"),
+    ]
+
+    assert sandbox.changed_files() == {
+        f"{FOLDER}/index.md": "changed",
+        f"{FOLDER}/audit.log": "changed",
+        f"{FOLDER}/log/{entry.name}/index.md": "created",
+        f"{FOLDER}/log/{entry.name}/bericht.eml": "created",
     }

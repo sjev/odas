@@ -27,6 +27,7 @@ from odas.zaken.log_write import (
     append_line,
     change_entry,
     file_entry,
+    file_entry_unchecked,
 )
 from odas.zaken.naming import looks_like_ref
 from odas.zaken.schema import (
@@ -82,6 +83,7 @@ __all__ = [
     "dump",
     "extract_one_safe",
     "file_entry",
+    "file_entry_unchecked",
     "files_of",
     "find",
     "find_by_token",

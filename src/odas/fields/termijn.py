@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 
 from odas.fields.base import Field
+
+JJJJ_MM_DD = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
 class TermijnField(Field):
@@ -39,8 +42,12 @@ class TermijnField(Field):
         return (1, days) if days < 0 else (0, days)
 
     def check(self, key: str, fm: dict[str, str]) -> None:
-        if self.required and not self.due(fm):
+        due = self.due(fm)
+        if self.required and not due:
             raise ValueError("Veld 'termijn_datum' is verplicht.")
+        # Other text passes, such as `20 maart 2026`: a case that holds it must stay editable.
+        if JJJJ_MM_DD.fullmatch(due) and self.days_remaining(fm) is None:
+            raise ValueError(f"Ongeldige datum voor 'termijn_datum': {due}. Gebruik JJJJ-MM-DD.")
 
     def comment(self, key: str) -> str:
         return "bv. bezwaar" if key == "termijn_soort" else "JJJJ-MM-DD"

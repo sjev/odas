@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import json
 
+import yaml
+
+from odas import textfile
 from odas.fields import Field
 
 __all__ = [
@@ -24,11 +27,27 @@ def _needs_quote(value: str) -> bool:
         return False
     if value != value.strip() or any(c in value for c in "#:\n"):
         return True
-    return value[0] in "!&*?|>%@`\"'[]{},-"
+    return value[0] in "!&*?|>%@`\"'[]{},-" or not _reads_back(value, value)
+
+
+def _reads_back(written: str, value: str) -> bool:
+    """Whether YAML reads `written` as the text `value`. A bare `no` is a boolean to YAML."""
+    try:
+        return textfile.parse(f"---\nkey: {written}\n---\n")[0] == {"key": value}
+    except (yaml.YAMLError, ValueError):  # a date that does not exist is a `ValueError`
+        return False
 
 
 def _dump_value(value: str) -> str:
-    return json.dumps(value, ensure_ascii=False) if _needs_quote(value) else value
+    """The value as it stands in the file: bare when that is safe, else in quotes."""
+    if not _needs_quote(value):
+        return value
+    quoted = json.dumps(value, ensure_ascii=False)
+    if _reads_back(quoted, value):
+        return quoted
+    # JSON leaves a few characters raw that YAML refuses, such as `\x7f`.
+    escaped: str = yaml.safe_dump(value, allow_unicode=True, default_style='"', width=float("inf"))
+    return escaped.rstrip("\n")
 
 
 def _dump_field(key: str, f: Field, value: str) -> list[str]:
@@ -37,7 +56,9 @@ def _dump_field(key: str, f: Field, value: str) -> list[str]:
         line = f"{key}:"
         if comment:
             line = f"{line.ljust(24)} # {comment}"
-        items = [f"  - {item}" for item in (s.strip() for s in value.split(",")) if item]
+        items = [
+            f"  - {_dump_value(item)}" for item in (s.strip() for s in value.split(",")) if item
+        ]
         return [line, *items]
     line = f"{key}: {_dump_value(value)}".rstrip()
     if comment:
