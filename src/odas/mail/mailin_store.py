@@ -118,15 +118,16 @@ def _heading(fwd: mailin_forward.Forward) -> str:
     return "\n".join(["Doorgestuurd bericht:"] + [f"{k}: {v}" for k, v in lines.items() if v])
 
 
-def file_message(folder: Path, direction: zaken.Direction, raw: bytes) -> Path | None:
-    """Write one received message as a log entry. None when it is already there.
+def _draft_of(
+    folder: Path, direction: zaken.Direction, msg: EmailMessage, raw: bytes
+) -> zaken.LogDraft:
+    """What the entry of a received message will hold.
 
     A forward from us is filed as the letter it carries: the wrapper gives the
     entry its correspondents, its day and its subject. A forward from anyone else
     keeps its own headers, so an answer goes back to that person. Either way the
     letter stands whole under the note.
     """
-    msg = parse(raw)
     sender = sender_of(msg)
     values = {
         "onderwerp": (msg["Subject"] or "").strip(),
@@ -161,13 +162,7 @@ def file_message(folder: Path, direction: zaken.Direction, raw: bytes) -> Path |
         own, _ = quotes.strip_quote(own)
     body = f"{own}\n\n{letter}".strip()
 
-    if already_filed(folder, values["message_id"]):
-        log.info(f"Message already filed: ref={folder.name!r} message_id={values['message_id']!r}")
-        # The copy did arrive, so the zaak says so even though it gains no entry.
-        zaken.write(folder, f"e-mail al eerder ontvangen: {values['onderwerp']}", by=sender)
-        return None
-
-    draft = zaken.LogDraft(
+    return zaken.LogDraft(
         direction=direction,
         day=datum or _day(at),
         fields=zaken.declared(values, config.log_fields()),
@@ -175,6 +170,20 @@ def file_message(folder: Path, direction: zaken.Direction, raw: bytes) -> Path |
         files=files,
         at=at,
     )
+
+
+def file_message(folder: Path, direction: zaken.Direction, raw: bytes) -> Path | None:
+    """Write one received message as a log entry. None when it is already there."""
+    msg = parse(raw)
+    sender = sender_of(msg)
+    draft = _draft_of(folder, direction, msg, raw)
+    message_id = draft.fields.get("message_id", "")
+    if already_filed(folder, message_id):
+        log.info(f"Message already filed: ref={folder.name!r} message_id={message_id!r}")
+        # The copy did arrive, so the zaak says so even though it gains no entry.
+        subject = draft.fields.get("onderwerp", "")
+        zaken.write(folder, f"e-mail al eerder ontvangen: {subject}", by=sender)
+        return None
     # The forwarder is the one who delivered it, so the trail names them, not the
     # correspondent the entry now carries.
     by = sender or "e-mail"
