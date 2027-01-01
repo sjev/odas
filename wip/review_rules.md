@@ -29,7 +29,7 @@ The owner gave no numbers. These are proposals, so that an agent can measure.
 
 | Measure | Limit |
 |---|---|
-| Lines in a function | 40 |
+| Lines in a function | 40; a route that handles a form may have about 50 |
 | Parameters | 4; a route or a CLI verb may have one for each input field |
 | Levels of `if`, `for`, `try` in a function | 2 |
 
