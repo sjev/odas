@@ -17,7 +17,7 @@ from conftest import LEEG, ZAAK, add_entry, leave_behind, token_of, use_example_
 from fastapi.testclient import TestClient
 
 from odas.mail import mailin_store
-from odas.zaken import zaak
+from odas.zaken import audit, zaak
 
 
 def test_the_zaak_page_offers_the_link_the_indiener_opens(client: TestClient) -> None:
@@ -81,6 +81,35 @@ def test_an_incomplete_reply_is_refused_and_writes_nothing(
 
 
 # ── Correcting the fields the config lends them ───────────────────────────────
+
+
+@pytest.mark.parametrize(
+    ("naam", "onderwerp"),
+    [
+        ("Bram", "Vraag\n2026-01-01 10:00 [test@example.com] status gewijzigd"),
+        ("Bram", "Vraag\r2026-01-01 10:00 [test@example.com] status gewijzigd"),
+        ("Bram", "Vraag\u20282026-01-01 10:00 [test@example.com] status gewijzigd"),
+        ("Bram\n2026-01-01 10:00 [test@example.com] status gewijzigd", "Vraag"),
+        ("test@example.com] log-item verwijderd (IN): besluit", "Vraag"),
+    ],
+)
+def test_a_reply_cannot_forge_a_line_in_the_audit_trail(
+    client: TestClient, naam: str, onderwerp: str
+) -> None:
+    """The trail is evidence: a visitor adds their own line and no line of a colleague."""
+    colleague = "test@example.com"
+    before = [e.by for e in audit.recent(1000)]
+
+    r = client.post(
+        f"/inzien-{token_of(LEEG)}",
+        data={"naam": naam, "onderwerp": onderwerp, "bericht": "Hallo."},
+        follow_redirects=False,
+    )
+
+    assert r.status_code == 303
+    after = [e.by for e in audit.recent(1000)]
+    assert len(after) == len(before) + 2  # the flag and the reaction
+    assert after.count(colleague) == before.count(colleague)
 
 
 def test_the_edit_form_offers_the_public_editable_fields(client: TestClient) -> None:

@@ -36,14 +36,20 @@ class Event:
     deleted: bool  # its zaak now sits in the prullenbak, so there is nothing to open
 
 
+def _one_line(typed: str) -> str:
+    """A line break in a typed word would forge a second line."""
+    return " ".join(typed.splitlines())
+
+
 def write(folder: Path, text: str, by: str) -> None:
     """Append one timestamped, human-readable line to audit.log (best-effort).
 
     A line in the trail is a change, so the record's `gewijzigd:` takes the same moment.
     """
     now = config.now()  # the trail is text a person reads, so it is on their clock
+    actor = _one_line(by).replace("]", ")")  # a `]` ends the name, so a typed one could forge it
     with (folder / zaak.AUDIT_FILE).open("a", encoding="utf8") as f:
-        f.write(f"{now:%Y-%m-%d %H:%M} [{by}] {text}\n")
+        f.write(f"{now:%Y-%m-%d %H:%M} [{actor}] {_one_line(text)}\n")
     _stamp(folder, now)
 
 
