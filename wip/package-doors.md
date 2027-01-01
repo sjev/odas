@@ -13,15 +13,28 @@ Copy the form of `backup`, `textfile`, `ai`, `zaken.file_entry`, `zaken.change_e
 
 ## Hand-over (2027-01-01)
 
-The five steps of the first plan are committed on the branch `refactor/package-doors`. They are not pushed or merged.
-`inv ci` is green: 1047 passed, 2 xfailed (B2, B3).
-
-The owner read the report and answered its six questions on 2027-01-01. The steps below are those answers.
-**Start at step 1. Do all steps without the owner.** [review_rules.md](review_rules.md) gives the conditions:
-a separate review agent, who decides what, and when to commit. The behaviour that a step names is approved.
-
+Steps 1 to 6 are done and committed on the branch `refactor/package-doors`. Nothing is pushed or merged.
+**Start at step 7. Do all steps without the owner.** [review_rules.md](review_rules.md) says who decides what.
 A new question does not stop the work. Keep the present behaviour, note the question for the final report, and continue.
 Stop only after 3 failed attempts at the same problem, or when every next step needs the owner.
+
+## Way of working
+
+The owner asked for this on 2027-01-01, because one thread for all steps made the context too large.
+
+| Role | Does | Does not |
+|---|---|---|
+| Architect | Divides a step into tasks, starts the agents, commits, keeps this file up to date. | Write code, read full diffs, or review. |
+| Implementer | Does one task, runs `inv ci`, stages the result. | Commit, or start a next task. |
+| Reviewer | Checks the staged diff of one task. Read-only. | Edit, stage or commit. |
+
+1. The architect gives the implementer one task: the goal, the files, what must not change, and the test.
+2. The implementer answers in at most 200 words: what changed, each difference in behaviour, new faults in old code.
+3. A reviewer gets the task and that answer. It answers in at most 200 words: "no open findings", or each finding with file, line and fix.
+4. The implementer of the task fixes the findings. The reviewer of the task checks the fix.
+5. The architect commits, and starts the next task with a new implementer and a new reviewer.
+
+One task runs at a time: all agents share the working tree.
 
 ## Steps
 
@@ -54,3 +67,25 @@ Each step is done when its callers pass the review rules, `inv ci` is green, its
 - the packages and the export counts, before and after;
 - each difference in behaviour, and each fault that is new in the backlog;
 - the open questions, each with a recommendation.
+
+### Collected from steps 1 to 6
+
+Exports before: `zaken` 57, `config` 49, `textfile` 5. The other packages did not change. After: see the working rules.
+`config` has 28 exports, not 27: `read_config_file` is the door that `migrations` needs. `fields` has 16, not 15: `config` needs `FIELD_TYPES`.
+`SoortField` stays in `config`, because it asks which types the data dir declares.
+
+Differences in behaviour that no step names:
+- Frontmatter must end with a line that is only `---`. A hand-made file that ends it with `----` or `--- text` is now unreadable. The app writes no such line.
+- An intake with a required log field gives 200 in place of 500, with the note and the audit line. `append_line` does not check the fields.
+- The reason why a confirmation did not leave is now in the audit log of the case too. The manual says so.
+- An entry folder without `index.md` can be edited and deleted. It gave 404 and 500.
+- When a file and a folder have the same entry name, the editor and the writers use the folder.
+- `clean-log` reads an entry without frontmatter. It stopped with an error.
+- The start banner shows the layout of the config in use, not the layout that the app needs. They differ only with the backlog fault about two containers.
+- The error for an unknown field type lists `soort` last.
+
+New in the backlog: subjects that break a case (control characters, `=`, `<<`, `2026-02-30`), values that YAML changes (`no`, `1.10`),
+a login address outside latin-1, raw text in the editor after a refused save, an old config with two containers.
+
+Open question: the subjects that break a case are serious, and a stranger can send one by mail.
+Recommendation: fix this first after the merge.

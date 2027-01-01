@@ -62,11 +62,12 @@ The commands cover rules 5 to 8. Rules 1 to 4 need reading.
 4. Keep the behaviour. A change in behaviour needs the owner.
 5. After a fix, review the new form again. A fix for one rule often breaks another: the fix for rule 5 broke rules 6 and 8.
 6. Run `inv ci`.
-7. Start the review agent. Fix its findings, run `inv ci` again, and commit.
+7. Hand over to the reviewer. Fix its findings and run `inv ci` again. The architect commits.
 
 ## Review agent
 
-The agent that writes the code does not approve it. Start one separate agent (`general-purpose`), and use it again for each next part.
+The agent that writes the code does not approve it. Each task gets a new reviewer (`general-purpose`).
+`package-doors.md` gives the roles and the order.
 
 - It is read-only. It does not edit, stage or commit.
 - It reads this file, the goal and the rules in `package-doors.md`, `git diff --cached -M`, and each changed caller in full.
