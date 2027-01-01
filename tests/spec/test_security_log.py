@@ -8,7 +8,7 @@ import pytest
 from conftest import GRANTEE, TEAMLID
 from fastapi.testclient import TestClient
 
-from odas import zaken
+from odas import backup as backups
 from odas.access.auth import COOKIE_NAME
 from spec.harness import Sandbox, page
 
@@ -156,7 +156,7 @@ def test_a_backup_that_is_downloaded_or_deleted_is_logged(sandbox: Sandbox) -> N
     # given: a data dir with one back-up
     sandbox.datadir("veenwacht", now="2026-08-01 10:00")
     sandbox.client.post("/admin/backup")
-    [backup] = zaken.list_backups()
+    [backup] = backups.list_all()
 
     # when: a team member downloads it, then deletes it
     sandbox.client.get(f"/admin/backups/{backup.name}", headers=FROM_IP)

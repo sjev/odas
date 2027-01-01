@@ -1,7 +1,6 @@
 """Public API of odas.zaken. Other packages import only these names."""
 
 from odas.zaken.audit import LINE, recent, write
-from odas.zaken.backup import RUNNING, delete, find_backup, list_backups, run, start
 from odas.zaken.documents import (
     NO_TEXT,
     SKIP,
@@ -62,7 +61,6 @@ __all__ = [
     "AUDIT_FILE",
     "LINE",
     "NO_TEXT",
-    "RUNNING",
     "SKIP",
     "TOKEN_FILE",
     "TRASH",
@@ -76,7 +74,6 @@ __all__ = [
     "create_minimal",
     "create_zaak",
     "declared",
-    "delete",
     "digest",
     "documents_of",
     "dump",
@@ -84,11 +81,9 @@ __all__ = [
     "file_entry",
     "files_of",
     "find",
-    "find_backup",
     "find_by_token",
     "frontmatter",
     "list_all",
-    "list_backups",
     "list_folders",
     "list_ids",
     "load",
@@ -102,11 +97,9 @@ __all__ = [
     "read_log_entry_raw",
     "recent",
     "ref_from_folder",
-    "run",
     "scan_log",
     "set_field",
     "set_flag",
-    "start",
     "summary_of",
     "summary_path",
     "terms",

@@ -1,4 +1,4 @@
-"""One encrypted zip of the whole data dir, made on request from the Extra page.
+"""One encrypted zip of the whole data dir, made on request from the Admin page.
 
 The password is random and is kept in a text file beside the zip, so the list
 can show it again after a reload. Earlier backups and the logs are left out:
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import secrets
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -39,21 +40,30 @@ def _skip(path: Path, root: Path) -> bool:
     return len(rel) >= 2 and rel[0] == ".app" and rel[1] in SKIPPED
 
 
-def start() -> bool:
-    """Claim the one backup slot. False while a backup runs."""
-    return RUNNING.acquire(blocking=False)
+def start(run_later: Callable[[Callable[[], None]], None]) -> None:
+    """Give the backup to `run_later`. Do nothing while one runs.
+
+    The slot is claimed here, not in `_run`: the page that loads next
+    must already say that a backup runs.
+    """
+    if RUNNING.acquire(blocking=False):
+        run_later(_run)
 
 
-def run() -> None:
+def running() -> bool:
+    return RUNNING.locked()
+
+
+def _run() -> None:
     """Make a backup in the slot that `start` claimed, and free the slot after."""
     try:
-        create()
+        _create()
     finally:
         RUNNING.release()
 
 
-def create() -> Backup:
-    """Zip the data dir under a fresh password; return what the page shows."""
+def _create() -> None:
+    """Zip the data dir under a fresh password."""
     root = Config().root
     folder = backups_dir()
     folder.mkdir(parents=True, exist_ok=True)
@@ -72,7 +82,6 @@ def create() -> Backup:
                 zf.write(path, str(path.relative_to(root)))
     (folder / f"{stamp}.txt").write_text(password, encoding="utf8")
     part.rename(target)
-    return _read(target)
 
 
 def _read(zip_path: Path) -> Backup:
@@ -85,7 +94,7 @@ def _read(zip_path: Path) -> Backup:
     )
 
 
-def list_backups() -> list[Backup]:
+def list_all() -> list[Backup]:
     """Every backup on disk, newest first."""
     folder = backups_dir()
     if not folder.is_dir():
@@ -93,7 +102,7 @@ def list_backups() -> list[Backup]:
     return [_read(p) for p in sorted(folder.glob("*.zip"), reverse=True)]
 
 
-def find_backup(name: str) -> Path | None:
+def find(name: str) -> Path | None:
     """The zip with this exact name, or None. A name is never a path."""
     if name != Path(name).name or not name.endswith(".zip"):
         return None

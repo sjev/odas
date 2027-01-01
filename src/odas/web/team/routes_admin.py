@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, mail, zaken
+from odas import access, backup, mail, zaken
 from odas.config import Config, get_config
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import require_admin
@@ -53,8 +53,8 @@ async def admin_page(
             "app_log": _tail("app"),
             "mail_log": _tail("mail"),
             "security_log": "\n".join(access.read_security_log().splitlines()[-TAIL_LINES:]),
-            "backups": zaken.list_backups(),
-            "backup_running": zaken.RUNNING.locked(),
+            "backups": backup.list_all(),
+            "backup_running": backup.running(),
         },
     )
 
@@ -122,15 +122,14 @@ async def save_digest_settings(
 @router.post("/admin/backup", tags=["ui"])
 async def make_backup(request: Request, tasks: BackgroundTasks) -> RedirectResponse:
     require_admin(request)
-    if zaken.start():  # a sync task runs in a worker thread, after the redirect is sent
-        tasks.add_task(zaken.run)
+    backup.start(run_later=tasks.add_task)  # in a worker thread, after the redirect
     return RedirectResponse("/admin", status_code=303)
 
 
 @router.get("/admin/backups/{name}", tags=["ui"])
 async def download_backup(request: Request, name: str) -> Response:
     require_admin(request)
-    path = zaken.find_backup(name)
+    path = backup.find(name)
     if path is None:
         raise HTTPException(status_code=404, detail="back-up niet gevonden")
     access.record(request, "backup_downloaded", detail=name)
@@ -140,9 +139,9 @@ async def download_backup(request: Request, name: str) -> Response:
 @router.post("/admin/backups/{name}/verwijderen", tags=["ui"])
 async def delete_backup(request: Request, name: str) -> RedirectResponse:
     require_admin(request)
-    path = zaken.find_backup(name)
+    path = backup.find(name)
     if path is None:
         raise HTTPException(status_code=404, detail="back-up niet gevonden")
-    zaken.delete(path)
+    backup.delete(path)
     access.record(request, "backup_deleted", detail=name)
     return RedirectResponse("/admin", status_code=303)
