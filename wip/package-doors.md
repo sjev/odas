@@ -13,10 +13,10 @@ Copy the form of `backup`, `textfile`, `ai`, `wetten` and `zaken.file_entry`.
 
 ## Hand-over (2027-01-01)
 
-Steps 1 to 3 are committed on the branch `refactor/package-doors`. They are not pushed or merged.
-`inv ci` is green: 1027 passed, 2 xfailed (B2, B3).
+Steps 1 to 4 are committed on the branch `refactor/package-doors`. They are not pushed or merged.
+`inv ci` is green: 1047 passed, 2 xfailed (B2, B3).
 
-**Start at step 4. Do steps 4 and 5 without the owner.** The owner approved this on 2027-01-01.
+**Start at step 5. Do it without the owner.** The owner approved this on 2027-01-01.
 [review_rules.md](review_rules.md) gives the conditions: a separate review agent, who decides what, and when to commit.
 
 A question for the owner does not stop the work. Keep the present behaviour, note the question for the final report, and continue.
@@ -32,7 +32,7 @@ Stop only after 3 failed attempts at the same problem, or when every next step n
    3. **Done.** Change writes its own audit line: `zaken.change_entry`. The edit has the form of `log_create`.
    4. **Done.** `log_send.py` holds the send, `log_edit.py` the entry editor.
    5. **Done.** `zaken.write` is now `zaken.add_audit_line`, for events that change no entry.
-4. **Close `access`.** First write the callback test from `backlog.md`. Then login becomes two calls: start and finish.
+4. **Done.** `access` is closed. `tests/test_login.py` covers the callback. Login is two calls: `access.start_login` and `access.finish_login`.
 5. **`config`: write a proposal only.** It holds settings, field kinds, migrations and the clock. Propose a split in the final report. The owner decides.
 
 Each step is done when its callers pass the review rules, `inv ci` is green, and this file is up to date.

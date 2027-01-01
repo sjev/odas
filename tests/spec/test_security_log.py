@@ -43,10 +43,10 @@ def fake_pocket_id(monkeypatch: pytest.MonkeyPatch, email: str) -> None:
     def claims(*args: object) -> dict[str, str]:
         return {"email": email}
 
-    monkeypatch.setattr("odas.web.core.routes_auth.get_oidc_config", endpoints)
-    monkeypatch.setattr("odas.web.core.routes_auth.exchange_code", tokens)
-    monkeypatch.setattr("odas.web.core.routes_auth.get_jwks", keys)
-    monkeypatch.setattr("odas.web.core.routes_auth.verify_id_token", claims)
+    monkeypatch.setattr("odas.access.oidc.get_oidc_config", endpoints)
+    monkeypatch.setattr("odas.access.oidc.exchange_code", tokens)
+    monkeypatch.setattr("odas.access.oidc.get_jwks", keys)
+    monkeypatch.setattr("odas.access.oidc.verify_id_token", claims)
     monkeypatch.setattr("odas.config.require", lambda name: "secret")
 
 
