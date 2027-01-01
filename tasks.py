@@ -62,11 +62,7 @@ def ci(c):
 
 
 def _load_env() -> None:
-    """Put .env in the environment, the way start_dev.sh does.
-
-    Without this a bare `inv check` falls back to the repo root and reports a
-    missing schema instead of checking the dir the developer configured.
-    """
+    """Put the deploy settings of .env in the environment."""
     path = Path(".env")
     if not path.is_file():
         return
@@ -81,7 +77,6 @@ def _load_env() -> None:
 @task
 def check(c):
     """Validate the zaken database; fail if any zaak has problems."""
-    _load_env()  # only here: pytest picks its own ODAS_DATA_DIR per test.
     c.run("uv run odas check")
 
 

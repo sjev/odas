@@ -1,14 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-# Load config from .env if present. Optional: the default below is enough.
-if [ -f .env ]; then
-    set -a
-    # shellcheck disable=SC1091
-    source .env
-    set +a
-fi
-
+# For other data, name it on the command line: ODAS_DATA_DIR=~/data/my-copy ./start_dev.sh
+# The app writes there, and `odas data push` can send that to a server.
 export ODAS_DATA_DIR="${ODAS_DATA_DIR:-/tmp/odas-dev}"
 
 # Local-dev auth bypass — never set this in production.
