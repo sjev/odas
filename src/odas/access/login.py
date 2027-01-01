@@ -150,10 +150,14 @@ def _end_session_url(request: Request, endpoints: dict[str, Any]) -> str:
 
 def _own_page(next_url: str) -> str:
     """The page to open after a login, and the case list for anything outside this site."""
-    parts = urlsplit(next_url.strip())
+    try:
+        parts = urlsplit(next_url.strip())
+    except ValueError:  # such as `//[`
+        return "/zaken"
     if parts.scheme or parts.netloc:
         return "/zaken"
-    if not parts.path.startswith("/") or "\\" in parts.path:
+    # A browser reads a path that starts with `//` as the name of another site.
+    if not parts.path.startswith("/") or parts.path.startswith("//") or "\\" in parts.path:
         return "/zaken"
     return urlunsplit(("", "", parts.path, parts.query, parts.fragment))
 

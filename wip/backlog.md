@@ -4,9 +4,6 @@
   Without a colon, as in `deel 1 --- deel 2`, the subject is cut and the fields below it land in the text.
   The entry then has no lock, so the same mail can go out twice. A received mail can cause this too:
   the entry is on disk, but it has no audit line, and the next mail to that case probably fails. Cause: `parse` in `src/odas/textfile/textfile.py` splits on `---` anywhere, not on a line of its own.
-- **Security:** a login link can lead to another site. `/login?next=////evil.example.org` opens that site after a real login.
-  Cause: `_own_page` in `src/odas/access/login.py` accepts a path that starts with `//`. Refuse it, and add the case to
-  `test_a_login_never_leads_to_another_site`. Also, `/login?next=//[` gives a 500: `urlsplit` raises there.
 - B2: the days left to a deadline count from the machine date, not the org clock.
   Spec: `tests/spec/test_case_page.py`. Cause: `date.today()` in `src/odas/config/fields/termijn.py:30`.
   The same call fills the default log date in `src/odas/web/zaken/zaak_view.py:158` and `src/odas/web/log/routes_log.py:40`.

@@ -141,7 +141,14 @@ def test_the_login_asks_for_the_groups_and_proves_it_started_this_login(
 
 @pytest.mark.parametrize(
     "elsewhere",
-    ["https://evil.example.org/", "//evil.example.org", "/\\evil.example.org", "zaken"],
+    [
+        "https://evil.example.org/",
+        "//evil.example.org",
+        "////evil.example.org",
+        "/\\evil.example.org",
+        "//[",
+        "zaken",
+    ],
 )
 def test_a_login_never_leads_to_another_site(browser: TestClient, elsewhere: str) -> None:
     asked = _start(browser, next_url=elsewhere)

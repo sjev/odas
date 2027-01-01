@@ -27,9 +27,7 @@ Stop only after 3 failed attempts at the same problem, or when every next step n
 
 One commit for each step, and for each package in step 6. A fix comes with a test that fails on the old code.
 
-1. **Fix: a login never leads to another site.** `_own_page` in `src/odas/access/login.py` accepts `////evil.example.org`.
-   - Refuse a path that starts with `//`. Give the case list for an address that `urlsplit` cannot read, such as `//[`.
-   - Add both to `test_a_login_never_leads_to_another_site` in `tests/test_login.py`.
+1. Done: a login never leads to another site.
 2. **Fix: a subject with `---` does not break a case.** `parse` in `src/odas/textfile/textfile.py` splits on `---` anywhere.
    - The block ends at the first line that is only `---`. The files already on disk then read correctly; they need no migration.
    - `wetten_read.py:134` has the same split. Check if it has the same fault. Do not change the migrations.
