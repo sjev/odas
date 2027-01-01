@@ -55,3 +55,9 @@ Rare, small, or a later wish.
 - **`zaken.write_index` leaves no audit line, and its name does not say so.** Only the demo data uses it outside `zaken`.
   Cause: `src/odas/cli/demo_seed_cases.py:21`. Fix: let the demo use an audited writer, and take the name out of the exports.
 - **A `behandelaar` outside the team gets access through that field.** This needs an address: names in pocket-id are not unique.
+- **A hand edit of `index.md` and a new mail in the same case stop a push.** Each app write sets `gewijzigd:` in that file.
+  Cause: `local_changes` in `src/odas/sync/changes.py` compares whole files. Merge that one field only if this occurs often.
+- **An app write in the seconds between the check and the transfer of a push is replaced.** `.backups/` on the server keeps it.
+  Cause: `push` in `src/odas/sync/push.py` sends with `rsync`, without a lock.
+- **`odas data status` can show a change that nobody made,** when the server writes a file during a pull and again later.
+  Nothing is lost; `pull --force` solves it. Cause: `pull` in `src/odas/sync/pull.py` stores the hash from before the transfer.

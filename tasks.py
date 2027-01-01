@@ -62,7 +62,7 @@ def ci(c):
 
 
 def _load_env() -> None:
-    """Put .env in the environment, the way start_dev.sh and get_data.sh do.
+    """Put .env in the environment, the way start_dev.sh does.
 
     Without this a bare `inv check` falls back to the repo root and reports a
     missing schema instead of checking the dir the developer configured.

@@ -21,7 +21,7 @@ out/
 *.bak
 __pycache__/
 
-# Binaries never change. sync.sh moves them, restic backs them up; git keeps
+# Binaries never change. `odas data` moves them, restic backs them up; git keeps
 # only the text.
 *.[pP][dD][fF]
 *.eml
