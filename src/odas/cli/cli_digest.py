@@ -10,7 +10,7 @@ import logging
 
 import typer
 
-from odas import access, config, mail, notices
+from odas import access, mail, migrations, notices
 from odas.config import setup_logging
 
 log = logging.getLogger(__name__)
@@ -21,7 +21,7 @@ def digest(
 ) -> None:
     """Mail each person their cases with a passed follow-up date. Each run mails everyone."""
     setup_logging("mail")  # nobody watches a cron job: a failed mail has to be on disk
-    config.ensure()
+    migrations.ensure()
     if not notices.site_url():
         typer.echo("Not sent: oidc.redirect_uri is empty, so a mail cannot link to a case.")
         raise typer.Exit(code=1)

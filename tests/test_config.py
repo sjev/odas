@@ -651,7 +651,7 @@ def test_a_key_declared_twice_is_refused_instead_of_silently_replaced(tmp_path: 
     write_config(tmp_path, "mailin:\n  port: 25\nmailin:\n  port: 2525\n")
 
     with pytest.raises(ValueError, match="mailin"):
-        configload.resolve(str(tmp_path))
+        configload.read_config_file(str(tmp_path))
 
 
 def test_a_key_declared_twice_inside_a_section_is_refused_as_well(tmp_path: Path) -> None:
@@ -659,7 +659,7 @@ def test_a_key_declared_twice_inside_a_section_is_refused_as_well(tmp_path: Path
     write_config(tmp_path, "smtp:\n  port: 25\n  port: 587\n")
 
     with pytest.raises(ValueError, match="port"):
-        configload.resolve(str(tmp_path))
+        configload.read_config_file(str(tmp_path))
 
 
 def test_without_odas_data_dir_the_current_directory_is_the_data_dir(

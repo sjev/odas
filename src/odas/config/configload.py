@@ -64,8 +64,9 @@ def config_path(data_dir: str | None = None) -> Path:
     return root / SITE_FILE
 
 
-def resolve(data_dir: str | None = None) -> dict[str, Any]:
-    """The data dir's schema, as a plain dict."""
+def read_config_file(data_dir: str | None = None) -> dict[str, Any]:
+    """What the file says, as a plain dict. The values are not checked: a file of an older
+    layout must be readable too. `get_config` gives the checked ones."""
     path = config_path(data_dir)
     if not path.is_file():
         raise ValueError(f"{path} does not exist.\n{MISSING_HINT}")

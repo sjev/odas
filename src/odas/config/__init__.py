@@ -15,8 +15,7 @@ from odas.config.appconfig import (
 )
 from odas.config.appsecrets import FILE_MODE, SECRETS_TEMPLATE, get_secrets, require, secrets_path
 from odas.config.config import Config
-from odas.config.configload import CONFIG_TEMPLATE, config_path
-from odas.config.dataversion import DATA_VERSION, ensure, read_version
+from odas.config.configload import CONFIG_TEMPLATE, config_path, read_config_file
 from odas.config.fields import (
     EmailField,
     Field,
@@ -35,7 +34,6 @@ from odas.config.fields import (
     declared_key,
 )
 from odas.config.logging import setup_logging, startup_banner
-from odas.config.migrations import run
 from odas.config.settings import (
     AiSettings,
     AnalyticsSettings,
@@ -48,7 +46,6 @@ from odas.config.typeregistry import BASE_TYPE_SPECS
 __all__ = [
     "BASE_TYPE_SPECS",
     "CONFIG_TEMPLATE",
-    "DATA_VERSION",
     "FILE_MODE",
     "SECRETS_TEMPLATE",
     "AiSettings",
@@ -75,7 +72,6 @@ __all__ = [
     "config_path",
     "declared_key",
     "default_type_name",
-    "ensure",
     "field_for_key",
     "get_config",
     "get_secrets",
@@ -83,9 +79,8 @@ __all__ = [
     "log_fields",
     "mailin_address",
     "public_fields",
-    "read_version",
+    "read_config_file",
     "require",
-    "run",
     "secrets_path",
     "setup_logging",
     "startup_banner",

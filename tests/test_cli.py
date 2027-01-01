@@ -10,7 +10,7 @@ from conftest import add_entry, write_config
 from typer.testing import CliRunner
 
 from odas.cli.cli import app
-from odas.config import dataversion, migrations
+from odas.migrations import dataversion, steps
 
 
 def _write_version(tmp_path: Path, version: object) -> None:
@@ -42,7 +42,7 @@ def test_an_older_layout_is_migrated(tmp_path: Path) -> None:
 
 def test_a_layout_below_the_oldest_step_is_refused(tmp_path: Path) -> None:
     """Nothing here lifts a data dir that old; the hand steps are written down."""
-    _write_version(tmp_path, migrations.OLDEST - 1)
+    _write_version(tmp_path, steps.OLDEST - 1)
 
     with pytest.raises(SystemExit, match="too old"):
         dataversion.ensure()

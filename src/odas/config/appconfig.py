@@ -59,7 +59,7 @@ class AppConfig(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    version: int = 0  # on-disk layout revision; checked by dataversion.ensure()
+    version: int = 0  # on-disk layout revision; checked by `odas.migrations.ensure`
     org: OrgProfile = OrgProfile()
     oidc: OidcSettings = OidcSettings()
     smtp: SmtpSettings = SmtpSettings()
@@ -105,7 +105,7 @@ class AppConfig(BaseModel):
 @lru_cache(maxsize=1)
 def get_config() -> AppConfig:
     """The resolved config. Cached: edits to config.yaml need a restart."""
-    return AppConfig(**configload.resolve())
+    return AppConfig(**configload.read_config_file())
 
 
 def mailin_address(ref: str) -> str:

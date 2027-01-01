@@ -9,13 +9,12 @@ from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
-from odas import PACKAGE_DIR
+from odas import PACKAGE_DIR, migrations
 from odas.access import AuthMiddleware, setup_security_log
 from odas.config import (
     Config,
     FlagField,
     all_types,
-    ensure,
     get_config,
     intake_type,
     setup_logging,
@@ -45,7 +44,7 @@ def create_app() -> FastAPI:
     setup_logging("app")  # here, not at import: the log belongs to the data dir this app serves
     setup_security_log()
     config = Config()
-    ensure()  # migrate or refuse here, never halfway through serving the data
+    migrations.ensure()  # migrate or refuse here, never halfway through serving the data
     mode = "DEV MODE (auth bypassed)" if config.test_mode else "production"
     startup_banner("web app starting", {"org": config.org.display_name, "mode": mode})
     if not any(isinstance(f, FlagField) for t in all_types().values() for f in t.values()):

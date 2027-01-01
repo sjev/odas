@@ -17,14 +17,15 @@ from types import ModuleType
 import pytest
 
 from odas import textfile
-from odas.config import dataversion, migrations
-from odas.config.migrations import (
+from odas.migrations import (
+    dataversion,
     migrate_columns_to_org,
     migrate_flag_to_date,
     migrate_flag_unanswered,
     migrate_stamp_gewijzigd,
     migrate_stamp_log_times,
     migrate_token_to_file,
+    steps,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -274,7 +275,7 @@ def test_the_token_migration_is_idempotent(layout8: Path) -> None:
 
 
 def _upgrade(root: Path, apply: bool) -> None:
-    migrations.run(root, 8, dataversion.DATA_VERSION, apply=apply)
+    steps.run(root, 8, dataversion.DATA_VERSION, apply=apply)
 
 
 def test_one_upgrade_command_takes_a_layout_8_data_dir_to_the_layout_the_app_needs(
@@ -424,7 +425,7 @@ def test_a_failed_migration_at_start_is_written_to_the_log(
 
     _point_at(layout8, monkeypatch)
     setup_logging("app")
-    monkeypatch.setitem(migrations.STEPS, 8, broken)
+    monkeypatch.setitem(steps.STEPS, 8, broken)
     with pytest.raises(SystemExit):
         dataversion.ensure()
 

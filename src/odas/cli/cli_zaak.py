@@ -174,9 +174,9 @@ def files(ref: str = typer.Argument(..., help="The zaak to read")) -> None:
 
 def check() -> None:
     """Validate the zaken database; exit non-zero if any zaak has problems."""
-    from odas import config, zaken
+    from odas import migrations, zaken
 
-    config.ensure()
+    migrations.ensure()
     problems = zaken.check_all()
     for p in problems:
         typer.echo(f"{p.path}: {p.message}")

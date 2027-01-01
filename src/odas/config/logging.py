@@ -15,8 +15,8 @@ SERVER_LOGGER = "uvicorn.error"  # the server's own lines, and a failed request'
 def _level() -> str:
     """`server.log_level`, or INFO while the config is missing or broken.
 
-    Logging must not be what reports a bad config: `dataversion.ensure()` runs
-    later and says what is actually wrong.
+    Logging must not be what reports a bad config: `odas.migrations.ensure`
+    runs later and says what is actually wrong.
     """
     from odas.config.appconfig import get_config
 
@@ -54,15 +54,15 @@ def setup_logging(name: str) -> logging.Logger:
 def startup_banner(title: str, facts: dict[str, object]) -> None:
     """Open a run's section in the log: one log file holds many restarts."""
     from odas import __version__
+    from odas.config.appconfig import get_config
     from odas.config.config import Config
-    from odas.config.dataversion import DATA_VERSION
 
     log = logging.getLogger(LOGGER)
     rows = {
         "version": __version__,
         **facts,
         "data dir": Config().root.resolve(),
-        "data layout": DATA_VERSION,
+        "data layout": get_config().version,
         "log level": logging.getLevelName(log.level),
         "python": platform.python_version(),
         "pid": os.getpid(),

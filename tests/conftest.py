@@ -73,7 +73,7 @@ def write_config(tmp_path: Path, config: dict[str, Any] | str) -> Path:
     A dict gets the current `version:` unless it sets one, so a test about fields
     does not have to restate the layout revision.
     """
-    from odas.config.dataversion import DATA_VERSION
+    from odas.migrations.dataversion import DATA_VERSION
 
     site = tmp_path / ".app"
     site.mkdir(parents=True, exist_ok=True)

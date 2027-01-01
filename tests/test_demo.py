@@ -247,7 +247,7 @@ def test_the_seed_declares_the_layout_this_app_wants(
 ) -> None:
     """A seed that shipped against an older layout would refuse to start."""
     use_demo_seed(tmp_path, monkeypatch)
-    from odas.config.dataversion import DATA_VERSION
+    from odas.migrations.dataversion import DATA_VERSION
 
     config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
 

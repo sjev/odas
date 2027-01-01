@@ -51,14 +51,14 @@ def init(force: bool = typer.Option(False, help="Overwrite what is already there
 
 def _layout_line() -> str:
     """What the app wants, what the folder declares, and whether they agree."""
-    from odas import config
+    from odas import migrations
     from odas.config import config_path
 
-    want = config.DATA_VERSION
+    want = migrations.DATA_VERSION
     if not config_path().is_file():
         # No schema is not a stale volume: pointing the migration hint at it misleads.
         return f"{want} (app); this is not a data dir yet, run `odas init`"
-    have = config.read_version()
+    have = migrations.read_version()
     if have == want:
         return f"{want}"
     return f"{want} (app) / {have or 'none'} (data) -- run `odas upgrade`"

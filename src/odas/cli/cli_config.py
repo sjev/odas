@@ -52,7 +52,8 @@ def _resolved_yaml() -> str:
 def config_show() -> None:
     """Print the configuration this data dir carries, as the app understands it."""
     from odas import __version__
-    from odas.config import DATA_VERSION, config_path
+    from odas.config import config_path
+    from odas.migrations import DATA_VERSION
 
     typer.echo(f"# app={__version__}, layout={DATA_VERSION}, config: {config_path()}")
     typer.echo(_resolved_yaml())
@@ -123,15 +124,15 @@ def upgrade(
     The app does this itself at start. Run it by hand to read the plan first, or
     against a volume whose container is not running.
     """
-    from odas import config
+    from odas import migrations
     from odas.config import config_path
 
     data_dir = config_path().parent.parent
-    version = config.read_version()
+    version = migrations.read_version()
     if version is None:
         typer.echo(f"{config_path()} declares no `version:`; see scripts/README.md.")
         raise typer.Exit(code=1)
-    config.run(data_dir, version, config.DATA_VERSION, apply=apply)
+    migrations.run(data_dir, version, migrations.DATA_VERSION, apply=apply)
 
 
 def mail_test(to: str) -> None:

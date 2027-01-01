@@ -39,12 +39,12 @@ def serve(
 
 def mailin() -> None:
     """Receive mail on the zaak addresses and file it (SMTP daemon)."""
-    from odas import config
+    from odas import migrations
     from odas.config import setup_logging
     from odas.mail import run
 
     setup_logging("mail")  # nobody watches this process: what it filed has to be on disk
-    config.ensure()
+    migrations.ensure()
     run()
 
 
