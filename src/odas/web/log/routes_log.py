@@ -13,7 +13,7 @@ from odas import access, mail, notices, zaken
 from odas.web.core.forms import log_values, read_uploads
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import get_by, zaak_folder
-from odas.web.log import log_files, log_handlers, log_mention
+from odas.web.log import log_edit, log_files, log_mention, log_send
 from odas.web.zaken.zaak_view import zaak_context
 
 router = APIRouter()
@@ -61,7 +61,7 @@ async def log_create(
     if upload_error:
         return await _refused(request, folder, upload_error)
     if action == "send" and direction != "UIT":
-        return await _refused(request, folder, log_handlers.ONLY_UIT)
+        return await _refused(request, folder, log_send.ONLY_UIT)
     mentions = notices.check_mentions(folder, body)
     if mentions.error:
         return await _refused(request, folder, mentions.error)
@@ -76,7 +76,7 @@ async def log_create(
             files=docs,
         )
         if action == "send":
-            entry = await log_handlers.send_and_file(folder, ref, draft, by)
+            entry = await log_send.send_and_file(folder, ref, draft, by)
         else:
             # A worker thread: reading the PDFs takes seconds, and the loop serves everyone.
             entry = await run_in_threadpool(zaken.file_entry, folder, draft, by)
@@ -107,8 +107,8 @@ async def log_edit_form(request: Request, ref: str, entry_name: str) -> Response
         raise HTTPException(status_code=404, detail="log-item niet gevonden")
     return templates.TemplateResponse(
         request=request,
-        name=log_handlers.TEMPLATE,
-        context=log_handlers.log_edit_context(folder, ref, entry_name, raw),
+        name=log_edit.TEMPLATE,
+        context=log_edit.page_context(folder, ref, entry_name, raw),
     )
 
 
@@ -175,32 +175,32 @@ async def log_edit_submit(
     direction = direction or entry.direction
     docs, upload_error = await read_uploads([f for f in documenten if f.filename])
     if upload_error:
-        return await log_handlers.edit_refused(request, folder, entry, upload_error)
+        return await log_edit.refused(request, folder, entry, upload_error)
     if action == "send" and direction != "UIT":
-        return await log_handlers.edit_refused(request, folder, entry, log_handlers.ONLY_UIT)
+        return await log_edit.refused(request, folder, entry, log_send.ONLY_UIT)
     mentions = notices.check_mentions(folder, body)
     if mentions.error:
-        return await log_handlers.edit_refused(request, folder, entry, mentions.error)
-    if action == "send" and log_handlers.carries_message(entry.frontmatter):
-        return await log_handlers.edit_refused(request, folder, entry, log_handlers.ALREADY_SENT)
+        return await log_edit.refused(request, folder, entry, mentions.error)
+    if action == "send" and log_edit.carries_message(entry.frontmatter):
+        return await log_edit.refused(request, folder, entry, log_send.ALREADY_SENT)
 
     try:
         change = zaken.LogChange(
             name=entry_name,
             direction=zaken.parse_direction(direction),
-            fields=await log_handlers.edited_fields(request, entry),
+            fields=await log_edit.edited_fields(request, entry),
             body=body,
             add=docs,
             remove=verwijder,
         )
         if action == "send":
-            change = await log_handlers.send_and_file_edit(folder, ref, change, by)
+            change = await log_send.send_and_file_edit(folder, ref, change, by)
         else:
             await run_in_threadpool(zaken.change_entry, folder, change, by)
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail="log-item niet gevonden") from e
     except (mail.MailError, ValueError) as e:
-        return await log_handlers.edit_refused(request, folder, entry, e)
+        return await log_edit.refused(request, folder, entry, e)
 
     label = change.fields.get("onderwerp") or entry_name
     link = str(request.url_for("zaak_view", zaak_id=ref))

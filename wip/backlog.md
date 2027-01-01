@@ -28,6 +28,6 @@
   Cause: `_note` in `src/odas/web/public/routes_intake.py` calls `zaken.append_line_unaudited`.
   Fix: an audited `zaken.append_line`, which can also replace the separate line for a confirmation that left.
 - The entry editor loses a typed direction when it refuses a save. It shows the direction on disk again.
-  Cause: `log_edit_context` in `src/odas/web/log/log_handlers.py`.
+  Cause: `page_context` in `src/odas/web/log/log_edit.py`.
 - Daily digest: clear the old follow-up flags. Each passed flag repeats in the mail every day.
 - Later: a `behandelaar` outside the team gets access through that field. This needs an address: names in pocket-id are not unique.

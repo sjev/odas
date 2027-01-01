@@ -30,7 +30,7 @@ Stop only after 3 failed attempts at the same problem, or when every next step n
    1. **Done.** Delete writes its own audit line: `zaken.trash_zaak`, `zaken.trash_entry`.
    2. **Done.** Fixed: an edit checks its fields before the mail leaves.
    3. **Done.** Change writes its own audit line: `zaken.change_entry`. The edit has the form of `log_create`.
-   4. Divide `log_handlers.py` by job: `log_send.py` for the send, `log_edit.py` for the edit.
+   4. **Done.** `log_send.py` holds the send, `log_edit.py` the entry editor.
    5. `zaken.write` gets a name that says "audit". It stays an export for events that change no entry, such as a notice that left.
 4. **Close `access`.** First write the callback test from `backlog.md`. Then login becomes two calls: start and finish.
 5. **`config`: write a proposal only.** It holds settings, field kinds, migrations and the clock. Propose a split in the final report. The owner decides.
