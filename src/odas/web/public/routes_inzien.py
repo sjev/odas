@@ -8,7 +8,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, zaken
+from odas import zaken
 from odas.config import Field, public_fields
 from odas.web.core.forms import read_uploads
 from odas.web.core.templating import templates
@@ -60,7 +60,6 @@ async def reply_submit(
         day="",
         fields={"onderwerp": onderwerp},
         body=bericht,
-        sender=access.sender(naam),
         files=docs,
     )
     # Reading the PDFs takes seconds; the loop serves everyone.

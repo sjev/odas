@@ -83,6 +83,22 @@ def test_an_incomplete_reply_is_refused_and_writes_nothing(
 # ── Correcting the fields the config lends them ───────────────────────────────
 
 
+def test_a_reply_under_the_address_of_a_colleague_gets_no_colleague_as_sender(
+    client: TestClient,
+) -> None:
+    """A name a stranger types proves nothing, so the staff directory is not asked about it."""
+    folder = zaak.find(LEEG)
+    assert folder is not None
+
+    r = client.post(
+        f"/inzien-{token_of(LEEG)}",
+        data={"naam": "test@example.com", "onderwerp": "Vraag", "bericht": "Hallo."},
+    )
+
+    assert r.status_code == 200
+    assert zaak.load(folder).log_entries[0].frontmatter["van"] == ""
+
+
 @pytest.mark.parametrize(
     ("naam", "onderwerp"),
     [
