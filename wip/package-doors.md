@@ -31,8 +31,7 @@ One commit for each step, and for each package in step 6. A fix comes with a tes
 2. Done: a subject with `---` does not break a case.
 3. Done: a note about the intake confirmation leaves an audit line.
 4. Done: an entry address that ends in `.md` works.
-5. **The audit line of `clean-log` names the subject**, not the entry. `change_entry` then takes `act`, as `file_entry` does,
-   in place of `audit_line`. Update `mail.file_sent_edit`, `cli_clean.py` and the clean-log test in `tests/test_cli.py`.
+5. Done: the audit line of `clean-log` names the subject.
 6. **Divide `config`.** The owner approved this structure; change `tools/structure.yaml` with it.
 
    | Package | Job | Exports | Layer |

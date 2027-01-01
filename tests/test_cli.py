@@ -610,7 +610,7 @@ def test_clean_log_shortens_an_entry_when_asked_to_write(
 
     [entry] = zaak.load(folder).log_entries
     body = entry.body
-    assert f"[clean-log] citaat ingekort: {entry.name}" in zaak.load(folder).history
+    assert f"[clean-log] citaat ingekort: {QUOTED_SUBJECT}" in zaak.load(folder).history
     assert "De perceelnummers volgen hieronder." in body
     assert "Mag ik vandaag van u vernemen?" not in body
     assert body.endswith("*[eerder bericht weggelaten]*")

@@ -65,8 +65,7 @@ def clean_log(
             if write:
                 own = mail.strip_quote(entry.body)[0]
                 change = zaken.LogChange(entry, entry.direction, entry.frontmatter, own)
-                line = f"citaat ingekort: {entry.name}"
-                zaken.change_entry(folder, change, by="clean-log", audit_line=line)
+                zaken.change_entry(folder, change, by="clean-log", act="citaat ingekort")
             else:
                 typer.echo("\n".join(_preview(index, entry.body, cut, full)))
 

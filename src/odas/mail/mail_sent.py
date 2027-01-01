@@ -53,6 +53,5 @@ def file_sent_edit(
     """File an entry on disk that left as `msg`, as `file_sent` does. Returns what it now holds."""
     fields = {**change.fields, **message_fields(msg)}
     sent = replace(change, fields=fields, add=[proof(msg), *change.add])
-    line = f"e-mail verstuurd ({sent.direction}): {fields.get('onderwerp', '')}"
-    zaken.change_entry(folder, sent, by, audit_line=line)
+    zaken.change_entry(folder, sent, by, act=f"e-mail verstuurd ({sent.direction})")
     return sent

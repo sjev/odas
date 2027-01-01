@@ -173,12 +173,11 @@ def _index_path(folder: Path, entry: LogEntry) -> Path:
     return path / "index.md" if path.is_dir() else path
 
 
-def change_entry(folder: Path, change: LogChange, by: str, audit_line: str = "") -> None:
+def change_entry(folder: Path, change: LogChange, by: str, act: str = "") -> None:
     """Change one entry on disk: its text, its files, its direction and the audit line.
 
-    Without an `audit_line` a person edited it: `log-item bewerkt (<direction>): <subject>`.
-    It is the whole line, unlike the `act` of `file_entry`: `clean-log` names the entry there,
-    not its subject.
+    The line has the form that `file_entry` gives it. Without an `act` a person edited the
+    entry: `log-item bewerkt (<direction>)`.
     Raises `FileNotFoundError`, or `ValueError` (Dutch), before anything is written.
     """
     index = _index_path(folder, change.entry)
@@ -190,9 +189,8 @@ def change_entry(folder: Path, change: LogChange, by: str, audit_line: str = "")
         _change_files(index.parent, change)
     _redirect(index, change.direction)
     subject = change.fields.get("onderwerp") or change.entry.name
-    audit.add_audit_line(
-        folder, audit_line or f"log-item bewerkt ({change.direction}): {subject}", by
-    )
+    act = act or f"log-item bewerkt ({change.direction})"
+    audit.add_audit_line(folder, f"{act}: {subject}", by)
 
 
 def append_line(folder: Path, entry: LogEntry, line: str, by: str) -> None:
