@@ -8,7 +8,7 @@ layers:
   - [cli]
   - [web]
   - [notices]
-  - [mail, wetten, ai, backup]
+  - [mail, wetten, ai, backup, sync]
   - [access]
   - [zaken]
   - [clock, migrations]
@@ -32,6 +32,7 @@ packages:
   wetten: Local copies of law text.
   ai: Summaries of documents.
   backup: An encrypted zip of the data dir.
+  sync: Pull the data dir from the server, and push local changes to it.
   access: Who you are, and which cases you may open.
   zaken: A case is a folder on disk.
   clock: The time of the organisation.

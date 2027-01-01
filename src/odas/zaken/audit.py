@@ -47,10 +47,20 @@ def add_audit_line(folder: Path, text: str, by: str) -> None:
     package it is only for an event that changes no entry, such as a notice that left.
     """
     now = clock.now()  # the trail is text a person reads, so it is on their clock
-    actor = _one_line(by).replace("]", ")")  # a `]` ends the name, so a typed one could forge it
-    with (folder / zaak.AUDIT_FILE).open("a", encoding="utf8") as f:
-        f.write(f"{now:%Y-%m-%d %H:%M} [{actor}] {_one_line(text)}\n")
+    add_audit_line_unstamped(folder, text, by, now)
     _stamp(folder, now)
+
+
+def add_audit_line_unstamped(folder: Path, text: str, by: str, at: datetime) -> str:
+    """Append one line to audit.log, and leave index.md as it is. Returns the line.
+
+    It is for a sync, which must send index.md unchanged.
+    """
+    actor = _one_line(by).replace("]", ")")  # a `]` ends the name, so a typed one could forge it
+    line = f"{at:%Y-%m-%d %H:%M} [{actor}] {_one_line(text)}\n"
+    with (folder / zaak.AUDIT_FILE).open("a", encoding="utf8") as f:
+        f.write(line)
+    return line
 
 
 def _stamp(folder: Path, at: datetime) -> None:

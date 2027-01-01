@@ -9,6 +9,7 @@ from odas.cli import (  # noqa: F401
     cli_agent,
     cli_clean,
     cli_config,
+    cli_data,
     cli_demo,
     cli_digest,
     cli_documents,
@@ -55,6 +56,7 @@ app.add_typer(cli_documents.app, name="index")
 app.add_typer(cli_agent.app, name="agent")
 app.add_typer(cli_demo.app, name="demo")
 app.add_typer(cli_log.app, name="log")
+app.add_typer(cli_data.app, name="data")
 # Reading a case is the common job, so these verbs sit at the top level.
 app.command("info")(cli_agent.info)
 app.command("list")(cli_zaak.list_)

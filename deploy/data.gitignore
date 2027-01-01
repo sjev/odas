@@ -13,6 +13,7 @@
 audit.log
 
 .backups/
+.sync/
 .claude/
 prullenbak/
 out/

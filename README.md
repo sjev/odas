@@ -65,6 +65,34 @@ run `rm -rf /tmp/odas-dev`. `./start_demo.sh` serves the public demo on :8001.
 For a data dir of your own, run `odas init` in an empty folder. Then run
 `odas config check`. `odas init` never writes into a dir that has `.app/`.
 
+## Work on a local copy
+
+The server leads. Your local data dir is a copy of it.
+
+```bash
+odas data pull HOST:DIR   # the first time, in an empty folder
+odas data pull            # make the local copy equal to the server
+odas data status          # list the local changes that are not sent
+odas data push            # show the local changes, ask, then send them
+```
+
+- Only `push` changes the server. It never deletes a file there.
+- `pull` keeps each file that it removes or replaces in `.sync/trash/`, for 30 days.
+- `pull` stops when there are unsent changes. `pull --force` moves them to `.sync/trash/` too.
+- `push` stops when the server also changed one of the files. Run `pull --force`, put your edit
+  in the new file, and push again.
+- `push` restarts the app when `.app/config.yaml` changed. `push --yes` does not ask.
+- Secrets never move.
+
+Both machines need `rsync` and `find`. The server also needs `sha256sum`. Put this file on the server one time:
+
+```yaml
+# .app/remote.yaml
+host: my-vps            # ssh alias; each machine needs it in ~/.ssh/config
+dir: /srv/data/odas
+restart: cd /srv/stack && docker compose restart odas odas-mail
+```
+
 ## Development
 
 Read [`CLAUDE.md`](CLAUDE.md) first: it holds the commands, the invariants and the

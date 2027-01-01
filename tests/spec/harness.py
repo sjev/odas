@@ -21,15 +21,29 @@ from odas.zaken import Document, Zaak
 
 DataDir = Literal["solo", "vms", "veenwacht"]
 FileChange = Literal["created", "changed", "removed"]
+NOT_DATA = (".app/logs/", ".sync/base.json")  # the app's own log, and the state of the last sync
 
 
 def read_files(root: Path) -> dict[str, bytes]:
     files = {}
     for p in root.rglob("*"):
         rel = str(p.relative_to(root))
-        if p.is_file() and not rel.startswith(".app/logs/"):  # the app's own log is not data
+        if p.is_file() and not rel.startswith(NOT_DATA):
             files[rel] = p.read_bytes()
     return files
+
+
+def compare(before: dict[str, bytes], after: dict[str, bytes]) -> dict[str, FileChange]:
+    """Every file that is created, changed or removed between two snapshots."""
+    changes: dict[str, FileChange] = {}
+    for path in sorted(before.keys() | after.keys()):
+        if path not in before:
+            changes[path] = "created"
+        elif path not in after:
+            changes[path] = "removed"
+        elif before[path] != after[path]:
+            changes[path] = "changed"
+    return changes
 
 
 def page(r: Response) -> dict[str, object]:
@@ -61,7 +75,6 @@ class Sandbox:
         self.monkeypatch = monkeypatch
         self.sent: list[EmailMessage] = []  # every mail the app handed to the relay
         self._client: TestClient | None = None
-        # shortcut: one snapshot, taken in datadir(); a given that writes more needs a later one
         self._given: dict[str, bytes] = {}
 
     def datadir(self, name: DataDir, now: str) -> None:
@@ -77,6 +90,10 @@ class Sandbox:
         create_session_token(
             TEAMLID
         )  # the first session writes the signing key: setup, not a change
+        self.snapshot()
+
+    def snapshot(self) -> None:
+        """Count changes from here. For a given that writes more after datadir()."""
         self._given = read_files(self.root)
 
     def _to_folder(self, host: str, msg: EmailMessage, to: list[str]) -> Path:
@@ -134,14 +151,5 @@ class Sandbox:
         return lines
 
     def changed_files(self) -> dict[str, FileChange]:
-        """Every file under the data dir that is created, changed or removed since datadir()."""
-        before, after = self._given, read_files(self.root)
-        changes: dict[str, FileChange] = {}
-        for path in sorted(before.keys() | after.keys()):
-            if path not in before:
-                changes[path] = "created"
-            elif path not in after:
-                changes[path] = "removed"
-            elif before[path] != after[path]:
-                changes[path] = "changed"
-        return changes
+        """Every file under the data dir that is created, changed or removed since the snapshot."""
+        return compare(self._given, read_files(self.root))
