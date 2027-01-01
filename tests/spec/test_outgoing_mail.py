@@ -160,3 +160,41 @@ def test_a_mail_with_a_bad_day_is_refused_and_does_not_leave(sandbox: Sandbox) -
     assert context["log_error"] == "Ongeldige datum: 20-05-2026. Gebruik JJJJ-MM-DD."
     assert sandbox.sent == []
     assert sandbox.changed_files() == {}
+
+
+def test_a_sent_entry_keeps_the_fields_that_are_not_mail_headers(sandbox: Sandbox) -> None:
+    # given: an empty case
+    sandbox.datadir("veenwacht", now="2026-05-20 10:00")
+    ref = "zk-48595"
+    folder = "zaken/zk-48595-woo-schutterij"
+
+    # when: a team member ticks Markdown and presses send
+    r = sandbox.client.post(
+        f"/zaken/{ref}/log",
+        data={
+            "direction": "UIT",
+            "entry_date": "2026-05-20",
+            "onderwerp": "Uw hulpvraag",
+            "body": "We kijken **ernaar**.",
+            "aan": "b@example.org",
+            "markdown": "ja",
+            "action": "send",
+        },
+        follow_redirects=False,
+    )
+
+    # then: the mail leaves, and the entry keeps the tick beside the mail headers
+    assert r.status_code == 303
+    assert len(sandbox.sent) == 1
+
+    [entry] = sandbox.zaak(ref).log_entries
+    assert entry.frontmatter["markdown"] == "ja"
+    assert entry.frontmatter["aan"] == "b@example.org"
+    assert entry.frontmatter["message_id"] == sandbox.sent[0]["Message-ID"]
+
+    assert sandbox.changed_files() == {
+        f"{folder}/index.md": "changed",
+        f"{folder}/audit.log": "changed",
+        f"{folder}/log/{entry.name}/index.md": "created",
+        f"{folder}/log/{entry.name}/bericht.eml": "created",
+    }

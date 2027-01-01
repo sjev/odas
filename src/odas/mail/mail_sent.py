@@ -44,8 +44,9 @@ def audit_sent(folder: Path, values: dict[str, str], direction: str, by: str) ->
 
 
 def file_sent(folder: Path, msg: EmailMessage, draft: zaken.LogDraft, by: str) -> Path:
-    """File a draft that left as `msg`: its headers are the fields, and `bericht.eml` is the proof."""
-    sent = replace(draft, fields=message_fields(msg), files=[proof(msg), *draft.files])
+    """File a draft that left as `msg`: its headers win, and `bericht.eml` is the proof."""
+    fields = {**draft.fields, **message_fields(msg)}
+    sent = replace(draft, fields=fields, files=[proof(msg), *draft.files])
     entry = zaken.file_entry(folder, sent, by, act=f"e-mail verstuurd ({sent.direction})")
     log.info(f"Mail filed: ref={folder.name!r} entry={entry.name!r} to={str(msg['To'] or '')!r}")
     return entry
