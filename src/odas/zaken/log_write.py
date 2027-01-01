@@ -146,7 +146,7 @@ def file_entry(folder: Path, draft: LogDraft, by: str, act: str = "") -> Path:
     path = file_entry_unaudited(folder, draft, by)
     subject = draft.fields.get("onderwerp") or path.name.removesuffix(".md")
     act = act or f"log-item aangemaakt ({draft.direction})"
-    audit.write(folder, f"{act}: {subject}", by)
+    audit.add_audit_line(folder, f"{act}: {subject}", by)
     return path
 
 
@@ -203,7 +203,9 @@ def change_entry(folder: Path, change: LogChange, by: str, audit_line: str = "")
         _change_files(index.parent, change)
     _redirect(index, change.direction)
     subject = change.fields.get("onderwerp") or change.name
-    audit.write(folder, audit_line or f"log-item bewerkt ({change.direction}): {subject}", by)
+    audit.add_audit_line(
+        folder, audit_line or f"log-item bewerkt ({change.direction}): {subject}", by
+    )
 
 
 def append_line_unaudited(folder: Path, name: str, line: str) -> None:

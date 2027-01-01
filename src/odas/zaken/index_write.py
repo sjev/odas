@@ -56,7 +56,9 @@ def set_field(folder: Path, key: str, value: str, by: str) -> None:
     fm[key] = value
     schema.validate(fm, fields)
     write_index(folder, fm, z.body, fields)
-    audit.write(folder, f"{_label(fields, key)} gewijzigd: {old or '—'} → {value or '—'}", by)
+    audit.add_audit_line(
+        folder, f"{_label(fields, key)} gewijzigd: {old or '—'} → {value or '—'}", by
+    )
     if key == declared_key(fields, StatusField):
         log.info(f"Status changed: ref={folder.name!r} {old!r} -> {value!r} by={by!r}")
 
@@ -72,7 +74,9 @@ def set_flag(folder: Path, due: date | None, by: str) -> None:
     if not key or old == new:
         return
     write_index(folder, {**z.frontmatter, key: new}, z.body, z.fields)
-    audit.write(folder, f"{_label(z.fields, key)} gewijzigd: {old or '—'} → {new or '—'}", by)
+    audit.add_audit_line(
+        folder, f"{_label(z.fields, key)} gewijzigd: {old or '—'} → {new or '—'}", by
+    )
 
 
 def update_fields(folder: Path, updates: dict[str, str], by: str) -> None:
@@ -94,7 +98,9 @@ def update_fields(folder: Path, updates: dict[str, str], by: str) -> None:
         for k in updates
         if fm.get(k, "") != z.frontmatter.get(k, "")
     ]
-    audit.write(folder, "index bewerkt" + (f" ({'; '.join(changed)})" if changed else ""), by)
+    audit.add_audit_line(
+        folder, "index bewerkt" + (f" ({'; '.join(changed)})" if changed else ""), by
+    )
 
 
 def update_index(folder: Path, raw_text: str, by: str) -> None:
@@ -110,7 +116,7 @@ def update_index(folder: Path, raw_text: str, by: str) -> None:
 
     write_index(folder, fm, body, fields)
     if soort != existing.soort:
-        audit.write(folder, f"Soort gewijzigd: {existing.soort or '—'} → {soort}", by)
+        audit.add_audit_line(folder, f"Soort gewijzigd: {existing.soort or '—'} → {soort}", by)
     # Identity is reported by its own line above; the stamps are no edit.
     silent = ("id", "soort", "aangemaakt", "gewijzigd")
     changed = [
@@ -120,7 +126,7 @@ def update_index(folder: Path, raw_text: str, by: str) -> None:
         if fm.get(k, "") != existing.frontmatter.get(k, "") and k not in silent
     ]
     msg = "index bewerkt" + (f" ({'; '.join(changed)})" if changed else "")
-    audit.write(folder, msg, by)
+    audit.add_audit_line(folder, msg, by)
     status = declared_key(fields, StatusField)
     if status and fm.get(status, "") != existing.frontmatter.get(status, ""):
         log.info(

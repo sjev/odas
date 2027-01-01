@@ -62,7 +62,7 @@ def create_zaak(
     write_index(folder, fm, body, fields)
     mint_token(folder, fields)
 
-    audit.write(folder, "zaak aangemaakt", by)
+    audit.add_audit_line(folder, "zaak aangemaakt", by)
     log.info(f"Zaak created: ref={folder.name!r} soort={soort!r}")
 
     # Always one entry, with or without attachments: the submission is an incoming
@@ -112,5 +112,5 @@ def create_minimal(titel: str, soort: str, by: str = "intaketeam") -> zaak.Zaak:
     )
     write_index(folder, fm, "", fields)
     mint_token(folder, fields)
-    audit.write(folder, "zaak aangemaakt", by)
+    audit.add_audit_line(folder, "zaak aangemaakt", by)
     return zaak.load(folder)

@@ -20,7 +20,7 @@ from odas import config, textfile
 from odas.config import Config
 from odas.zaken import folder_store, schema, zaak
 
-# What `write` puts on disk: a date, a time to the minute, an actor, a sentence.
+# What `add_audit_line` puts on disk: a date, a time to the minute, an actor, a sentence.
 LINE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \[([^\]]*)\] (.*)$")
 
 
@@ -40,10 +40,11 @@ def _one_line(typed: str) -> str:
     return " ".join(typed.splitlines())
 
 
-def write(folder: Path, text: str, by: str) -> None:
-    """Append one timestamped, human-readable line to audit.log (best-effort).
+def add_audit_line(folder: Path, text: str, by: str) -> None:
+    """Append one timestamped line to audit.log, and set `gewijzigd:` in index.md.
 
-    A line in the trail is a change, so the record's `gewijzigd:` takes the same moment.
+    A line in the trail is a change, so the record takes the same moment. Outside this
+    package it is only for an event that changes no entry, such as a notice that left.
     """
     now = config.now()  # the trail is text a person reads, so it is on their clock
     actor = _one_line(by).replace("]", ")")  # a `]` ends the name, so a typed one could forge it

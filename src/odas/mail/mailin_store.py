@@ -182,7 +182,7 @@ def file_message(folder: Path, direction: zaken.Direction, raw: bytes) -> Path |
         log.info(f"Message already filed: ref={folder.name!r} message_id={message_id!r}")
         # The copy did arrive, so the zaak says so even though it gains no entry.
         subject = draft.fields.get("onderwerp", "")
-        zaken.write(folder, f"e-mail al eerder ontvangen: {subject}", by=sender)
+        zaken.add_audit_line(folder, f"e-mail al eerder ontvangen: {subject}", by=sender)
         return None
     # The forwarder is the one who delivered it, so the trail names them, not the
     # correspondent the entry now carries.

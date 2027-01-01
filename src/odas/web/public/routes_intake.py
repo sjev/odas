@@ -150,7 +150,7 @@ async def _confirm(new_zaak: zaken.Zaak, to: str, inzien_url: str) -> bool:
     if msg is not None:
         # The audit line too, not a UIT entry: a message the app sends by itself
         # must not look like the team's answer to the indiener.
-        zaken.write(folder, f"bevestiging verstuurd naar {to}", by="systeem")
+        zaken.add_audit_line(folder, f"bevestiging verstuurd naar {to}", by="systeem")
         _note(folder, f"Bevestiging verstuurd naar {to}.")
     return True
 

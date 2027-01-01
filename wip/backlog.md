@@ -29,5 +29,7 @@
   Fix: an audited `zaken.append_line`, which can also replace the separate line for a confirmation that left.
 - The entry editor loses a typed direction when it refuses a save. It shows the direction on disk again.
   Cause: `page_context` in `src/odas/web/log/log_edit.py`.
+- `zaken.write_index` leaves no audit line, and its name does not say so. Only the demo data uses it outside `zaken`.
+  Cause: `src/odas/cli/demo_seed_cases.py:21`. Fix: let the demo use an audited writer, and take the name out of the exports.
 - Daily digest: clear the old follow-up flags. Each passed flag repeats in the mail every day.
 - Later: a `behandelaar` outside the team gets access through that field. This needs an address: names in pocket-id are not unique.

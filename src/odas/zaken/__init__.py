@@ -1,6 +1,6 @@
 """Public API of odas.zaken. Other packages import only these names."""
 
-from odas.zaken.audit import LINE, recent, write
+from odas.zaken.audit import LINE, add_audit_line, recent
 from odas.zaken.documents import (
     NO_TEXT,
     SKIP,
@@ -70,6 +70,7 @@ __all__ = [
     "LogDraft",
     "LogEntry",
     "Zaak",
+    "add_audit_line",
     "append_line_unaudited",
     "by_entry",
     "change_entry",
@@ -112,7 +113,6 @@ __all__ = [
     "update_fields",
     "update_index",
     "validate",
-    "write",
     "write_index",
     "write_summary",
 ]

@@ -125,8 +125,8 @@ def send_mentions(folder: Path, n: MentionNotice, mentions: Mentions) -> list[st
             mail.send([u.email], subject, _body(n, author), via="noreply")
         except mail.MailError as e:
             log.warning(f"Mention notice failed: ref={n.ref!r} to={u.email!r} reason={e}")
-            zaken.write(folder, f"melding niet verstuurd aan {to}: {n.onderwerp}", by=n.by)
+            zaken.add_audit_line(folder, f"melding niet verstuurd aan {to}: {n.onderwerp}", by=n.by)
             failed.append(naam)
             continue
-        zaken.write(folder, f"melding verstuurd aan {to}: {n.onderwerp}", by=n.by)
+        zaken.add_audit_line(folder, f"melding verstuurd aan {to}: {n.onderwerp}", by=n.by)
     return failed

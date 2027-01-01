@@ -90,7 +90,7 @@ def answer(folder: Path, to: str) -> None:
     except (KeyError, IndexError, ValueError, mail.MailError) as e:
         log.warning(f"Autoreply not sent: ref={ref!r} to={to!r} error={e}")
         return
-    zaken.write(folder, line, by="systeem")
+    zaken.add_audit_line(folder, line, by="systeem")
 
 
 def _sent_today(folder: Path, line: str) -> bool:

@@ -13,10 +13,10 @@ Copy the form of `backup`, `textfile`, `ai`, `wetten` and `zaken.file_entry`.
 
 ## Hand-over (2027-01-01)
 
-Steps 1 and 2 are committed on the branch `refactor/package-doors`. They are not pushed or merged.
-`inv ci` is green: 1025 passed, 2 xfailed (B2, B3).
+Steps 1 to 3 are committed on the branch `refactor/package-doors`. They are not pushed or merged.
+`inv ci` is green: 1027 passed, 2 xfailed (B2, B3).
 
-**Start at step 3. Do steps 3, 4 and 5 without the owner.** The owner approved this on 2027-01-01.
+**Start at step 4. Do steps 4 and 5 without the owner.** The owner approved this on 2027-01-01.
 [review_rules.md](review_rules.md) gives the conditions: a separate review agent, who decides what, and when to commit.
 
 A question for the owner does not stop the work. Keep the present behaviour, note the question for the final report, and continue.
@@ -26,19 +26,18 @@ Stop only after 3 failed attempts at the same problem, or when every next step n
 
 1. **Done.** `zaken.file_entry` is the one door for a new log entry.
 2. **Done.** `backup`, `notices` and `textfile` are packages.
-3. **Finish `zaken`.** One commit for each part:
+3. **Done.** `zaken` is finished. One commit for each part:
    1. **Done.** Delete writes its own audit line: `zaken.trash_zaak`, `zaken.trash_entry`.
    2. **Done.** Fixed: an edit checks its fields before the mail leaves.
    3. **Done.** Change writes its own audit line: `zaken.change_entry`. The edit has the form of `log_create`.
    4. **Done.** `log_send.py` holds the send, `log_edit.py` the entry editor.
-   5. `zaken.write` gets a name that says "audit". It stays an export for events that change no entry, such as a notice that left.
+   5. **Done.** `zaken.write` is now `zaken.add_audit_line`, for events that change no entry.
 4. **Close `access`.** First write the callback test from `backlog.md`. Then login becomes two calls: start and finish.
 5. **`config`: write a proposal only.** It holds settings, field kinds, migrations and the clock. Propose a split in the final report. The owner decides.
 
 Each step is done when its callers pass the review rules, `inv ci` is green, and this file is up to date.
 
-## Facts for step 3
-- `audit.write` also stamps `gewijzigd` in `index.md`. Its new name or docstring must say so.
+## Facts
 - Never drop a key a person typed. `zaken.declared` is only for a writer that fills in fixed keys.
 
 ## Working rules

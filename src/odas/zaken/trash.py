@@ -52,13 +52,13 @@ def trash_entry(folder: Path, name: str, by: str) -> None:
     move(path, folder / TRASH)
     log.info(f"Log entry deleted: ref={folder.name!r} entry={name!r}")
     subject = entry.frontmatter.get("onderwerp") or entry.name
-    audit.write(folder, f"log-item verwijderd ({entry.direction}): {subject}", by)
+    audit.add_audit_line(folder, f"log-item verwijderd ({entry.direction}): {subject}", by)
 
 
 def trash_zaak(folder: Path, by: str) -> None:
     """Move a whole zaak folder, audit trail and all, into the data dir's prullenbak."""
     # The line goes in before the move: what happened travels with the thing it
     # happened to, so the prullenbak holds case files and not loose folders.
-    audit.write(folder, f"zaak verwijderd: {zaak.load(folder).titel}", by)
+    audit.add_audit_line(folder, f"zaak verwijderd: {zaak.load(folder).titel}", by)
     move(folder, Config().prullenbak_dir)
     log.info(f"Zaak deleted: ref={folder.name!r}")

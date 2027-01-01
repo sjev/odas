@@ -140,4 +140,4 @@ def write_summary(document: Path, key: str, text: str, by: str) -> None:
         raise ValueError(
             f"De naam van dit bestand is te lang voor een samenvatting ({e.strerror})."
         ) from e
-    audit.write(document.parents[2], f"samenvatting toegevoegd: {document.name}", by)
+    audit.add_audit_line(document.parents[2], f"samenvatting toegevoegd: {document.name}", by)
