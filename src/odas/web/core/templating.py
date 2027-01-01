@@ -12,7 +12,7 @@ from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from odas import PACKAGE_DIR, __version__, config
+from odas import PACKAGE_DIR, __version__, clock
 from odas.config import AnalyticsSettings, Config, get_config, log_fields
 from odas.web.core.forms import form_sections, log_form_fields, log_mail_fields
 from odas.web.log.log_reply import mailable
@@ -64,13 +64,13 @@ def fmt_date(value: Any) -> str:
         except ValueError:
             return str(value)
     if dt.tzinfo is not None:  # a stamp in UTC: the day is the one on the clock of the org
-        dt = config.local(dt)
+        dt = clock.local(dt)
     return f"{dt.year}.{dt.month:02d}.{dt.day:02d}"
 
 
 def today() -> date:
     """The day on the clock of the org."""
-    return config.now().date()
+    return clock.now().date()
 
 
 templates = Jinja2Templates(

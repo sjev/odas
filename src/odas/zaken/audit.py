@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from odas import config, textfile
+from odas import clock, textfile
 from odas.config import Config
 from odas.zaken import folder_store, schema, zaak
 
@@ -46,7 +46,7 @@ def add_audit_line(folder: Path, text: str, by: str) -> None:
     A line in the trail is a change, so the record takes the same moment. Outside this
     package it is only for an event that changes no entry, such as a notice that left.
     """
-    now = config.now()  # the trail is text a person reads, so it is on their clock
+    now = clock.now()  # the trail is text a person reads, so it is on their clock
     actor = _one_line(by).replace("]", ")")  # a `]` ends the name, so a typed one could forge it
     with (folder / zaak.AUDIT_FILE).open("a", encoding="utf8") as f:
         f.write(f"{now:%Y-%m-%d %H:%M} [{actor}] {_one_line(text)}\n")
@@ -62,7 +62,7 @@ def _stamp(folder: Path, at: datetime) -> None:
         z = zaak.load(folder)
     except yaml.YAMLError:
         return
-    fm = {**z.frontmatter, "gewijzigd": config.stamp(at)}
+    fm = {**z.frontmatter, "gewijzigd": clock.stamp(at)}
     textfile.write_text(index, schema.dump(fm, z.body, z.fields))
 
 

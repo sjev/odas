@@ -1,5 +1,6 @@
 # The structure of src/odas: its packages, their layer order, and the job of each.
-# Accepted by the PO on 2026-12-19. tools/layers.py reads it and tests/arch enforces it.
+# Accepted by the PO on 2026-12-19, and the split of `config` on 2027-01-01.
+# tools/layers.py reads it and tests/arch enforces it.
 # Change it only with PO approval. A module says its own job in its docstring.
 
 # Top down. A package imports only packages in a lower layer, never a sibling.
@@ -10,6 +11,7 @@ layers:
   - [mail, wetten, ai, backup]
   - [access]
   - [zaken]
+  - [clock]
   - [config]
   - [textfile]
 
@@ -32,5 +34,6 @@ packages:
   backup: An encrypted zip of the data dir.
   access: Who you are, and which cases you may open.
   zaken: A case is a folder on disk.
+  clock: The time of the organisation.
   config: The data dir. What the organisation declares, and its layout version.
   textfile: Read and write a text file with frontmatter.

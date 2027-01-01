@@ -9,7 +9,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Literal, get_args
 
-from odas import config, textfile
+from odas import clock, config, textfile
 from odas.config import (
     Config,
     FlagField,
@@ -75,14 +75,14 @@ class LogEntry:
         at = folder_store.parse_created(self.frontmatter.get("aangemaakt"))
         if at is None:
             return ""
-        at = config.local(at)
+        at = clock.local(at)
         return f"{at:%H:%M}" if at.date().isoformat() == self.datum else ""
 
     @property
     def edited(self) -> str:
         """When a person last changed it, as the page shows a moment; "" when never."""
         at = folder_store.parse_created(self.frontmatter.get("gewijzigd"))
-        return f"{config.local(at):%Y.%m.%d %H:%M}" if at else ""
+        return f"{clock.local(at):%Y.%m.%d %H:%M}" if at else ""
 
 
 @dataclass
@@ -167,17 +167,17 @@ class Zaak:
         value = self.frontmatter.get(key, "")
         if not isinstance(f, FlagField) or not value.strip():
             return None
-        return FollowUp(due=f.due(value), passed=f.passed(value, config.now().date()))
+        return FollowUp(due=f.due(value), passed=f.passed(value, clock.now().date()))
 
     @property
     def created(self) -> datetime | None:
         at = folder_store.parse_created(self.frontmatter.get("aangemaakt"))
-        return config.local(at) if at else None
+        return clock.local(at) if at else None
 
     @property
     def modified(self) -> datetime | None:
         at = folder_store.parse_created(self.frontmatter.get("gewijzigd"))
-        return config.local(at) if at else None
+        return clock.local(at) if at else None
 
 
 def parse_entry_name(stem: str) -> tuple[str, str, str, str] | None:

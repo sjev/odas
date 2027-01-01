@@ -32,7 +32,7 @@ One commit for each step, and for each package in step 6. A fix comes with a tes
 3. Done: a note about the intake confirmation leaves an audit line.
 4. Done: an entry address that ends in `.md` works.
 5. Done: the audit line of `clean-log` names the subject.
-6. **Divide `config`.** The owner approved this structure; change `tools/structure.yaml` with it.
+6. **Divide `config`.** `clock` is done; `migrations` and `fields` are next. The owner approved this structure; change `tools/structure.yaml` with it.
 
    | Package | Job | Exports | Layer |
    |---|---|---|---|
@@ -44,7 +44,6 @@ One commit for each step, and for each package in step 6. A fix comes with a tes
    - `startup_banner` in `config/logging.py` reads `DATA_VERSION`, which moves up. Use `get_config().version`,
      if each caller runs after `ensure`.
    - `dataversion.py` uses `configload.resolve`, which is not an export. It needs a door with a clear name.
-   - `tests/spec/harness.py` freezes the clock at two paths, `odas.config.clock.now` and `odas.config.now`. Both move.
    - `scripts/README.md` names the folder of the migrations.
 7. **Put the review rules in `CLAUDE.md`, minimal version.** Only the ten rules, one short line each, without the history column.
    Leave out the limits, the procedure and the review agent.
@@ -55,7 +54,7 @@ Each step is done when its callers pass the review rules, `inv ci` is green, its
 ## Working rules
 - One package or part per commit. A spec keeps its scenarios and assertions, except where a step names a change.
 - `tests/arch/` enforces the layers and fails on an export without an outside caller. Do not add to `KNOWN`.
-- Exports now: `zaken` 56, `config` 49, `access` 23, `mail` 18, `notices` 11, `wetten` 9, `ai` 5, `backup` 5, `textfile` 6, `web` 1.
+- Exports now: `zaken` 56, `config` 46, `clock` 3, `access` 23, `mail` 18, `notices` 11, `wetten` 9, `ai` 5, `backup` 5, `textfile` 6, `web` 1.
   The count is a signal; the review is the test. Do not hide many options behind one function to lower it.
 - Never drop a key a person typed. `zaken.declared` is only for a writer that fills in fixed keys.
 - Put a new fault in old code in `backlog.md`, with its cause. Do not fix it here.

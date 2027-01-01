@@ -17,7 +17,8 @@ from conftest import LEEG, ZAAK, add_entry, post_log, token_of, write_config
 from fastapi.testclient import TestClient
 from test_overzicht import MARK, row_of
 
-from odas.config import get_config, now
+from odas.clock import now
+from odas.config import get_config
 from odas.config.config import Config
 from odas.zaken import zaak
 

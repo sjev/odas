@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import Response
 
-from odas import config, mail, textfile, zaken
+from odas import clock, config, mail, textfile, zaken
 from odas.web.core import forms
 from odas.web.core.templating import templates
 from odas.web.log import log_reply
@@ -55,7 +55,7 @@ async def edited_fields(request: Request, entry: zaken.LogEntry) -> dict[str, st
     """
     locked = _locked_keys(entry.frontmatter)
     typed = {k: v for k, v in (await forms.log_values(request)).items() if k not in locked}
-    return {**entry.frontmatter, **typed, "gewijzigd": config.stamp()}
+    return {**entry.frontmatter, **typed, "gewijzigd": clock.stamp()}
 
 
 async def refused(

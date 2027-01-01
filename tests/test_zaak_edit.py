@@ -16,7 +16,7 @@ from conftest import GRANTEE, LEEG, ZAAK, add_entry, leave_behind, rename_field,
 from fastapi.testclient import TestClient
 from markupsafe import escape
 
-from odas.config import clock
+from odas import clock
 from odas.zaken import index_write, zaak
 
 

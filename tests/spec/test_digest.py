@@ -13,7 +13,7 @@ from typer.testing import CliRunner, Result
 from odas import zaken
 from odas.access import User
 from odas.cli.cli import app
-from odas.config.clock import zone
+from odas.clock.clock import zone
 from odas.mail import MailError
 from odas.notices import DigestSettings
 from spec.harness import Sandbox, page
@@ -40,8 +40,8 @@ def _start(sandbox: Sandbox, now: str) -> None:
 
 def _move_clock(sandbox: Sandbox, now: str) -> None:
     moment = datetime.fromisoformat(now).replace(tzinfo=zone())
-    sandbox.monkeypatch.setattr("odas.config.clock.now", lambda: moment)
-    sandbox.monkeypatch.setattr("odas.config.now", lambda: moment)
+    sandbox.monkeypatch.setattr("odas.clock.clock.now", lambda: moment)
+    sandbox.monkeypatch.setattr("odas.clock.now", lambda: moment)
 
 
 def _digest(*options: str) -> Result:

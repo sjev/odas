@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from odas import config, zaken
+from odas import clock, config, zaken
 from odas.config import Field, FlagField, LatLonField, ToegangField
 
 # The heading names the case, and the rest is for the app, not about the case.
@@ -75,7 +75,7 @@ def render(folder: Path) -> str:
             [
                 f"# Zaak {z.ref}: {z.titel}",
                 "",
-                f"Export uit ODAS van {org}, {config.now():%Y-%m-%d}.",
+                f"Export uit ODAS van {org}, {clock.now():%Y-%m-%d}.",
                 "Opbouw: 1. Gegevens, 2. Samenvatting, 3. Logboek van oud naar nieuw.",
                 f"Richting in het logboek: IN = ontvangen door {org}, "
                 f"UIT = verstuurd door {org}, LOG = interne notitie van {org}.",

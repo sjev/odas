@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from odas import config, textfile
+from odas import clock, config, textfile
 from odas.config import FlagField, declared_key
 from odas.zaken import audit, documents, schema, zaak
 from odas.zaken.index_write import parse_raw, set_flag
@@ -77,7 +77,7 @@ def _write_entry(folder: Path, draft: LogDraft) -> Path:
     """Write a dated log entry; flat .md without files, dir+index.md with."""
     name_date = _parse_date(draft.day)
     slug = slugify(draft.fields.get("onderwerp", "")) or "entry"
-    fm = {**draft.fields, "aangemaakt": config.stamp(draft.at)}
+    fm = {**draft.fields, "aangemaakt": clock.stamp(draft.at)}
     # A data dir that declares no `van` gets none: its own schema calls the key unknown.
     if "van" in config.log_fields() and not fm.get("van"):
         fm["van"] = draft.sender
@@ -117,7 +117,7 @@ def _flag(folder: Path, direction: str, by: str) -> None:
     f = z.fields.get(declared_key(z.fields, FlagField))
     if not isinstance(f, FlagField):
         return
-    due = f.default_due(config.now().date())
+    due = f.default_due(clock.now().date())
     standing = z.follow_up
     if standing and (standing.due is None or standing.due <= due):
         return

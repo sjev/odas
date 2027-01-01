@@ -14,7 +14,7 @@ from datetime import date, datetime
 from email.message import EmailMessage
 from email.utils import parsedate_to_datetime
 
-from odas import config
+from odas import clock
 from odas.mail import htmltext
 
 FORWARD = re.compile(r"^\s*-*\s*(begin\s+)?(forwarded message|doorgestuurd bericht)", re.I)
@@ -168,7 +168,7 @@ def moment(value: str) -> datetime | None:
 def _day(value: str) -> str:
     """The date a wrapper states, as JJJJ-MM-DD by the clock of the org. Empty when unreadable."""
     if at := moment(value):
-        return config.local(at).date().isoformat()
+        return clock.local(at).date().isoformat()
     if iso := re.search(r"\b\d{4}-\d{2}-\d{2}\b", value):
         return iso.group(0)
     month, year = MONTH.search(value), re.search(r"\b\d{4}\b", value)

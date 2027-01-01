@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from odas import config, textfile, zaken
+from odas import clock, textfile, zaken
 from odas.config import Config, mailin_address
 from odas.mail import mail
 
@@ -98,7 +98,7 @@ def _sent_today(folder: Path, line: str) -> bool:
     trail = folder / zaken.AUDIT_FILE
     if not trail.is_file():
         return False
-    today = f"{config.now():%Y-%m-%d}"
+    today = f"{clock.now():%Y-%m-%d}"
     for raw in trail.read_text(encoding="utf8").splitlines():
         match = zaken.LINE.match(raw)
         if match is None:

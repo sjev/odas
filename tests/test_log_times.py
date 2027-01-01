@@ -17,8 +17,6 @@ from conftest import LEEG, TEAMLID, ZAAK, add_entry, post_log, write_config
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from odas import config
-from odas.config import clock
 from odas.config.settings import OrgProfile
 from odas.mail import mailin_store
 from odas.zaken import log_write, zaak, zaak_create
@@ -184,8 +182,8 @@ def test_a_zaak_made_after_midnight_here_shows_the_day_here(
     """00:30 in Amsterdam is still the day before in UTC; the page shows the day here."""
     moment = datetime(2026, 9, 28, 22, 30, tzinfo=UTC).astimezone(ZoneInfo("Europe/Amsterdam"))
     # The seam: the clock of the org. `stamp` reads it in its module, `audit` off the package.
-    monkeypatch.setattr(clock, "now", lambda: moment)
-    monkeypatch.setattr(config, "now", lambda: moment)
+    monkeypatch.setattr("odas.clock.clock.now", lambda: moment)
+    monkeypatch.setattr("odas.clock.now", lambda: moment)
 
     z = zaak_create.create_minimal("Nachtwerk", "hulpvraag")
 

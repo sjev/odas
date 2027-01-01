@@ -14,8 +14,8 @@ from httpx2 import Response
 
 from odas import zaken
 from odas.access.auth import COOKIE_NAME, create_session_token
+from odas.clock.clock import zone
 from odas.config import SmtpSettings
-from odas.config.clock import zone
 from odas.mail import mailin
 from odas.zaken import Document, Zaak
 
@@ -72,8 +72,8 @@ class Sandbox:
         self.monkeypatch.setattr("odas.mail.mail_transport._to_relay", self._to_relay)
         moment = datetime.fromisoformat(now).replace(tzinfo=zone())
         # The package re-exports `now`, so the clock module and the package both hold it.
-        self.monkeypatch.setattr("odas.config.clock.now", lambda: moment)
-        self.monkeypatch.setattr("odas.config.now", lambda: moment)
+        self.monkeypatch.setattr("odas.clock.clock.now", lambda: moment)
+        self.monkeypatch.setattr("odas.clock.now", lambda: moment)
         create_session_token(
             TEAMLID
         )  # the first session writes the signing key: setup, not a change

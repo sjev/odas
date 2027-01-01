@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 from jinja2 import Environment, FileSystemLoader
 
-from odas import config, mail, zaken
+from odas import clock, mail, zaken
 from odas.access import User, handle
 from odas.config import get_config
 from odas.notices.digest_settings import load_digest_settings
@@ -95,7 +95,7 @@ def _owner(z: zaken.Zaak, team: list[User]) -> tuple[User | None, str]:
 def _age(due: date | None) -> str:
     if due is None:
         return "datum onleesbaar"
-    days = (config.now().date() - due).days
+    days = (clock.now().date() - due).days
     if days == 0:
         return "vandaag"
     return "1 dag" if days == 1 else f"{days} dagen"
@@ -145,7 +145,7 @@ def _compose(to: str, cases: list[WaitingCase], coordinator: bool) -> Digest:
         count += " op jouw naam"
         which = "deze zaak" if one else "deze zaken"
         reason = f"Je ontvangt deze e-mail omdat je behandelaar bent van {which}."
-    today = config.now().date()
+    today = clock.now().date()
     return Digest(
         to=to,
         subject=f"{SUBJECT_TAG} {count} op te volgen",

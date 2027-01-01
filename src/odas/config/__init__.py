@@ -14,7 +14,6 @@ from odas.config.appconfig import (
     type_prefix,
 )
 from odas.config.appsecrets import FILE_MODE, SECRETS_TEMPLATE, get_secrets, require, secrets_path
-from odas.config.clock import local, now, stamp
 from odas.config.config import Config
 from odas.config.configload import CONFIG_TEMPLATE, config_path
 from odas.config.dataversion import DATA_VERSION, ensure, read_version
@@ -81,17 +80,14 @@ __all__ = [
     "get_config",
     "get_secrets",
     "intake_type",
-    "local",
     "log_fields",
     "mailin_address",
-    "now",
     "public_fields",
     "read_version",
     "require",
     "run",
     "secrets_path",
     "setup_logging",
-    "stamp",
     "startup_banner",
     "type_fields",
     "type_label",
