@@ -81,9 +81,6 @@ def _kept_files(folder: Path, change: zaken.LogChange) -> list[tuple[str, bytes]
 
     `bericht.eml` is proof of an earlier message, never a document of this one.
     """
-    entry = zaken.find_entry(folder, change.name)
-    if entry is None:
-        raise FileNotFoundError(change.name)
     dropped = {Path(name).name for name in change.remove} | {mail.RAW_NAME}
-    kept = [folder / rel for rel in entry.attachments if Path(rel).name not in dropped]
+    kept = [folder / rel for rel in change.entry.attachments if Path(rel).name not in dropped]
     return [(path.name, path.read_bytes()) for path in kept]

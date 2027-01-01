@@ -27,7 +27,6 @@ from odas.zaken.log_write import (
     append_line,
     change_entry,
     file_entry,
-    read_log_entry_raw,
 )
 from odas.zaken.naming import looks_like_ref
 from odas.zaken.schema import (
@@ -96,7 +95,6 @@ __all__ = [
     "pages_of",
     "parse_direction",
     "parse_raw",
-    "read_log_entry_raw",
     "recent",
     "ref_from_folder",
     "scan_log",

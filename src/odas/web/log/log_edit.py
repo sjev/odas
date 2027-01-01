@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from fastapi import Request
@@ -29,20 +30,18 @@ def _locked_keys(frontmatter: dict[str, str]) -> list[str]:
     return list(forms.MAIL_KEYS) if carries_message(frontmatter) else []
 
 
-def page_context(folder: Path, ref: str, entry_name: str, raw: str) -> dict[str, object]:
+def page_context(folder: Path, ref: str, entry: zaken.LogEntry) -> dict[str, object]:
     """Context for the log-entry editor form."""
-    entry = zaken.find_entry(folder, entry_name)
-    fm, body, _ = textfile.parse_or_raw(raw)
     return {
         "ref": ref,
         "base_url": f"/zaken/{ref}",
-        "entry_name": entry_name.removesuffix(".md"),  # canonical identity in every emitted URL
-        "fm": fm,
-        "body": body,
-        "attachments": [p.split("/")[-1] for p in entry.attachments] if entry else [],
+        "entry_name": entry.name,
+        "fm": entry.frontmatter,
+        "body": entry.body,
+        "attachments": [p.split("/")[-1] for p in entry.attachments],
         "can_attach": True,  # a flat entry is promoted to a folder on its first attachment
-        "direction": entry.direction if entry else "",
-        "locked": _locked_keys(fm),
+        "direction": entry.direction,
+        "locked": _locked_keys(entry.frontmatter),
         "known": log_reply.known_addresses(zaken.load(folder)),
         "error": None,
     }
@@ -66,8 +65,9 @@ async def refused(
     form = await request.form()
     fields = await edited_fields(request, entry)
     raw = zaken.dump(fields, str(form.get("body", "")), config.log_fields())
-    ref = request.path_params["ref"]
-    context = page_context(folder, ref, entry.name, raw)
+    fields, body, _ = textfile.parse_or_raw(raw)
+    typed = replace(entry, frontmatter=fields, body=body)
+    context = page_context(folder, request.path_params["ref"], typed)
     context["error"] = str(error)
     context["mail_error"] = str(error) if isinstance(error, mail.MailError) else ""
     return templates.TemplateResponse(

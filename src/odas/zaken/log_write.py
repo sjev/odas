@@ -50,7 +50,7 @@ class LogChange:
     direction does rename it: the direction is a part of the name.
     """
 
-    name: str  # the entry to change
+    entry: LogEntry  # the one to change, as it is on disk now
     direction: Direction
     fields: dict[str, str]
     body: str
@@ -150,38 +150,27 @@ def file_entry(folder: Path, draft: LogDraft, by: str, act: str = "") -> Path:
     return path
 
 
-def entry_path(folder: Path, name: str) -> Path | None:
-    """Resolve an entry name to the file or folder that *is* the entry. None if unsafe.
+def entry_path(folder: Path, entry: LogEntry) -> Path:
+    """The file or the folder that *is* the entry. Raises `FileNotFoundError` when it is gone.
 
-    The name is the stem: a flat entry is the file `<stem>.md`, one with attachments
-    is the folder `<stem>/`. A caller that moves an entry whole wants this; one that
-    reads its text wants `_entry_index_path`.
+    A flat entry is the file `<name>.md`; one with attachments is the folder `<name>/`. A
+    caller that moves an entry whole wants this; one that writes its text wants `_index_path`.
     """
-    if "/" in name or ".." in name or name.startswith("."):
-        return None
-    flat = folder / "log" / f"{name}.md"
+    # The folder first, as `find_entry` does: with both on disk, a save must not put the
+    # text of the one over the other.
+    entry_dir = folder / "log" / entry.name
+    if entry_dir.is_dir():
+        return entry_dir
+    flat = folder / "log" / f"{entry.name}.md"
     if flat.is_file():
         return flat
-    entry_dir = folder / "log" / name
-    return entry_dir if (entry_dir / "index.md").is_file() else None
+    raise FileNotFoundError(entry.name)
 
 
-def _entry_index_path(folder: Path, name: str) -> Path | None:
-    """Resolve an entry name to the file holding its text. None if missing/unsafe.
-
-    Which shape the entry has today is not the caller's business — that is what lets
-    `change_entry` promote one into the other.
-    """
-    entry = entry_path(folder, name)
-    if entry is None:
-        return None
-    return entry if entry.is_file() else entry / "index.md"
-
-
-def read_log_entry_raw(folder: Path, name: str) -> str | None:
-    """Raw index.md text of one log entry, for the editor. None if not found."""
-    index = _entry_index_path(folder, name)
-    return index.read_text(encoding="utf8") if index else None
+def _index_path(folder: Path, entry: LogEntry) -> Path:
+    """The file that holds the text of the entry, in either shape."""
+    path = entry_path(folder, entry)
+    return path / "index.md" if path.is_dir() else path
 
 
 def change_entry(folder: Path, change: LogChange, by: str, audit_line: str = "") -> None:
@@ -192,9 +181,7 @@ def change_entry(folder: Path, change: LogChange, by: str, audit_line: str = "")
     not its subject.
     Raises `FileNotFoundError`, or `ValueError` (Dutch), before anything is written.
     """
-    index = _entry_index_path(folder, change.name)
-    if index is None:
-        raise FileNotFoundError(change.name)
+    index = _index_path(folder, change.entry)
     text = _text_of(change)
     if change.add:
         index = _promote(index)
@@ -202,7 +189,7 @@ def change_entry(folder: Path, change: LogChange, by: str, audit_line: str = "")
     if index.name == "index.md":
         _change_files(index.parent, change)
     _redirect(index, change.direction)
-    subject = change.fields.get("onderwerp") or change.name
+    subject = change.fields.get("onderwerp") or change.entry.name
     audit.add_audit_line(
         folder, audit_line or f"log-item bewerkt ({change.direction}): {subject}", by
     )
@@ -215,9 +202,7 @@ def append_line(folder: Path, entry: LogEntry, line: str, by: str) -> None:
     It sets no `gewijzigd` on the entry: that stamp says a person changed the words.
     No check of the fields: the line must also land on an entry with a fault.
     """
-    index = _entry_index_path(folder, entry.name)
-    if index is None:
-        raise FileNotFoundError(entry.name)
+    index = _index_path(folder, entry)
     raw = index.read_text(encoding="utf8").rstrip()
     textfile.write_text(index, f"{raw}\n\n{line}\n")
     audit.add_audit_line(folder, line[:1].lower() + line[1:].removesuffix("."), by)

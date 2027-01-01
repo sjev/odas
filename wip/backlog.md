@@ -26,12 +26,11 @@
   Cause: `log_create` and `log_edit_submit` in `src/odas/web/log/routes_log.py` call `notices.send_mentions` on the event loop. Use `run_in_threadpool`.
 - No warning shows when a mention mail fails for a person without a name in pocket-id.
   Cause: `send_mentions` in `src/odas/notices/mention.py` returns an empty name. Return the address.
-- An entry address that ends in `.md` fails. The delete gives a 500. The edit form and a save give a 404.
-  A send from such an address mails first and then gives a 404, so the mail is not in the log.
-  Cause: `find_entry` in `src/odas/zaken/zaak.py` removes the suffix; `entry_path` in `src/odas/zaken/log_write.py` does not.
-  Fix: pass the `LogEntry` to the writers, or answer 404 everywhere. The app itself makes no such address.
+- The entry editor shows the raw file text in the text box when it refuses a value that the file cannot hold.
+  The other boxes are then empty, and a second save stores that raw text. Cause: `refused` in `src/odas/web/log/log_edit.py`
+  reads the typed fields back with `parse_or_raw`. Fix: give the template the typed fields.
 - The entry editor loses a typed direction when it refuses a save. It shows the direction on disk again.
-  Cause: `page_context` in `src/odas/web/log/log_edit.py`.
+  Cause: `refused` in `src/odas/web/log/log_edit.py` does not copy the typed direction.
 - `zaken.write_index` leaves no audit line, and its name does not say so. Only the demo data uses it outside `zaken`.
   Cause: `src/odas/cli/demo_seed_cases.py:21`. Fix: let the demo use an audited writer, and take the name out of the exports.
 - Daily digest: clear the old follow-up flags. Each passed flag repeats in the mail every day.

@@ -30,9 +30,7 @@ One commit for each step, and for each package in step 6. A fix comes with a tes
 1. Done: a login never leads to another site.
 2. Done: a subject with `---` does not break a case.
 3. Done: a note about the intake confirmation leaves an audit line.
-4. **An entry address that ends in `.md` works**, for the edit form, a save, a send and a delete.
-   - Pass the `LogEntry`, not its name: `zaken.trash_entry(folder, entry, by)` and `LogChange(entry=...)`.
-     Each then needs one lookup. `_kept_files` in `log_send.py` needs none.
+4. Done: an entry address that ends in `.md` works.
 5. **The audit line of `clean-log` names the subject**, not the entry. `change_entry` then takes `act`, as `file_entry` does,
    in place of `audit_line`. Update `mail.file_sent_edit`, `cli_clean.py` and the clean-log test in `tests/test_cli.py`.
 6. **Divide `config`.** The owner approved this structure; change `tools/structure.yaml` with it.
@@ -58,7 +56,7 @@ Each step is done when its callers pass the review rules, `inv ci` is green, its
 ## Working rules
 - One package or part per commit. A spec keeps its scenarios and assertions, except where a step names a change.
 - `tests/arch/` enforces the layers and fails on an export without an outside caller. Do not add to `KNOWN`.
-- Exports now: `zaken` 57, `config` 49, `access` 23, `mail` 18, `notices` 11, `wetten` 9, `ai` 5, `backup` 5, `textfile` 6, `web` 1.
+- Exports now: `zaken` 56, `config` 49, `access` 23, `mail` 18, `notices` 11, `wetten` 9, `ai` 5, `backup` 5, `textfile` 6, `web` 1.
   The count is a signal; the review is the test. Do not hide many options behind one function to lower it.
 - Never drop a key a person typed. `zaken.declared` is only for a writer that fills in fixed keys.
 - Put a new fault in old code in `backlog.md`, with its cause. Do not fix it here.

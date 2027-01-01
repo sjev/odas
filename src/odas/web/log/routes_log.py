@@ -102,13 +102,11 @@ async def people(request: Request, ref: str) -> Response:
 @router.get("/zaken/{ref}/log/{entry_name}/bewerken", tags=["ui"])
 async def log_edit_form(request: Request, ref: str, entry_name: str) -> Response:
     folder = zaak_folder(request, ref)
-    raw = zaken.read_log_entry_raw(folder, entry_name)
-    if raw is None:
-        raise HTTPException(status_code=404, detail="log-item niet gevonden")
+    entry = _entry_or_404(folder, entry_name)
     return templates.TemplateResponse(
         request=request,
         name=log_edit.TEMPLATE,
-        context=log_edit.page_context(folder, ref, entry_name, raw),
+        context=log_edit.page_context(folder, ref, entry),
     )
 
 
@@ -125,8 +123,8 @@ async def log_delete_form(request: Request, ref: str, entry_name: str) -> Respon
             "kop": "Logboek-item verwijderen",
             "wat": entry.frontmatter.get("onderwerp") or entry.name,
             "aantal": len(entry.attachments),
-            "action_url": f"/zaken/{ref}/log/{entry_name}/verwijderen",
-            "cancel_url": f"/zaken/{ref}/log/{entry_name}/bewerken",
+            "action_url": f"/zaken/{ref}/log/{entry.name}/verwijderen",
+            "cancel_url": f"/zaken/{ref}/log/{entry.name}/bewerken",
         },
     )
 
@@ -134,8 +132,7 @@ async def log_delete_form(request: Request, ref: str, entry_name: str) -> Respon
 @router.post("/zaken/{ref}/log/{entry_name}/verwijderen", tags=["ui"])
 async def log_delete(request: Request, ref: str, entry_name: str) -> Response:
     folder = zaak_folder(request, ref)
-    _entry_or_404(folder, entry_name)
-    zaken.trash_entry(folder, entry_name, get_by(request))
+    zaken.trash_entry(folder, _entry_or_404(folder, entry_name), get_by(request))
     return RedirectResponse(f"/zaken/{ref}", status_code=303)
 
 
@@ -186,7 +183,7 @@ async def log_edit_submit(
 
     try:
         change = zaken.LogChange(
-            name=entry_name,
+            entry=entry,
             direction=zaken.parse_direction(direction),
             fields=await log_edit.edited_fields(request, entry),
             body=body,
@@ -202,7 +199,7 @@ async def log_edit_submit(
     except (mail.MailError, ValueError) as e:
         return await log_edit.refused(request, folder, entry, e)
 
-    label = change.fields.get("onderwerp") or entry_name
+    label = change.fields.get("onderwerp") or entry.name
     link = str(request.url_for("zaak_view", zaak_id=ref))
     notice = notices.MentionNotice(ref=ref, onderwerp=label, text=body, link=link, by=by)
     not_told = notices.send_mentions(folder, notice, mentions)

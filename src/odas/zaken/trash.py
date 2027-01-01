@@ -15,6 +15,7 @@ from pathlib import Path
 
 from odas.config import Config
 from odas.zaken import audit, log_write, zaak
+from odas.zaken.zaak import LogEntry
 
 log = logging.getLogger(__name__)
 
@@ -43,14 +44,10 @@ def move(source: Path, trash_dir: Path) -> None:
     os.replace(source, _free_name(trash_dir, source.name))
 
 
-def trash_entry(folder: Path, name: str, by: str) -> None:
+def trash_entry(folder: Path, entry: LogEntry, by: str) -> None:
     """Move one log entry into its own zaak's prullenbak. Raises FileNotFoundError."""
-    path = log_write.entry_path(folder, name)
-    entry = zaak.find_entry(folder, name)
-    if path is None or entry is None:
-        raise FileNotFoundError(name)
-    move(path, folder / TRASH)
-    log.info(f"Log entry deleted: ref={folder.name!r} entry={name!r}")
+    move(log_write.entry_path(folder, entry), folder / TRASH)
+    log.info(f"Log entry deleted: ref={folder.name!r} entry={entry.name!r}")
     subject = entry.frontmatter.get("onderwerp") or entry.name
     audit.add_audit_line(folder, f"log-item verwijderd ({entry.direction}): {subject}", by)
 

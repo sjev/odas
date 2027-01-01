@@ -18,7 +18,6 @@ import typer
 
 from odas import mail, zaken
 from odas.mail import RAW_NAME
-from odas.zaken import parse_raw
 
 PREVIEW = 12  # lines of the cut shown per entry; --full shows every one
 
@@ -52,11 +51,7 @@ def clean_log(
     total = entries = 0
     for folder in _folders(ref):
         for entry in zaken.scan_log(folder):
-            raw = zaken.read_log_entry_raw(folder, entry.name)
-            if raw is None:
-                continue
-            fm, body = parse_raw(raw)
-            cut = mail.cut_at(body)
+            cut = mail.cut_at(entry.body)
             if cut < 0:
                 continue
             index = folder / "log" / entry.name / "index.md"
@@ -64,16 +59,16 @@ def clean_log(
             if not (index.parent / RAW_NAME).is_file():
                 typer.echo(f"skipped, no {RAW_NAME}: {here}  log/{entry.name}")
                 continue
-            removed = len(body.splitlines()) - cut
+            removed = len(entry.body.splitlines()) - cut
             total, entries = total + removed, entries + 1
             typer.echo(f"\n{here}  log/{entry.name}  ({removed} lines)")
             if write:
-                own = mail.strip_quote(body)[0]
-                change = zaken.LogChange(entry.name, entry.direction, fields=fm, body=own)
+                own = mail.strip_quote(entry.body)[0]
+                change = zaken.LogChange(entry, entry.direction, entry.frontmatter, own)
                 line = f"citaat ingekort: {entry.name}"
                 zaken.change_entry(folder, change, by="clean-log", audit_line=line)
             else:
-                typer.echo("\n".join(_preview(index, body, cut, full)))
+                typer.echo("\n".join(_preview(index, entry.body, cut, full)))
 
     done = "removed" if write else "to remove"
     tail = "" if write else "  Use --write to remove them, --full to see every line."

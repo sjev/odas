@@ -144,6 +144,45 @@ def test_editing_an_entry_keeps_its_name(client: TestClient) -> None:
     assert entry.name == name  # the name is identity, fixed at creation
 
 
+def test_an_entry_address_that_ends_in_md_works(client: TestClient, tmp_path: Path) -> None:
+    """A person copies the file name from the disk; it names the same entry."""
+    outbox = use_outbox(tmp_path)
+    name = _saved_entry(client, aan="b@example.org")
+    address = f"{BASE}/log/{name}.md"
+    form = {"onderwerp": "Uw hulpvraag", "aan": "b@example.org"}
+
+    def post(page: str, **data: str) -> int:
+        return client.post(f"{address}/{page}", data=data, follow_redirects=False).status_code
+
+    assert "We kijken ernaar." in client.get(f"{address}/bewerken").text
+    assert post("bewerken", body="Eerst bewaard.", **form) == 303
+    assert zaak.load(_folder()).log_entries[0].body == "Eerst bewaard."
+    assert post("bewerken", body="Nu verstuurd.", action="send", **form) == 303
+    (entry,) = zaak.load(_folder()).log_entries
+    assert entry.name == name
+    assert entry.attachments == [f"log/{name}/bericht.eml"]
+    assert len(eml_files(outbox)) == 1
+    assert client.get(f"{address}/verwijderen").status_code == 200
+    assert post("verwijderen") == 303
+    assert zaak.load(_folder()).log_entries == []
+
+
+def test_a_save_never_empties_the_file_beside_a_folder_with_its_name(client: TestClient) -> None:
+    """A stop in the middle of a promotion leaves both on disk."""
+    flat = add_entry(_folder(), "LOG", "notitie", "Eerst.", day="2026-05-20")
+    flat.with_suffix("").mkdir()
+
+    page = client.get(f"{BASE}/log/{flat.stem}/bewerken").text
+    shown = re.search(r'<textarea[^>]*name="body"[^>]*>(.*?)</textarea>', page, re.S)
+    assert shown is not None
+    r = client.post(
+        f"{BASE}/log/{flat.stem}/bewerken", data={"body": shown.group(1)}, follow_redirects=False
+    )
+
+    assert r.status_code == 303
+    assert "Eerst." in flat.read_text(encoding="utf8")
+
+
 def test_the_direction_of_an_entry_can_change_after_the_fact(client: TestClient) -> None:
     """A note filed as LOG by mistake becomes UIT; the text and the files come along."""
     name = add_entry(
