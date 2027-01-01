@@ -133,3 +133,30 @@ def test_a_note_cannot_be_sent_as_mail(sandbox: Sandbox) -> None:
     )
     assert sandbox.sent == []
     assert sandbox.changed_files() == {}
+
+
+def test_a_mail_with_a_bad_day_is_refused_and_does_not_leave(sandbox: Sandbox) -> None:
+    # given: an empty case
+    sandbox.datadir("veenwacht", now="2026-05-20 10:00")
+    ref = "zk-48595"
+
+    # when: a team member presses send on a message with a day ODAS cannot read
+    r = sandbox.client.post(
+        f"/zaken/{ref}/log",
+        data={
+            "direction": "UIT",
+            "entry_date": "20-05-2026",
+            "onderwerp": "Uw hulpvraag",
+            "body": "We kijken ernaar.",
+            "aan": "b@example.org",
+            "action": "send",
+        },
+        follow_redirects=False,
+    )
+
+    # then: the form names the bad day, no mail leaves and nothing is saved
+    assert r.status_code == 422
+    context: dict[str, object] = r.context  # type: ignore[attr-defined]
+    assert context["log_error"] == "Ongeldige datum: 20-05-2026. Gebruik JJJJ-MM-DD."
+    assert sandbox.sent == []
+    assert sandbox.changed_files() == {}

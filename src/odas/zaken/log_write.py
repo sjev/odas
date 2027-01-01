@@ -37,6 +37,11 @@ class LogDraft:
     files: list[tuple[str, bytes]] = field(default_factory=list)
     at: datetime | None = None  # a message brings its own moment; a typed entry is now
 
+    def check(self) -> None:
+        """Raise `ValueError` (Dutch) on a bad day or field."""
+        schema.validate(self.fields, config.log_fields())
+        _parse_date(self.day)
+
 
 def _letters_on(log_dir: Path, name_date: str) -> set[str]:
     """Ordering letters already used on `name_date`, so the next entry gets a free one."""
@@ -118,7 +123,7 @@ def file_entry(folder: Path, draft: LogDraft, by: str, act: str = "") -> Path:
     Without an `act` the entry was typed: `log-item aangemaakt (<direction>)`.
     Raises `ValueError` (Dutch) on a bad day or field, before anything is written.
     """
-    schema.validate(draft.fields, config.log_fields())
+    draft.check()
     path = file_entry_unaudited(folder, draft, by)
     subject = draft.fields.get("onderwerp") or path.name.removesuffix(".md")
     act = act or f"log-item aangemaakt ({draft.direction})"

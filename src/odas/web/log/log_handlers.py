@@ -122,6 +122,7 @@ async def send_and_file(folder: Path, ref: str, draft: zaken.LogDraft, by: str) 
     The wire first: an entry that claims it went out when it did not is the one
     state a person cannot recover from.
     """
+    draft.check()  # a mail that left cannot be refused any more
     msg = await send_entry(ref, draft.fields, draft.body, by, draft.files)
     return await run_in_threadpool(mail.file_sent, folder, msg, draft, by)
 
