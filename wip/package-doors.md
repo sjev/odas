@@ -28,7 +28,7 @@ Stop only after 3 failed attempts at the same problem, or when every next step n
 2. **Done.** `backup`, `notices` and `textfile` are packages.
 3. **Finish `zaken`.** One commit for each part:
    1. **Done.** Delete writes its own audit line: `zaken.trash_zaak`, `zaken.trash_entry`.
-   2. Fix the fault: `handle_log_edit` can mail an entry before it checks a required field. Check before the send, as `send_and_file` does.
+   2. **Done.** Fixed: an edit checks its fields before the mail leaves.
    3. Change writes its own audit line: `handle_log_edit` in `web/log/log_handlers.py`, and `cli_clean.py`. Give `handle_log_edit` the form of `log_create`.
    4. Divide `log_handlers.py` by job: `log_send.py` for the send, `log_edit.py` for the edit.
    5. `zaken.write` gets a name that says "audit". It stays an export for events that change no entry, such as a notice that left.

@@ -1,5 +1,9 @@
 # Backlog
 
+- **Serious:** a subject with `---` can make a case unreadable. `RE: deel 1 --- deel 2` gives a 500 on the case page.
+  Without a colon, as in `deel 1 --- deel 2`, the subject is cut and the fields below it land in the text.
+  The entry then has no lock, so the same mail can go out twice. A received mail can cause this too:
+  the entry is on disk, but it has no audit line, and the next mail to that case probably fails. Cause: `parse` in `src/odas/textfile/textfile.py` splits on `---` anywhere, not on a line of its own.
 - B2: the days left to a deadline count from the machine date, not the org clock.
   Spec: `tests/spec/test_case_page.py`. Cause: `date.today()` in `src/odas/config/fields/termijn.py:30`.
   The same call fills the default log date in `src/odas/web/zaken/zaak_view.py:158` and `src/odas/web/log/routes_log.py:40`.

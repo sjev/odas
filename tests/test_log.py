@@ -1004,6 +1004,35 @@ def test_a_send_from_the_editor_that_fails_changes_nothing(
     assert entry.attachments == []
 
 
+@pytest.mark.parametrize(
+    ("typed", "refusal"),
+    [
+        ({"onderwerp": "Uw hulpvraag"}, "Veld &#39;kenmerk&#39; is verplicht."),
+        ({"onderwerp": "RE: deel 1 --- deel 2", "kenmerk": "K-1"}, "Ongeldige frontmatter"),
+    ],
+    ids=["a required field is empty", "the file cannot hold the subject"],
+)
+def test_the_editor_refuses_a_bad_field_before_the_mail_leaves(
+    client: TestClient, tmp_path: Path, typed: dict[str, str], refusal: str
+) -> None:
+    """A mail that left cannot be refused any more, and the person could send it twice."""
+    outbox = use_outbox(tmp_path)
+    name = _saved_entry(client, aan="b@example.org")
+    config = yaml.safe_load((tmp_path / ".app" / "config.yaml").read_text(encoding="utf8"))
+    config["fields"]["log"]["kenmerk"] = {"type": "str", "required": True}
+    write_config(tmp_path, config)
+
+    r = client.post(
+        f"{BASE}/log/{name}/bewerken",
+        data={"body": "x.", "aan": "b@example.org", "action": "send", **typed},
+    )
+
+    assert r.status_code == 422
+    assert refusal in r.text
+    assert eml_files(outbox) == []
+    assert zaak.load(_folder()).log_entries[-1].body == "We kijken ernaar."  # nothing was written
+
+
 def test_an_entry_is_never_sent_twice(client: TestClient, tmp_path: Path) -> None:
     """A stale page asks to send an item that already went. One message stays one."""
     outbox = use_outbox(tmp_path)

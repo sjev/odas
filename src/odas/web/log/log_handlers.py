@@ -161,10 +161,15 @@ async def handle_log_edit(
             error = "Dit bericht is al verstuurd."
         else:
             try:
+                # A mail that left cannot be refused any more.
+                typed, _ = zaken.parse_raw(zaken.dump(fm, body, config.log_fields()))
+                zaken.validate(typed, config.log_fields())
                 kept = kept_attachments(folder, existing, verwijder)
                 msg = await send_entry(ref, fm, body, by, [*kept, *docs])
             except mail.MailError as e:
                 error = mail_error = str(e)
+            except ValueError as e:
+                error = str(e)
     if msg is not None:
         fm = {**fm, **mail.message_fields(msg)}
         docs = [mail.proof(msg), *docs]
