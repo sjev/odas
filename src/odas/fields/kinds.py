@@ -1,4 +1,6 @@
-"""Field kinds: one module per component, `FIELD_TYPES` names them all.
+"""Field kinds: one module per component, and `FIELD_TYPES` names them.
+
+`soort` is not here: it names a type that the data dir declares, so `odas.config` adds it.
 
 A `type:` in `.app/config.yaml` resolves through the registry below to a class,
 and the class carries the behaviour -- validation, serialization, and the name
@@ -8,8 +10,8 @@ module, add the template, and name it here.
 
 from __future__ import annotations
 
-from odas.config.fields.base import ROLES, Field, Option, _as_editable, _as_option, _as_options
-from odas.config.fields.basic import (
+from odas.fields.base import Field
+from odas.fields.basic import (
     BoolField,
     DateField,
     DateTimeField,
@@ -22,15 +24,14 @@ from odas.config.fields.basic import (
     StrListField,
     TextField,
 )
-from odas.config.fields.flag import FlagField
-from odas.config.fields.latlon import LatLonField
-from odas.config.fields.soort import SoortField
-from odas.config.fields.status import DEFAULT_STATUS, StatusField
-from odas.config.fields.termijn import TermijnField
-from odas.config.fields.toegang import ToegangField
-from odas.config.fields.token import ReplyTokenField, TokenField
-from odas.config.fields.user import UserField
-from odas.config.fields.zaken import ZakenField
+from odas.fields.flag import FlagField
+from odas.fields.latlon import LatLonField
+from odas.fields.status import StatusField
+from odas.fields.termijn import TermijnField
+from odas.fields.toegang import ToegangField
+from odas.fields.token import ReplyTokenField, TokenField
+from odas.fields.user import UserField
+from odas.fields.zaken import ZakenField
 
 
 def declared_key(fields: dict[str, Field], kind: type[Field]) -> str:
@@ -59,43 +60,9 @@ FIELD_TYPES: dict[str, type[Field]] = {
     "flag": FlagField,
     "status": StatusField,
     "termijn": TermijnField,
-    "soort": SoortField,
     "toegang": ToegangField,
     "list[email]": EmailListField,
     "list[str]": StrListField,
     "list[ref]": RefListField,
     "zaken": ZakenField,
 }
-
-__all__ = [
-    "DEFAULT_STATUS",
-    "FIELD_TYPES",
-    "ROLES",
-    "BoolField",
-    "DateField",
-    "DateTimeField",
-    "EmailField",
-    "EmailListField",
-    "EnumField",
-    "Field",
-    "FlagField",
-    "LatLonField",
-    "Option",
-    "RefField",
-    "RefListField",
-    "ReplyTokenField",
-    "SoortField",
-    "StatusField",
-    "StrField",
-    "StrListField",
-    "TermijnField",
-    "TextField",
-    "ToegangField",
-    "TokenField",
-    "UserField",
-    "ZakenField",
-    "_as_editable",
-    "_as_option",
-    "_as_options",
-    "declared_key",
-]

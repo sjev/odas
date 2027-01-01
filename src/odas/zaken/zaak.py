@@ -9,9 +9,10 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Literal, get_args
 
-from odas import clock, config, textfile
-from odas.config import (
-    Config,
+from odas import clock, textfile
+from odas.config import Config, default_type_name, type_fields
+from odas.fields import (
+    Field,
     FlagField,
     LatLonField,
     StatusField,
@@ -19,8 +20,6 @@ from odas.config import (
     ToegangField,
     UserField,
     declared_key,
-    default_type_name,
-    type_fields,
 )
 from odas.zaken import folder_store
 
@@ -99,7 +98,7 @@ class Zaak:
     token: str = ""  # the capability behind /inzien-<token>; "" for a type without one
 
     @property
-    def fields(self) -> dict[str, config.Field]:
+    def fields(self) -> dict[str, Field]:
         """The field declaration of this zaak's soort."""
         return type_fields(self.soort)
 
@@ -108,7 +107,7 @@ class Zaak:
         """Display name. The folder slug is frozen at creation, so this is the rename."""
         return self.frontmatter.get("titel") or self.ref
 
-    def _value_of(self, kind: type[config.Field]) -> str:
+    def _value_of(self, kind: type[Field]) -> str:
         """This zaak's value for the field of that kind; "" for a type without one.
 
         `declared_key` returns "", which is never a frontmatter key, so a type

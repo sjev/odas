@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from odas.config.fields.basic import EmailListField
+from odas.fields.basic import EmailListField
 
 
 class ToegangField(EmailListField):

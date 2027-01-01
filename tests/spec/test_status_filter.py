@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 
 from httpx2 import Response
 
-from odas.config import Option
+from odas.fields import Option
 from spec.harness import Sandbox, listed, page
 
 

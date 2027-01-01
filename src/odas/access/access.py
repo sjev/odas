@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi import Request
 
 from odas import zaken
-from odas.config import ZakenField
+from odas.fields import ZakenField
 from odas.zaken import Zaak
 
 

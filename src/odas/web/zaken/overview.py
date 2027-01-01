@@ -14,17 +14,8 @@ from collections.abc import Callable
 from datetime import date, datetime
 from typing import Any
 
-from odas.config import (
-    Option,
-    RefField,
-    RefListField,
-    StatusField,
-    all_types,
-    declared_key,
-    default_type_name,
-    type_fields,
-    type_label,
-)
+from odas.config import all_types, default_type_name, type_fields, type_label
+from odas.fields import Option, RefField, RefListField, StatusField, declared_key
 from odas.web.zaken import zaak_columns
 from odas.zaken import Zaak, terms
 

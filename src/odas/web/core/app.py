@@ -11,15 +11,8 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from odas import PACKAGE_DIR, migrations
 from odas.access import AuthMiddleware, setup_security_log
-from odas.config import (
-    Config,
-    FlagField,
-    all_types,
-    get_config,
-    intake_type,
-    setup_logging,
-    startup_banner,
-)
+from odas.config import Config, all_types, get_config, intake_type, setup_logging, startup_banner
+from odas.fields import FlagField
 from odas.web.api.routes_api import router as api_router
 from odas.web.core.routes_auth import router as auth_router
 from odas.web.core.upload_log import UploadLogMiddleware

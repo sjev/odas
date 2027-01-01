@@ -1,13 +1,13 @@
 """Canonical frontmatter serialization and validation.
 
-Field declarations themselves live in `appconfig`; this module only reads them.
+Field declarations themselves live in `odas.config`; this module only reads them.
 """
 
 from __future__ import annotations
 
 import json
 
-from odas.config import Field
+from odas.fields import Field
 
 __all__ = [
     "declared",

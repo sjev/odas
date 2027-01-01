@@ -8,7 +8,7 @@
 - A typed value changes when YAML reads it as another type: `no` becomes `False`, `1.10` becomes `1.1`, `010` becomes `8`, `null` becomes empty.
   Cause: `_needs_quote` in `src/odas/zaken/schema.py` does not quote these words. `_dump_field` never quotes an item of a `multi` field.
 - B2: the days left to a deadline count from the machine date, not the org clock.
-  Spec: `tests/spec/test_case_page.py`. Cause: `date.today()` in `src/odas/config/fields/termijn.py:30`.
+  Spec: `tests/spec/test_case_page.py`. Cause: `date.today()` in `src/odas/fields/termijn.py:30`.
   The same call fills the default log date in `src/odas/web/zaken/zaak_view.py:158` and `src/odas/web/log/routes_log.py:40`.
 - B3: a reply keeps the line that names the quoted sender when that name follows `schreef`.
   Dutch Gmail writes `Op vr 31 jul 2026 om 10:00 schreef Naam <adres>:`.
@@ -18,6 +18,9 @@
   Near it, `src/odas/access/middleware.py:123` puts the path in `?next=` unencoded. An `&` then cuts the address.
 - The login accepts an ID token that is past its end time. The risk is small: the token comes straight from pocket-id.
   Cause: `verify_id_token` in `src/odas/access/oidc.py` checks the issuer and the audience, not `exp`.
+- The web or the mail container can serve an old config until a restart, when both start together on an old data dir.
+  Cause: `ensure` in `src/odas/migrations/dataversion.py` keeps the cached config when the other container did the migration.
+  Fix: call `get_config.cache_clear()` on each path of `ensure` that serves the data dir.
 - The container output holds every `/inzien-` token. uvicorn's request log is on by default and prints the full path.
   Cause: `uvicorn.run` in `src/odas/web/core/server.py:23`. Whoever reads `docker logs` can open those cases. Mask the token.
 - A visitor can type the address of a colleague as the name of a reaction. The audit line then names that colleague as the actor.

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import typer
 
 if TYPE_CHECKING:
-    from odas.config import Field
+    from odas.fields import Field
 
 app = typer.Typer(help="Inspect and validate the data dir's schema.", no_args_is_help=True)
 

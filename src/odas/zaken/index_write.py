@@ -14,15 +14,8 @@ from pathlib import Path
 import yaml
 
 from odas import textfile
-from odas.config import (
-    Field,
-    FlagField,
-    StatusField,
-    declared_key,
-    default_type_name,
-    field_for_key,
-    type_fields,
-)
+from odas.config import default_type_name, field_for_key, type_fields
+from odas.fields import Field, FlagField, StatusField, declared_key
 from odas.zaken import audit, schema, zaak
 from odas.zaken.zaak_create import write_index
 

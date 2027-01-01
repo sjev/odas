@@ -5,7 +5,8 @@ from __future__ import annotations
 from fastapi import Request
 from starlette.datastructures import UploadFile  # the base class: accepts both flavours
 
-from odas.config import Field, log_fields
+from odas.config import log_fields
+from odas.fields import Field
 
 _MAX_FILES = 150
 _MAX_FILE_BYTES = 150 * 1024 * 1024

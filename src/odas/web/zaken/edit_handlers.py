@@ -12,7 +12,7 @@ from fastapi import Request
 from fastapi.responses import RedirectResponse, Response
 
 from odas import access, textfile, zaken
-from odas.config import ToegangField, declared_key
+from odas.fields import ToegangField, declared_key
 from odas.web.core.templating import templates
 from odas.web.zaken.zaak_view import edit_context
 

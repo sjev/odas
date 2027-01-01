@@ -8,7 +8,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 
 from odas import access, zaken
-from odas.config import ZakenField
+from odas.fields import ZakenField
 from odas.web.core.templating import templates
 from odas.web.core.web_helpers import get_by, zaak_folder
 from odas.web.zaken import edit_handlers

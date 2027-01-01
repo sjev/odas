@@ -7,8 +7,8 @@ from typing import Annotated
 
 from pydantic import BeforeValidator, NonNegativeInt
 
-from odas.config.fields.base import _as_editable
-from odas.config.fields.basic import DateField
+from odas.fields.base import _as_editable
+from odas.fields.basic import DateField
 
 
 class FlagField(DateField):

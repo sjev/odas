@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import typer
 
-from odas.config import ToegangField, TokenField
+from odas.fields import ToegangField, TokenField
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -148,7 +148,7 @@ def list_() -> None:
 def files(ref: str = typer.Argument(..., help="The zaak to read")) -> None:
     """Print the path of every document of a zaak. A dossier adds those of its zaken."""
     from odas import zaken
-    from odas.config import ZakenField
+    from odas.fields import ZakenField
 
     folder = zaken.find(ref)
     if folder is None:

@@ -13,7 +13,7 @@ layers:
   - [zaken]
   - [clock, migrations]
   - [config]
-  - [textfile]
+  - [fields, textfile]
 
 packages:
   cli: The `odas` command. Starts the web app and the mail listener.
@@ -37,4 +37,5 @@ packages:
   clock: The time of the organisation.
   migrations: Bring an old data dir to the present layout.
   config: What the organisation declares, and where things are on disk.
+  fields: The kinds of field a case can have.
   textfile: Read and write a text file with frontmatter.

@@ -21,7 +21,8 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile  # what request.form() actually yields
 
 from odas import mail, zaken
-from odas.config import Config, Field, intake_type, mailin_address, public_fields
+from odas.config import Config, intake_type, mailin_address, public_fields
+from odas.fields import Field
 from odas.web.core.forms import read_uploads
 from odas.web.core.templating import templates
 from odas.web.public import intake_guard

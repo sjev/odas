@@ -1,8 +1,8 @@
 """The contract every field kind implements.
 
-`appconfig.py` expands YAML shorthand and instantiates the right class;
-`schema.py` reads `Field` instances to serialize and validate frontmatter.
-Each kind lives in its own module beside this one; see `__init__.py`.
+`odas.config` expands YAML shorthand and instantiates the right class;
+`odas.zaken` reads `Field` instances to serialize and validate frontmatter.
+Each kind lives in its own module beside this one; see `kinds.py`.
 """
 
 from __future__ import annotations

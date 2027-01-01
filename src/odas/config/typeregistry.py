@@ -32,7 +32,11 @@ from typing import Annotated, Any
 
 from pydantic import BeforeValidator
 
-from odas.config.fields import FIELD_TYPES, Field
+from odas.config.soort import SoortField
+from odas.fields import FIELD_TYPES, Field
+
+# `soort` names a type of this registry, so its kind lives here, not in `odas.fields`.
+ALL_FIELD_TYPES: dict[str, type[Field]] = {**FIELD_TYPES, "soort": SoortField}
 
 EXTENDS = "extends"
 PUBLIC_INTAKE = "public_intake"
@@ -122,9 +126,9 @@ def _as_field(key: str, value: Any) -> Field:
     if isinstance(kind, list):
         spec["options"] = kind
         kind = "enum"
-    cls = FIELD_TYPES.get(kind)
+    cls = ALL_FIELD_TYPES.get(kind)
     if cls is None:
-        raise ValueError(f"unknown type {kind!r}; choose from: {', '.join(FIELD_TYPES)}")
+        raise ValueError(f"unknown type {kind!r}; choose from: {', '.join(ALL_FIELD_TYPES)}")
     spec.setdefault("label", key.replace("_", " ").capitalize())
     return cls(**spec)
 

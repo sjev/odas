@@ -12,7 +12,7 @@ from pathlib import Path
 from fastapi import Request
 
 from odas import access, ai, config, zaken
-from odas.config import ToegangField, ZakenField, declared_key
+from odas.fields import ToegangField, ZakenField, declared_key
 from odas.web.log import log_reply
 from odas.web.reference import handleiding
 

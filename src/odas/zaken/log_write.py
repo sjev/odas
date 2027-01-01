@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from odas import clock, config, textfile
-from odas.config import FlagField, declared_key
+from odas.fields import FlagField, declared_key
 from odas.zaken import audit, documents, schema, zaak
 from odas.zaken.index_write import parse_raw, set_flag
 from odas.zaken.naming import _parse_date, _safe_filename, next_letter, slugify

@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 from odas import clock, config, zaken
-from odas.config import Field, FlagField, LatLonField, ToegangField
+from odas.fields import Field, FlagField, LatLonField, ToegangField
 
 # The heading names the case, and the rest is for the app, not about the case.
 SKIP_KEYS = {"id", "titel"}

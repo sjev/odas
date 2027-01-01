@@ -16,7 +16,6 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from odas.config import configload, typeregistry
-from odas.config.fields import Field, Option
 from odas.config.settings import (
     AiSettings,
     AnalyticsSettings,
@@ -28,11 +27,10 @@ from odas.config.settings import (
     SmtpSettings,
 )
 from odas.config.typeregistry import BASE_FIELDS, Fields, TypeRegistry
+from odas.fields import Field
 
 __all__ = [
     "AppConfig",
-    "Field",
-    "Option",
     "all_types",
     "default_type_name",
     "field_for_key",

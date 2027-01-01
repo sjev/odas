@@ -26,7 +26,7 @@ from fastapi.testclient import TestClient
 
 from odas import textfile
 from odas.config.appconfig import field_for_key, type_fields
-from odas.config.fields import StatusField
+from odas.fields import StatusField
 from odas.zaken import index_write, schema, zaak, zaak_check, zaak_create
 
 # ── The example data itself ─────────────────────────────────────────────────────────

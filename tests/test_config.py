@@ -16,14 +16,15 @@ from odas import textfile
 from odas.config import configload
 from odas.config.appconfig import (
     AppConfig,
-    Field,
     field_for_key,
     get_config,
     log_fields,
     type_fields,
     type_prefix,
 )
-from odas.config.fields import FIELD_TYPES, SoortField
+from odas.config.soort import SoortField
+from odas.config.typeregistry import ALL_FIELD_TYPES
+from odas.fields import Field
 
 # The shipped template, unexpanded, as a new data dir receives it.
 _TEMPLATE: dict[str, Any] = yaml.safe_load(configload.CONFIG_TEMPLATE.read_text(encoding="utf8"))
@@ -420,7 +421,7 @@ def test_field_for_key_finds_a_field_by_its_declared_key() -> None:
     assert field_for_key(fields, "nope") is None
 
 
-@pytest.mark.parametrize("name", sorted(FIELD_TYPES))
+@pytest.mark.parametrize("name", sorted(ALL_FIELD_TYPES))
 def test_every_registered_field_type_is_declarable_and_round_trips(name: str) -> None:
     """The registry is the vocabulary of the config seam: each name must be usable.
 
@@ -432,7 +433,7 @@ def test_every_registered_field_type_is_declarable_and_round_trips(name: str) ->
     spec: object = ["a", "b"] if name == "enum" else name
     field = _one(spec)
     assert field.type == name
-    assert type(field) is FIELD_TYPES[name]
+    assert type(field) is ALL_FIELD_TYPES[name]
 
     fields = {"proef": field}
     value = field.initial() or ("a" if name == "enum" else "")
