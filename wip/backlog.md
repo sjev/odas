@@ -24,6 +24,9 @@ The app gives a wrong or missing result in normal use, but the case stays correc
   Cause: `send_mentions` in `src/odas/notices/mention.py` returns an empty name. Return the address.
 - **The entry editor loses the typed direction when it refuses a save.** It shows the direction on disk again.
   Cause: `refused` in `src/odas/web/log/log_edit.py` does not copy the typed direction.
+- **A restored draft of a `UIT` entry hides Aan and Cc.** Select `LOG` and then `UIT` to show them.
+  Cause: `attach` in `src/odas/static/drafts.js` fires only `input`. The fields in `src/odas/static/log_form.js` wait for `change`.
+  Found in the code, not yet reproduced in a browser. Do not fire `change` on the form: it adds the closing line again.
 - **B2: the days left to a deadline count from the machine date,** not the org clock.
   Spec: `tests/spec/test_case_page.py`. Cause: `date.today()` in `src/odas/fields/termijn.py:33`.
   The same call fills the default log date in `src/odas/web/zaken/zaak_view.py:158` and `src/odas/web/log/routes_log.py:40`.
@@ -41,6 +44,9 @@ The app gives a wrong or missing result in normal use, but the case stays correc
 
 Rare, small, or a later wish.
 
+- **The Testmail form cannot send without a mail template.** The spec waits for approval by the owner:
+  "A team member can always send a test mail from the Admin page when a mail server is set; without a template, ODAS sends a short fixed test text."
+  Cause: `send_testmail` in `src/odas/web/team/routes_admin.py` needs a template. `odas mail` already has a fixed text.
 - **A page address with a character outside latin-1 gives a 500 at the login:** `/login?next=/zaken/€`.
   Cause: `start_login` in `src/odas/access/login.py` puts the address in a cookie without percent-encoding.
   Near it, `src/odas/access/middleware.py:123` puts the path in `?next=` unencoded. An `&` then cuts the address.
