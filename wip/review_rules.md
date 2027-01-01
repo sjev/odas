@@ -63,6 +63,21 @@ The commands cover rules 5 to 8. Rules 1 to 4 need reading.
 5. After a fix, review the new form again. A fix for one rule often breaks another: the fix for rule 5 broke rules 6 and 8.
 6. Run `inv ci`.
 
+## Who decides
+
+Accepted by the owner on 2027-01-01, for step 2 of `package-doors.md`.
+
+| The owner decides | An agent decides |
+|---|---|
+| What the app does: a changed scenario or assertion in a spec, or text in the manual | Names, signatures, and the form of a caller |
+| Structure: a new package, a layer, an invariant | Code moves inside the approved structure |
+| A conflict between two rules, or a case that no rule covers | Each finding that these rules cover |
+| Push, merge and release | Edits to tests that only follow a renamed function |
+
+- Commit each package on the branch when a separate agent has no open finding and `inv ci` is green.
+- Change a spec only when a function it calls gets a new name.
+- Give the owner one report at the end of the step: the packages, the export counts, the open decisions.
+
 ## Report to the owner
 
 - Ask one question at a time, and only what these rules do not answer.
