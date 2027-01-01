@@ -15,8 +15,10 @@ Each place where you must stop and think is a finding, also when the code works.
 | 4 | Known values are plain names. A dict is only for code that needs a dict, such as a template. | `values["bericht"]` | `bericht` |
 | 5 | Code is flat. Return early on an error. Do not carry `error` or a `None` result through branches. | `if not error: try: if msg is not None:` | `if upload_error: return ...` |
 | 6 | Values that travel together are one object. Pass the object, not its parts. | `f(folder, ref, day, velden, body, docs, by)` | `f(folder, ref, draft, by)` |
-| 7 | A function is short and has one job. | `log_create`: checks, files, mails and draws the error page | Open, see `package-doors.md` |
-| 8 | No function inside a function. | `refused()` inside `log_create` | Open, see `package-doors.md` |
+| 7 | A function is short and has one job. | `log_create`: checks, files, mails and draws the error page | `log_create` checks and files; `_refused` draws the page |
+| 8 | No function inside a function. | `refused()` inside `log_create` | `_refused()` in the module |
+| 9 | A default covers the normal case. Only the exception passes an extra value, and by its name. | `file_entry(folder, draft, f"log-item aangemaakt ({direction})", by)` | `file_entry(folder, draft, by)` and `act="reactie ontvangen"` |
+| 10 | The name of an unsafe variant says what it leaves out. A public function has no switch that turns the audit off. | `store_entry` | `file_entry_unaudited`, inside `zaken` only |
 
 Rule 6 and methods: make it a method when the function needs only the data of the object.
 Keep it a function when a method would import a higher layer (`tools/structure.yaml`).
