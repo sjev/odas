@@ -158,8 +158,7 @@ def test_a_line_the_app_adds_to_an_entry_is_no_change_by_a_person(client: TestCl
         "indiening",
         "Formulier.",
     ).stem
-    raw = log_write.read_log_entry_raw(_folder(), name) or ""
-    log_write.update_log_entry(_folder(), name, f"{raw}\nBevestiging verstuurd.\n")
+    log_write.append_line_unaudited(_folder(), name, "Bevestiging verstuurd.")
 
     assert ">bewerkt<" not in client.get(BASE).text
 

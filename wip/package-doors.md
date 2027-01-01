@@ -29,7 +29,7 @@ Stop only after 3 failed attempts at the same problem, or when every next step n
 3. **Finish `zaken`.** One commit for each part:
    1. **Done.** Delete writes its own audit line: `zaken.trash_zaak`, `zaken.trash_entry`.
    2. **Done.** Fixed: an edit checks its fields before the mail leaves.
-   3. Change writes its own audit line: `handle_log_edit` in `web/log/log_handlers.py`, and `cli_clean.py`. Give `handle_log_edit` the form of `log_create`.
+   3. **Done.** Change writes its own audit line: `zaken.change_entry`. The edit has the form of `log_create`.
    4. Divide `log_handlers.py` by job: `log_send.py` for the send, `log_edit.py` for the edit.
    5. `zaken.write` gets a name that says "audit". It stays an export for events that change no entry, such as a notice that left.
 4. **Close `access`.** First write the callback test from `backlog.md`. Then login becomes two calls: start and finish.
@@ -38,8 +38,6 @@ Stop only after 3 failed attempts at the same problem, or when every next step n
 Each step is done when its callers pass the review rules, `inv ci` is green, and this file is up to date.
 
 ## Facts for step 3
-- `handle_log_edit` has 11 parameters and 90 lines, and is three levels deep.
-- An edit that also sends writes a different audit line: `mail.audit_sent`, not `bewerkt`. Keep both lines.
 - `audit.write` also stamps `gewijzigd` in `index.md`. Its new name or docstring must say so.
 - Never drop a key a person typed. `zaken.declared` is only for a writer that fills in fixed keys.
 

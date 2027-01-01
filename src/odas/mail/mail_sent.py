@@ -38,11 +38,6 @@ def proof(msg: EmailMessage) -> tuple[str, bytes]:
     return (mailin_store.RAW_NAME, msg.as_bytes())
 
 
-def audit_sent(folder: Path, values: dict[str, str], direction: str, by: str) -> None:
-    """The audit line of an entry on disk that left as mail. `file_sent` writes its own."""
-    zaken.write(folder, f"e-mail verstuurd ({direction}): {values.get('onderwerp', '')}", by=by)
-
-
 def file_sent(folder: Path, msg: EmailMessage, draft: zaken.LogDraft, by: str) -> Path:
     """File a draft that left as `msg`: its headers win, and `bericht.eml` is the proof."""
     fields = {**draft.fields, **message_fields(msg)}
@@ -50,3 +45,14 @@ def file_sent(folder: Path, msg: EmailMessage, draft: zaken.LogDraft, by: str) -
     entry = zaken.file_entry(folder, sent, by, act=f"e-mail verstuurd ({sent.direction})")
     log.info(f"Mail filed: ref={folder.name!r} entry={entry.name!r} to={str(msg['To'] or '')!r}")
     return entry
+
+
+def file_sent_edit(
+    folder: Path, msg: EmailMessage, change: zaken.LogChange, by: str
+) -> zaken.LogChange:
+    """File an entry on disk that left as `msg`, as `file_sent` does. Returns what it now holds."""
+    fields = {**change.fields, **message_fields(msg)}
+    sent = replace(change, fields=fields, add=[proof(msg), *change.add])
+    line = f"e-mail verstuurd ({sent.direction}): {fields.get('onderwerp', '')}"
+    zaken.change_entry(folder, sent, by, audit_line=line)
+    return sent

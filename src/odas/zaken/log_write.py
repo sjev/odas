@@ -42,6 +42,26 @@ class LogDraft:
         _parse_date(self.day)
 
 
+@dataclass(frozen=True)
+class LogChange:
+    """What an entry on disk will hold instead. `change_entry` writes it.
+
+    The first file makes a folder of a flat entry; its name and so its URL stay. A new
+    direction does rename it: the direction is a part of the name.
+    """
+
+    name: str  # the entry to change
+    direction: Direction
+    fields: dict[str, str]
+    body: str
+    add: list[tuple[str, bytes]] = field(default_factory=list)
+    remove: list[str] = field(default_factory=list)  # names of files
+
+    def check(self) -> None:
+        """Raise `ValueError` (Dutch) on a bad field."""
+        _text_of(self)
+
+
 def _letters_on(log_dir: Path, name_date: str) -> set[str]:
     """Ordering letters already used on `name_date`, so the next entry gets a free one."""
     taken = set()
@@ -150,7 +170,7 @@ def _entry_index_path(folder: Path, name: str) -> Path | None:
     """Resolve an entry name to the file holding its text. None if missing/unsafe.
 
     Which shape the entry has today is not the caller's business — that is what lets
-    `update_log_entry` promote one into the other.
+    `change_entry` promote one into the other.
     """
     entry = entry_path(folder, name)
     if entry is None:
@@ -164,52 +184,75 @@ def read_log_entry_raw(folder: Path, name: str) -> str | None:
     return index.read_text(encoding="utf8") if index else None
 
 
-def update_log_entry(
-    folder: Path,
-    name: str,
-    raw_text: str,
-    attachments: list[tuple[str, bytes]] | None = None,
-    remove: list[str] | None = None,
-    direction: str = "",
-) -> None:
-    """Re-write an existing log entry's text and optionally add/remove attachments.
+def change_entry(folder: Path, change: LogChange, by: str, audit_line: str = "") -> None:
+    """Change one entry on disk: its text, its files, its direction and the audit line.
 
-    A flat entry is promoted to a folder on its first attachment; the entry name and
-    so its URL do not change. A new direction does rename it: the direction is a
-    segment of the name.
+    Without an `audit_line` a person edited it: `log-item bewerkt (<direction>): <subject>`.
+    It is the whole line, unlike the `act` of `file_entry`: `clean-log` names the entry there,
+    not its subject.
+    Raises `FileNotFoundError`, or `ValueError` (Dutch), before anything is written.
+    """
+    index = _entry_index_path(folder, change.name)
+    if index is None:
+        raise FileNotFoundError(change.name)
+    text = _text_of(change)
+    if change.add:
+        index = _promote(index)
+    textfile.write_text(index, text)
+    if index.name == "index.md":
+        _change_files(index.parent, change)
+    _redirect(index, change.direction)
+    subject = change.fields.get("onderwerp") or change.name
+    audit.write(folder, audit_line or f"log-item bewerkt ({change.direction}): {subject}", by)
+
+
+def append_line_unaudited(folder: Path, name: str, line: str) -> None:
+    """Add a line of the app itself below the text of an entry. It leaves no audit line.
+
+    It sets no `gewijzigd` either: that stamp says a person changed the words.
     """
     index = _entry_index_path(folder, name)
     if index is None:
         raise FileNotFoundError(name)
-    if direction:
-        zaak.parse_direction(direction)
+    raw = index.read_text(encoding="utf8").rstrip()
+    textfile.write_text(index, _checked(f"{raw}\n\n{line}\n"))
+
+
+def _text_of(change: LogChange) -> str:
+    """The text of the changed entry. Raises `ValueError` (Dutch) on a bad field."""
+    return _checked(schema.dump(change.fields, change.body, config.log_fields()))
+
+
+def _checked(raw_text: str) -> str:
+    """The text as it goes to disk. Raises `ValueError` (Dutch) on what the entry cannot hold.
+
+    It is read back first: a value the file cannot hold must be refused, not stored.
+    """
     fm, body = parse_raw(raw_text)
     schema.validate(fm, config.log_fields())
-    if attachments:
-        index = _promote(index)
-    textfile.write_text(index, schema.dump(fm, body, config.log_fields()))
+    return schema.dump(fm, body, config.log_fields())
 
-    entry_dir = index.parent
-    if entry_dir.name == "log":  # still flat: nothing to remove, nothing was added
-        _redirect(index, direction)
-        return
-    for fname in remove or []:
+
+def _change_files(entry_dir: Path, change: LogChange) -> None:
+    """Remove and add attachments. The text of the entry is never one of them."""
+    for fname in change.remove:
         target = entry_dir / Path(fname).name
         if target.name != "index.md" and target.is_file():
             target.unlink()
-    if attachments:
-        taken = {p.name for p in entry_dir.iterdir()}
-        for fname, content in attachments:
-            (entry_dir / _safe_filename(fname, taken)).write_bytes(content)
-        documents.extract_dir(entry_dir)
-    _redirect(entry_dir, direction)
+    if not change.add:
+        return
+    taken = {p.name for p in entry_dir.iterdir()}
+    for fname, content in change.add:
+        (entry_dir / _safe_filename(fname, taken)).write_bytes(content)
+    documents.extract_dir(entry_dir)
 
 
-def _redirect(entry: Path, direction: str) -> None:
-    """Rename a flat file or a folder to carry `direction`; a blank one leaves it be."""
+def _redirect(index: Path, direction: Direction) -> None:
+    """Rename the entry, a flat file or a folder, to carry `direction`."""
+    entry = index.parent if index.name == "index.md" else index
     stem = entry.name.removesuffix(".md")
     parsed = zaak.parse_entry_name(stem)
-    if not direction or parsed is None or parsed[2] == direction:
+    if parsed is None or parsed[2] == direction:
         return
     new_stem = stem.replace(f"-{parsed[2]}-", f"-{direction}-", 1)  # the date holds no letters
     entry.rename(entry.with_name(new_stem + entry.name.removeprefix(stem)))

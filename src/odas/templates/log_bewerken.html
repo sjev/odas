@@ -31,7 +31,7 @@
     </div>
 
     {# The rest of `fields.log` a person may type. Keys read off a received
-       message are not shown: `handle_log_edit` keeps what is on disk. An entry
+       message are not shown: `edited_fields` keeps what is on disk. An entry
        that carries the message itself shows its recipients as facts: the
        message is on the wire, so no field here can move it. #}
     {{ log_macros.log_field_grid(fm, "team", locked=locked) }}

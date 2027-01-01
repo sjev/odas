@@ -158,5 +158,4 @@ async def _confirm(new_zaak: zaken.Zaak, to: str, inzien_url: str) -> bool:
 def _note(folder: Path, line: str) -> None:
     """Append one line to the body of the indiening, the zaak's first entry."""
     name = zaken.load(folder).log_entries[0].name
-    raw = zaken.read_log_entry_raw(folder, name) or ""
-    zaken.update_log_entry(folder, name, f"{raw.rstrip()}\n\n{line}\n")
+    zaken.append_line_unaudited(folder, name, line)

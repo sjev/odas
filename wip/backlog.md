@@ -17,12 +17,17 @@
 - A visitor can type the address of a colleague as the name of a reaction. The audit line then names that colleague as the actor.
   Cause: `reply_submit` in `src/odas/web/public/routes_inzien.py` passes the typed name as `by`. Mark a name from outside in the trail.
 - A mention mail blocks the server while it leaves. A slow mail relay then stops each page for everyone.
-  Cause: `log_create` and `handle_log_edit` in `src/odas/web/log/` call `notices.send_mentions` on the event loop. Use `run_in_threadpool`.
+  Cause: `log_create` and `log_edit_submit` in `src/odas/web/log/routes_log.py` call `notices.send_mentions` on the event loop. Use `run_in_threadpool`.
 - No warning shows when a mention mail fails for a person without a name in pocket-id.
   Cause: `send_mentions` in `src/odas/notices/mention.py` returns an empty name. Return the address.
 - An entry address that ends in `.md` fails. The delete gives a 500. The edit form and a save give a 404.
   A send from such an address mails first and then gives a 404, so the mail is not in the log.
   Cause: `find_entry` in `src/odas/zaken/zaak.py` removes the suffix; `entry_path` in `src/odas/zaken/log_write.py` does not.
   Fix: pass the `LogEntry` to the writers, or answer 404 everywhere. The app itself makes no such address.
+- The note that an intake confirmation did not leave changes the indiening without an audit line (invariant 5).
+  Cause: `_note` in `src/odas/web/public/routes_intake.py` calls `zaken.append_line_unaudited`.
+  Fix: an audited `zaken.append_line`, which can also replace the separate line for a confirmation that left.
+- The entry editor loses a typed direction when it refuses a save. It shows the direction on disk again.
+  Cause: `log_edit_context` in `src/odas/web/log/log_handlers.py`.
 - Daily digest: clear the old follow-up flags. Each passed flag repeats in the mail every day.
 - Later: a `behandelaar` outside the team gets access through that field. This needs an address: names in pocket-id are not unique.

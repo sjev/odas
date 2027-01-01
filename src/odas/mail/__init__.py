@@ -10,7 +10,7 @@ from odas.mail.mail import (
     send,
     send_template,
 )
-from odas.mail.mail_sent import audit_sent, file_sent, message_fields, proof
+from odas.mail.mail_sent import file_sent, file_sent_edit
 from odas.mail.mail_source import readable
 from odas.mail.mail_transport import destination
 from odas.mail.mailin_server import run
@@ -23,14 +23,12 @@ __all__ = [
     "Autoreply",
     "FromAddress",
     "MailError",
-    "audit_sent",
     "cut_at",
     "destination",
     "file_sent",
+    "file_sent_edit",
     "load",
-    "message_fields",
     "parse_addresses",
-    "proof",
     "readable",
     "run",
     "sample_values",

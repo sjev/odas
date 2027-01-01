@@ -1,4 +1,4 @@
-"""Zaak log-entry routes: the URLs, the auth and the making of a new entry."""
+"""Zaak log-entry routes: the URLs, the auth, and the making and the editing of an entry."""
 
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ async def log_edit_form(request: Request, ref: str, entry_name: str) -> Response
     return templates.TemplateResponse(
         request=request,
         name=log_handlers.TEMPLATE,
-        context=log_handlers.log_edit_context(folder, ref, entry_name, raw, error=None),
+        context=log_handlers.log_edit_context(folder, ref, entry_name, raw),
     )
 
 
@@ -165,17 +165,45 @@ async def log_edit_submit(
     documenten: list[UploadFile] = File(default=[]),
     verwijder: list[str] = Form([]),
 ) -> Response:
+    """Change one log entry. A refused save comes back in the entry editor.
+
+    An entry that never went out may still go, with the button that a new one has.
+    """
     folder = zaak_folder(request, ref)
-    return await log_handlers.handle_log_edit(
-        request,
-        folder,
-        ref,
-        entry_name,
-        velden=await log_values(request),
-        body=body,
-        direction=direction,
-        documenten=documenten,
-        verwijder=verwijder,
-        by=get_by(request),
-        send=action == "send",
-    )
+    by = get_by(request)
+    entry = _entry_or_404(folder, entry_name)
+    direction = direction or entry.direction
+    docs, upload_error = await read_uploads([f for f in documenten if f.filename])
+    if upload_error:
+        return await log_handlers.edit_refused(request, folder, entry, upload_error)
+    if action == "send" and direction != "UIT":
+        return await log_handlers.edit_refused(request, folder, entry, log_handlers.ONLY_UIT)
+    mentions = notices.check_mentions(folder, body)
+    if mentions.error:
+        return await log_handlers.edit_refused(request, folder, entry, mentions.error)
+    if action == "send" and log_handlers.carries_message(entry.frontmatter):
+        return await log_handlers.edit_refused(request, folder, entry, log_handlers.ALREADY_SENT)
+
+    try:
+        change = zaken.LogChange(
+            name=entry_name,
+            direction=zaken.parse_direction(direction),
+            fields=await log_handlers.edited_fields(request, entry),
+            body=body,
+            add=docs,
+            remove=verwijder,
+        )
+        if action == "send":
+            change = await log_handlers.send_and_file_edit(folder, ref, change, by)
+        else:
+            await run_in_threadpool(zaken.change_entry, folder, change, by)
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail="log-item niet gevonden") from e
+    except (mail.MailError, ValueError) as e:
+        return await log_handlers.edit_refused(request, folder, entry, e)
+
+    label = change.fields.get("onderwerp") or entry_name
+    link = str(request.url_for("zaak_view", zaak_id=ref))
+    notice = notices.MentionNotice(ref=ref, onderwerp=label, text=body, link=link, by=by)
+    not_told = notices.send_mentions(folder, notice, mentions)
+    return RedirectResponse(log_mention.case_url(ref, not_told), status_code=303)

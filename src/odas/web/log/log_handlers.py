@@ -1,7 +1,7 @@
 """Log-entry CRUD: the flow behind the routes in `routes_log`.
 
-The routes hold the URLs, the auth and the making of a new entry; this holds the
-send and what an edit does. An edit writes its audit line here.
+The routes hold the URLs, the auth and the two flows, make and edit; this holds the
+send and the entry editor.
 
 An entry may also go out as mail. That is one act: the message leaves first,
 and only a message the relay took is filed. The zaak address is the Reply-To,
@@ -13,36 +13,40 @@ from __future__ import annotations
 from email.message import EmailMessage
 from pathlib import Path
 
-from fastapi import HTTPException, Request, UploadFile
-from fastapi.responses import RedirectResponse, Response
+from fastapi import Request
+from fastapi.responses import Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, config, mail, notices, textfile, zaken
+from odas import access, config, mail, textfile, zaken
 from odas.config import mailin_address
 from odas.web.core import forms
-from odas.web.core.forms import read_uploads
+from odas.web.core.forms import log_values
 from odas.web.core.templating import templates
-from odas.web.log import log_mention, log_reply
+from odas.web.log import log_reply
 
 TEMPLATE = "log_bewerken.html"
 
 # A note reaches a colleague through a mention, so it never leaves as mail and an
 # answer to it never comes back as one.
 ONLY_UIT = "Alleen een UIT-item gaat als e-mail weg. Noem een collega met @ in een notitie."
+ALREADY_SENT = "Dit bericht is al verstuurd."
+
+
+def carries_message(frontmatter: dict[str, str]) -> bool:
+    """A `message_id` means `bericht.eml` is filed beside the entry."""
+    return bool(frontmatter.get("message_id"))
 
 
 def locked_keys(frontmatter: dict[str, str]) -> list[str]:
     """The recipients of an entry that carries the message itself.
 
-    A `message_id` means `bericht.eml` is filed beside the entry. The message is
-    on the wire, so the editor reads those headers out, and a save cannot move them.
+    The message is on the wire, so the editor reads those headers out, and a save
+    cannot move them.
     """
-    return list(forms.MAIL_KEYS) if frontmatter.get("message_id") else []
+    return list(forms.MAIL_KEYS) if carries_message(frontmatter) else []
 
 
-def log_edit_context(
-    folder: Path, ref: str, entry_name: str, raw: str, error: str | None
-) -> dict[str, object]:
+def log_edit_context(folder: Path, ref: str, entry_name: str, raw: str) -> dict[str, object]:
     """Context for the log-entry editor form."""
     entry = zaken.find_entry(folder, entry_name)
     fm, body, _ = textfile.parse_or_raw(raw)
@@ -57,46 +61,46 @@ def log_edit_context(
         "direction": entry.direction if entry else "",
         "locked": locked_keys(fm),
         "known": log_reply.known_addresses(zaken.load(folder)),
-        "error": error,
+        "error": None,
     }
 
 
-def kept_attachments(
-    folder: Path, entry: zaken.LogEntry, remove: list[str]
-) -> list[tuple[str, bytes]]:
-    """The files an entry still holds, as bytes, so a later send can carry them.
+def kept_attachments(folder: Path, change: zaken.LogChange) -> list[tuple[str, bytes]]:
+    """The files an entry still holds after this change, as bytes, so a send can carry them.
 
     `bericht.eml` is proof of an earlier message, never a document of this one.
     """
-    dropped = {Path(name).name for name in remove} | {mail.RAW_NAME}
-    files = [(rel, Path(rel).name) for rel in entry.attachments]
-    return [(name, (folder / rel).read_bytes()) for rel, name in files if name not in dropped]
+    entry = zaken.find_entry(folder, change.name)
+    if entry is None:
+        raise FileNotFoundError(change.name)
+    dropped = {Path(name).name for name in change.remove} | {mail.RAW_NAME}
+    kept = [folder / rel for rel in entry.attachments if Path(rel).name not in dropped]
+    return [(path.name, path.read_bytes()) for path in kept]
 
 
 async def send_entry(
     ref: str,
-    velden: dict[str, str],
-    body: str,
+    entry: zaken.LogDraft | zaken.LogChange,
+    files: list[tuple[str, bytes]],
     by: str,
-    attachments: list[tuple[str, bytes]] | None = None,
 ) -> EmailMessage:
     """Put a typed entry on the wire. Raises `mail.MailError`, in words a person reads.
 
-    The documents of the entry go with it: what the entry holds is what the
+    `files` is every document of the entry: what the entry holds is what the
     recipient gets. The relay runs in a worker thread: a relay that does not
     answer must hold this one request and no other.
     """
-    to = mail.parse_addresses(velden.get("aan", ""))
-    cc = mail.parse_addresses(velden.get("cc", ""))
+    to = mail.parse_addresses(entry.fields.get("aan", ""))
+    cc = mail.parse_addresses(entry.fields.get("cc", ""))
     if not to and not cc:
         raise mail.MailError("Vul bij Aan of Cc een adres in, of kies Opslaan.")
     try:
         return await run_in_threadpool(
             mail.send,
             to,
-            velden.get("onderwerp") or ref,
-            body,
-            attachments,
+            entry.fields.get("onderwerp") or ref,
+            entry.body,
+            files,
             reply_to=mailin_address(ref),
             cc=cc,
             from_name=access.display_name(by),
@@ -112,102 +116,45 @@ async def send_and_file(folder: Path, ref: str, draft: zaken.LogDraft, by: str) 
     state a person cannot recover from.
     """
     draft.check()  # a mail that left cannot be refused any more
-    msg = await send_entry(ref, draft.fields, draft.body, by, draft.files)
+    msg = await send_entry(ref, draft, draft.files, by)
     return await run_in_threadpool(mail.file_sent, folder, msg, draft, by)
 
 
-async def handle_log_edit(
-    request: Request,
-    folder: Path,
-    ref: str,
-    entry_name: str,
-    *,
-    velden: dict[str, str],
-    body: str,
-    documenten: list[UploadFile],
-    verwijder: list[str],
-    by: str,
-    direction: str = "",
-    send: bool = False,
-) -> Response:
-    """Change one log entry. A refused save comes back in the entry editor.
+async def send_and_file_edit(
+    folder: Path, ref: str, change: zaken.LogChange, by: str
+) -> zaken.LogChange:
+    """Mail an entry that was only saved before, then file the message with it.
 
-    A new direction renames the entry: the direction is part of its name.
-    An entry that never went out may still go: the wire first, then the file.
+    The wire first, as in `send_and_file`. Returns what the entry now holds.
     """
-    existing = zaken.find_entry(folder, entry_name)
-    if existing is None:
-        raise HTTPException(status_code=404, detail="log-item niet gevonden")
+    change.check()  # a mail that left cannot be refused any more
+    files = [*kept_attachments(folder, change), *change.add]
+    msg = await send_entry(ref, change, files, by)
+    return await run_in_threadpool(mail.file_sent_edit, folder, msg, change, by)
 
-    # Keys read off a received message are not on the form. Start from what is on
-    # disk so editing the note text never drops the message's own headers.
-    locked = locked_keys(existing.frontmatter)
-    fm = {**existing.frontmatter, **{k: v for k, v in velden.items() if k not in locked}}
-    # Only a person's edit counts: a line the app adds itself changes no one's words.
-    fm["gewijzigd"] = config.stamp()
-    docs, error = await read_uploads([f for f in documenten if f.filename])
-    now = direction or existing.direction
-    if not error and send and now != "UIT":
-        error = ONLY_UIT
-    mentions = notices.check_mentions(folder, body)
-    error = error or mentions.error
 
-    # The wire first, as on a new entry. A page that has gone stale may ask to
-    # send what already went: the message is one, so the second ask is refused.
-    msg: EmailMessage | None = None
-    mail_error = ""
-    if not error and send:
-        if locked:
-            error = "Dit bericht is al verstuurd."
-        else:
-            try:
-                # A mail that left cannot be refused any more.
-                typed, _ = zaken.parse_raw(zaken.dump(fm, body, config.log_fields()))
-                zaken.validate(typed, config.log_fields())
-                kept = kept_attachments(folder, existing, verwijder)
-                msg = await send_entry(ref, fm, body, by, [*kept, *docs])
-            except mail.MailError as e:
-                error = mail_error = str(e)
-            except ValueError as e:
-                error = str(e)
-    if msg is not None:
-        fm = {**fm, **mail.message_fields(msg)}
-        docs = [mail.proof(msg), *docs]
+async def edited_fields(request: Request, entry: zaken.LogEntry) -> dict[str, str]:
+    """The fields of an entry after this edit: what is on disk, with the typed ones over it.
 
-    content = zaken.dump(fm, body, fields=config.log_fields())
-    if not error:
-        try:
-            await run_in_threadpool(
-                zaken.update_log_entry,
-                folder,
-                entry_name,
-                content,
-                attachments=docs,
-                remove=verwijder,
-                direction=direction,
-            )
-        except FileNotFoundError as e:
-            raise HTTPException(status_code=404, detail="log-item niet gevonden") from e
-        except ValueError as e:
-            error = str(e)
+    Keys read off a received message are not on the form, so an edit of the text
+    never drops them. The stamp says that a person changed the entry.
+    """
+    locked = locked_keys(entry.frontmatter)
+    typed = {k: v for k, v in (await log_values(request)).items() if k not in locked}
+    return {**entry.frontmatter, **typed, "gewijzigd": config.stamp()}
 
-    if error:
-        return templates.TemplateResponse(
-            request=request,
-            name=TEMPLATE,
-            context={
-                **log_edit_context(folder, ref, entry_name, content, error),
-                "mail_error": mail_error,
-            },
-            status_code=422,
-        )
 
-    label = fm.get("onderwerp") or entry_name
-    if msg is not None:
-        mail.audit_sent(folder, fm, now, by)
-    else:
-        zaken.write(folder, f"log-item bewerkt ({now}): {label}", by)
-    link = str(request.url_for("zaak_view", zaak_id=ref))
-    notice = notices.MentionNotice(ref=ref, onderwerp=label, text=body, link=link, by=by)
-    not_told = notices.send_mentions(folder, notice, mentions)
-    return RedirectResponse(log_mention.case_url(ref, not_told), status_code=303)
+async def edit_refused(
+    request: Request, folder: Path, entry: zaken.LogEntry, error: str | Exception
+) -> Response:
+    """The entry editor again, with the error, and the fields and the text the person typed."""
+    form = await request.form()
+    fields = await edited_fields(request, entry)
+    raw = zaken.dump(fields, str(form.get("body", "")), config.log_fields())
+    ref = request.path_params["ref"]
+    context = log_edit_context(folder, ref, entry.name, raw)
+    context["error"] = str(error)
+    context["mail_error"] = str(error) if isinstance(error, mail.MailError) else ""
+    return templates.TemplateResponse(
+        request=request, name=TEMPLATE, context=context, status_code=422
+    )

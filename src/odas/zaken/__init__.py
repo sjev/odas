@@ -22,10 +22,12 @@ from odas.zaken.index import (
 )
 from odas.zaken.index_write import parse_raw, set_field, set_flag, update_fields, update_index
 from odas.zaken.log_write import (
+    LogChange,
     LogDraft,
+    append_line_unaudited,
+    change_entry,
     file_entry,
     read_log_entry_raw,
-    update_log_entry,
 )
 from odas.zaken.naming import looks_like_ref
 from odas.zaken.schema import (
@@ -64,10 +66,13 @@ __all__ = [
     "TRASH",
     "Direction",
     "Document",
+    "LogChange",
     "LogDraft",
     "LogEntry",
     "Zaak",
+    "append_line_unaudited",
     "by_entry",
+    "change_entry",
     "check_all",
     "create_minimal",
     "create_zaak",
@@ -106,7 +111,6 @@ __all__ = [
     "undeclared",
     "update_fields",
     "update_index",
-    "update_log_entry",
     "validate",
     "write",
     "write_index",

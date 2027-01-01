@@ -63,7 +63,7 @@ class LogEntry:
     name: str  # entry identity: the stem, never the .md (JJJJ-MM-DD-A-{IN|UIT|LOG}-slug)
     datum: str  # date from the name (the entry's date), JJJJ-MM-DD
     letter: str  # A..Z, orders same-day entries; "" on a legacy letterless name
-    direction: str  # IN | UIT | LOG
+    direction: Direction
     slug: str
     frontmatter: dict[str, str]
     body: str
@@ -216,7 +216,7 @@ def _read_entry(
         name=name,
         datum=datum,
         letter=letter,
-        direction=direction,
+        direction=parse_direction(direction),
         slug=slug,
         frontmatter=fm,
         body=body,
