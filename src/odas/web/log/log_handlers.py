@@ -31,17 +31,6 @@ TEMPLATE = "log_bewerken.html"
 ONLY_UIT = "Alleen een UIT-item gaat als e-mail weg. Noem een collega met @ in een notitie."
 
 
-def find_entry(folder: Path, entry_name: str) -> zaken.LogEntry | None:
-    """Look an entry up by name. A trailing `.md` is tolerated: identity is the stem."""
-    stem = entry_name.removesuffix(".md")
-    return next((e for e in zaken.scan_log(folder) if e.name == stem), None)
-
-
-def audit_entry(folder: Path, by: str, verb: str, direction: str, label: str) -> None:
-    """One audit line per log entry changed or removed. `zaken.file_entry` writes its own."""
-    zaken.write(folder, f"log-item {verb} ({direction}): {label}", by=by)
-
-
 def locked_keys(frontmatter: dict[str, str]) -> list[str]:
     """The recipients of an entry that carries the message itself.
 
@@ -55,7 +44,7 @@ def log_edit_context(
     folder: Path, ref: str, entry_name: str, raw: str, error: str | None
 ) -> dict[str, object]:
     """Context for the log-entry editor form."""
-    entry = find_entry(folder, entry_name)
+    entry = zaken.find_entry(folder, entry_name)
     fm, body, _ = textfile.parse_or_raw(raw)
     return {
         "ref": ref,
@@ -146,7 +135,7 @@ async def handle_log_edit(
     A new direction renames the entry: the direction is part of its name.
     An entry that never went out may still go: the wire first, then the file.
     """
-    existing = find_entry(folder, entry_name)
+    existing = zaken.find_entry(folder, entry_name)
     if existing is None:
         raise HTTPException(status_code=404, detail="log-item niet gevonden")
 
@@ -212,7 +201,7 @@ async def handle_log_edit(
     if msg is not None:
         mail.audit_sent(folder, fm, now, by)
     else:
-        audit_entry(folder, by, "bewerkt", now, label)
+        zaken.write(folder, f"log-item bewerkt ({now}): {label}", by)
     link = str(request.url_for("zaak_view", zaak_id=ref))
     notice = notices.MentionNotice(ref=ref, onderwerp=label, text=body, link=link, by=by)
     not_told = notices.send_mentions(folder, notice, mentions)

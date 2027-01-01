@@ -16,5 +16,9 @@
   Cause: `log_create` and `handle_log_edit` in `src/odas/web/log/` call `notices.send_mentions` on the event loop. Use `run_in_threadpool`.
 - No warning shows when a mention mail fails for a person without a name in pocket-id.
   Cause: `send_mentions` in `src/odas/notices/mention.py` returns an empty name. Return the address.
+- An entry address that ends in `.md` fails. The delete gives a 500. The edit form and a save give a 404.
+  A send from such an address mails first and then gives a 404, so the mail is not in the log.
+  Cause: `find_entry` in `src/odas/zaken/zaak.py` removes the suffix; `entry_path` in `src/odas/zaken/log_write.py` does not.
+  Fix: pass the `LogEntry` to the writers, or answer 404 everywhere. The app itself makes no such address.
 - Daily digest: clear the old follow-up flags. Each passed flag repeats in the mail every day.
 - Later: a `behandelaar` outside the team gets access through that field. This needs an address: names in pocket-id are not unique.

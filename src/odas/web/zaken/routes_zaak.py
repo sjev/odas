@@ -123,10 +123,7 @@ async def zaak_delete_form(request: Request, zaak_id: str) -> Response:
 @router.post("/zaken/{zaak_id}/verwijderen", tags=["ui"])
 async def zaak_delete(request: Request, zaak_id: str) -> Response:
     folder = zaak_folder(request, zaak_id)
-    # The line goes in before the move: what happened travels with the thing it
-    # happened to, so the prullenbak holds case files and not loose folders.
-    zaken.write(folder, f"zaak verwijderd: {zaken.load(folder).titel}", by=get_by(request))
-    zaken.trash_zaak(folder)
+    zaken.trash_zaak(folder, get_by(request))
     return RedirectResponse("/zaken", status_code=303)
 
 

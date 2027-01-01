@@ -253,6 +253,12 @@ def scan_log(folder: Path) -> list[LogEntry]:
     return sorted(entries, key=lambda e: (e.datum, e.letter))
 
 
+def find_entry(folder: Path, name: str) -> LogEntry | None:
+    """Look an entry up by name. A trailing `.md` is tolerated: identity is the stem."""
+    stem = name.removesuffix(".md")
+    return next((e for e in scan_log(folder) if e.name == stem), None)
+
+
 def load(folder: Path) -> Zaak:
     """Read one zaak folder into a Zaak (frontmatter = state, events = audit)."""
     index = folder / "index.md"

@@ -27,7 +27,7 @@ Stop only after 3 failed attempts at the same problem, or when every next step n
 1. **Done.** `zaken.file_entry` is the one door for a new log entry.
 2. **Done.** `backup`, `notices` and `textfile` are packages.
 3. **Finish `zaken`.** One commit for each part:
-   1. Delete writes its own audit line: `zaak_delete` in `web/zaken/routes_zaak.py`, `log_delete` in `web/log/routes_log.py`.
+   1. **Done.** Delete writes its own audit line: `zaken.trash_zaak`, `zaken.trash_entry`.
    2. Fix the fault: `handle_log_edit` can mail an entry before it checks a required field. Check before the send, as `send_and_file` does.
    3. Change writes its own audit line: `handle_log_edit` in `web/log/log_handlers.py`, and `cli_clean.py`. Give `handle_log_edit` the form of `log_create`.
    4. Divide `log_handlers.py` by job: `log_send.py` for the send, `log_edit.py` for the edit.
@@ -40,7 +40,6 @@ Each step is done when its callers pass the review rules, `inv ci` is green, and
 ## Facts for step 3
 - `handle_log_edit` has 11 parameters and 90 lines, and is three levels deep.
 - An edit that also sends writes a different audit line: `mail.audit_sent`, not `bewerkt`. Keep both lines.
-- `zaak_delete` writes its audit line before the move, so the line travels with the folder. `log_delete` writes it after. Keep both orders.
 - `audit.write` also stamps `gewijzigd` in `index.md`. Its new name or docstring must say so.
 - Never drop a key a person typed. `zaken.declared` is only for a writer that fills in fixed keys.
 
@@ -48,7 +47,7 @@ Each step is done when its callers pass the review rules, `inv ci` is green, and
 - A fix of a fault is its own commit, with a test that fails on the old code.
 - One package or part per commit. A spec keeps its scenarios and assertions.
 - `tests/arch/` enforces the layers and fails on an export without an outside caller. Do not add to `KNOWN`.
-- Report the exports per package before and after. Now: `zaken` 54, `config` 49, `access` 34, `mail` 20, `notices` 11, `wetten` 9, `ai` 5, `backup` 5, `textfile` 5, `web` 1. The count is a signal; the review is the test.
+- Report the exports per package before and after. At the start of step 3: `zaken` 54, `config` 49, `access` 34, `mail` 20, `notices` 11, `wetten` 9, `ai` 5, `backup` 5, `textfile` 5, `web` 1. The count is a signal; the review is the test.
 - Do not hide many options behind one function to lower the count.
 - Put a fault in old code in `backlog.md`, with its cause. Do not fix it here.
 

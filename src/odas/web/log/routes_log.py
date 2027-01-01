@@ -20,7 +20,7 @@ router = APIRouter()
 
 
 def _entry_or_404(folder: Path, entry_name: str) -> zaken.LogEntry:
-    entry = log_handlers.find_entry(folder, entry_name)
+    entry = zaken.find_entry(folder, entry_name)
     if entry is None:
         raise HTTPException(status_code=404, detail="log-item niet gevonden")
     return entry
@@ -134,12 +134,8 @@ async def log_delete_form(request: Request, ref: str, entry_name: str) -> Respon
 @router.post("/zaken/{ref}/log/{entry_name}/verwijderen", tags=["ui"])
 async def log_delete(request: Request, ref: str, entry_name: str) -> Response:
     folder = zaak_folder(request, ref)
-    by = get_by(request)
-    entry = _entry_or_404(folder, entry_name)
-    label = entry.frontmatter.get("onderwerp") or entry.name
-
-    zaken.trash_log_entry(folder, entry_name)
-    log_handlers.audit_entry(folder, by, "verwijderd", entry.direction, label)
+    _entry_or_404(folder, entry_name)
+    zaken.trash_entry(folder, entry_name, get_by(request))
     return RedirectResponse(f"/zaken/{ref}", status_code=303)
 
 

@@ -35,7 +35,7 @@ from odas.zaken.schema import (
     validate,
 )
 from odas.zaken.search import terms
-from odas.zaken.trash import TRASH, trash_log_entry, trash_zaak
+from odas.zaken.trash import TRASH, trash_entry, trash_zaak
 from odas.zaken.zaak import (
     AUDIT_FILE,
     Direction,
@@ -43,6 +43,7 @@ from odas.zaken.zaak import (
     Zaak,
     find,
     find_by_token,
+    find_entry,
     list_all,
     list_folders,
     list_ids,
@@ -79,6 +80,7 @@ __all__ = [
     "files_of",
     "find",
     "find_by_token",
+    "find_entry",
     "list_all",
     "list_folders",
     "list_ids",
@@ -99,7 +101,7 @@ __all__ = [
     "terms",
     "text_of",
     "text_path",
-    "trash_log_entry",
+    "trash_entry",
     "trash_zaak",
     "undeclared",
     "update_fields",
