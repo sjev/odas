@@ -123,18 +123,6 @@ def article(slug: str, name: str) -> tuple[dict[str, str], str] | None:
     return textfile.read(path) if path.is_file() else None
 
 
-def _body(path: Path) -> str:
-    """An article's text, without parsing its frontmatter.
-
-    The box reads every article of every law on one request, and needs none of
-    those keys. Splitting instead of loading the YAML is what keeps the scan
-    faster than a person notices.
-    """
-    text = path.read_text(encoding="utf8")
-    parts = text.split("---", 2)
-    return parts[2].strip() if text.startswith("---") and len(parts) == 3 else text.strip()
-
-
 def _matches(term: str, row: dict[str, str], body: str) -> bool:
     """One term against one article. `wet:` and `artikel:` name a fact."""
     key, _, value = term.partition(":")
@@ -178,7 +166,7 @@ def _hits_in(row: dict[str, str], found: list[str], needle: str) -> list[Hit]:
             path = folder / f"{entry.name}.md"
             if not path.is_file():
                 continue  # the table of contents names it; the file is gone
-            body = _body(path)
+            body = textfile.read_body(path)
             fields = {
                 "slug": row["slug"],
                 "wet": row.get("short_title", ""),

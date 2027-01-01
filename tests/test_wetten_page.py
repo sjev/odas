@@ -9,6 +9,7 @@ Tests are the executable specification.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -253,6 +254,18 @@ def test_a_search_that_matches_nothing_says_so(vms_client: TestClient) -> None:
 
     assert hits(page) == []
     assert "Geen artikelen gevonden" in page
+
+
+def test_dashes_in_a_chapter_name_stay_out_of_the_text_that_is_searched(
+    vms_client: TestClient, tmp_path: Path
+) -> None:
+    """`repository` is a word of the source address, which no article holds."""
+    article = tmp_path / "wetten" / "woo" / "artikel_1-1.md"
+    text = article.read_text(encoding="utf8")
+    article.write_text(text.replace("1. Rechten", "1. Rechten --- plichten"), encoding="utf8")
+
+    assert hits(vms_client.get("/wetten?q=repository").text) == []
+    assert ("woo", "1-1") in hits(vms_client.get("/wetten?q=daartoe").text)
 
 
 # ── The grammar, shared with the overview box ─────────────────────────────────

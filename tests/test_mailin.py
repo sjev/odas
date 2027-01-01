@@ -291,6 +291,22 @@ def test_the_same_message_arriving_twice_is_filed_once(capture: ModuleType) -> N
     assert len(zaak.load(zaak.find(LEEG)).log_entries) == 1  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize("onderwerp", ["RE: deel 1 --- deel 2", "deel 1 --- deel 2"])
+def test_a_received_onderwerp_with_dashes_leaves_the_case_readable(
+    capture: ModuleType, onderwerp: str
+) -> None:
+    """A stranger picks the subject, so it must never close the case to the team."""
+    address = f"{LEEG}@odas.example.nl"
+
+    assert capture.deliver(address, _forward({"To": address}, onderwerp)).startswith("250")
+
+    z = zaak.load(zaak.find(LEEG))  # type: ignore[arg-type]
+    assert z.log_entries[0].frontmatter["onderwerp"] == onderwerp
+    assert z.log_entries[0].body == "Zie onder."
+    assert z.history.endswith(f"[{JURIST}] e-mail vastgelegd (IN): {onderwerp}")
+    assert capture.deliver(address, _forward({"To": address}, "Volgende")).startswith("250")
+
+
 def _forward(headers: dict[str, str], subject: str = "Doorgestuurd") -> bytes:
     """A message a jurist addresses to the zaak openly, rather than in Bcc."""
     msg = EmailMessage()

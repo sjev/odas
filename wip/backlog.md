@@ -1,15 +1,21 @@
 # Backlog
 
-- **Serious:** a subject with `---` can make a case unreadable. `RE: deel 1 --- deel 2` gives a 500 on the case page.
-  Without a colon, as in `deel 1 --- deel 2`, the subject is cut and the fields below it land in the text.
-  The entry then has no lock, so the same mail can go out twice. A received mail can cause this too:
-  the entry is on disk, but it has no audit line, and the next mail to that case probably fails. Cause: `parse` in `src/odas/textfile/textfile.py` splits on `---` anywhere, not on a line of its own.
+- **Serious:** some subjects make a case unreadable: a control character, `=`, `<<`, or a date that does not exist, as in `2026-02-30`.
+  The case page then gives a 500. A received mail can bring such a subject: `Subject: =?utf-8?q?a=07b?=`. The entry is then on disk
+  without an audit line, and the next mail to that case fails too.
+  Cause: `_needs_quote` in `src/odas/zaken/schema.py` does not quote such a value. `2026-02-30` raises `ValueError`, not `YAMLError`.
+  Quotes alone are not enough: `ensure_ascii=False` leaves `\x7f` and `\x85` raw.
+- A typed value changes when YAML reads it as another type: `no` becomes `False`, `1.10` becomes `1.1`, `010` becomes `8`, `null` becomes empty.
+  Cause: `_needs_quote` in `src/odas/zaken/schema.py` does not quote these words. `_dump_field` never quotes an item of a `multi` field.
 - B2: the days left to a deadline count from the machine date, not the org clock.
   Spec: `tests/spec/test_case_page.py`. Cause: `date.today()` in `src/odas/config/fields/termijn.py:30`.
   The same call fills the default log date in `src/odas/web/zaken/zaak_view.py:158` and `src/odas/web/log/routes_log.py:40`.
 - B3: a reply keeps the line that names the quoted sender when that name follows `schreef`.
   Dutch Gmail writes `Op vr 31 jul 2026 om 10:00 schreef Naam <adres>:`.
   Spec: `tests/spec/test_inbound_mail.py`. Cause: `ATTRIBUTION` in `src/odas/mail/quotes.py:21`.
+- A page address with a character outside latin-1 gives a 500 at the login: `/login?next=/zaken/€`.
+  Cause: `start_login` in `src/odas/access/login.py` puts the address in a cookie without percent-encoding.
+  Near it, `src/odas/access/middleware.py:123` puts the path in `?next=` unencoded. An `&` then cuts the address.
 - The login accepts an ID token that is past its end time. The risk is small: the token comes straight from pocket-id.
   Cause: `verify_id_token` in `src/odas/access/oidc.py` checks the issuer and the audience, not `exp`.
 - The container output holds every `/inzien-` token. uvicorn's request log is on by default and prints the full path.

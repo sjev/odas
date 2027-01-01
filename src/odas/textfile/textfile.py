@@ -7,11 +7,16 @@ This module knows no schema. A file whose fields are declared is written from
 from __future__ import annotations
 
 import os
+import re
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+# A line of its own: a value may hold `---` too, as in the subject of a mail. A browser
+# sends the raw text of an editor with `\r\n`.
+_END = re.compile(r"^---[ \t]*\r?$", re.MULTILINE)
 
 
 def _coerce(value: Any) -> str:
@@ -25,18 +30,24 @@ def _coerce(value: Any) -> str:
     return str(value)
 
 
+def _split(text: str) -> tuple[str, str]:
+    """Split a text into (the YAML of the frontmatter, body). Raises yaml.YAMLError without an end."""
+    if not text.startswith("---"):
+        return "", text.strip()
+    end = _END.search(text, len("---"))
+    if end is None:
+        raise yaml.YAMLError("Frontmatter-blok is niet afgesloten met ---.")
+    return text[len("---") : end.start()], text[end.end() :].strip()
+
+
 def parse(text: str) -> tuple[dict[str, str], str]:
     """Split a text into (frontmatter, body). Raises yaml.YAMLError on bad frontmatter."""
-    if not text.startswith("---"):
-        return {}, text.strip()
-    parts = text.split("---", 2)
-    if len(parts) != 3:
-        raise yaml.YAMLError("Frontmatter-blok is niet afgesloten met ---.")
+    block, body = _split(text)
     # The C parser: a page reads every case from disk, and the Python one is many times slower.
-    loaded = yaml.load(parts[1], Loader=yaml.CSafeLoader) or {}
+    loaded = yaml.load(block, Loader=yaml.CSafeLoader) or {}
     if not isinstance(loaded, dict):
         raise yaml.YAMLError("Frontmatter moet een lijst 'sleutel: waarde' regels zijn.")
-    return {str(k): _coerce(v) for k, v in loaded.items()}, parts[2].strip()
+    return {str(k): _coerce(v) for k, v in loaded.items()}, body
 
 
 def parse_or_raw(raw: str) -> tuple[dict[str, str], str, bool]:
@@ -51,6 +62,18 @@ def parse_or_raw(raw: str) -> tuple[dict[str, str], str, bool]:
 def read(path: Path) -> tuple[dict[str, str], str]:
     """The (frontmatter, body) of a file. Raises yaml.YAMLError on bad frontmatter."""
     return parse(path.read_text(encoding="utf8"))
+
+
+def read_body(path: Path) -> str:
+    """The text below the frontmatter, and the whole text when the frontmatter has no end.
+
+    It does not load the YAML, so a scan of every article of every law stays fast.
+    """
+    text = path.read_text(encoding="utf8")
+    try:
+        return _split(text)[1]
+    except yaml.YAMLError:
+        return text.strip()
 
 
 def write(path: Path, values: dict[str, Any], body: str) -> None:

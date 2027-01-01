@@ -36,6 +36,7 @@ from odas.mail import mail, mailin_store
 from odas.zaken import zaak
 
 BASE = f"/zaken/{LEEG}"  # an example zaak with no log yet
+DASHES = ("RE: deel 1 --- deel 2", "deel 1 --- deel 2")  # the file quotes the first one only
 
 
 def _folder() -> Path:
@@ -73,6 +74,22 @@ def test_an_onderwerp_with_a_colon_survives_the_round_trip(client: TestClient) -
     entry = zaak.load(_folder()).log_entries[0]
     assert entry.datum == "2026-01-15"
     assert entry.frontmatter["onderwerp"] == "Fw: ecologisch rapport"  # YAML-escaped on disk
+
+
+@pytest.mark.parametrize("onderwerp", DASHES)
+def test_an_onderwerp_with_dashes_leaves_the_case_readable(
+    client: TestClient, onderwerp: str
+) -> None:
+    """Only a line that is `---` ends the frontmatter, never a `---` inside a value."""
+    assert post_log(client, BASE, onderwerp=onderwerp, body="Tekst.").status_code == 303
+
+    page = client.get(BASE)
+    assert page.status_code == 200
+    assert onderwerp in page.text
+    z = zaak.load(_folder())
+    assert z.log_entries[0].frontmatter["onderwerp"] == onderwerp
+    assert z.log_entries[0].body == "Tekst."
+    assert z.history.endswith(f"log-item aangemaakt (LOG): {onderwerp}")
 
 
 @pytest.mark.parametrize(
@@ -1008,7 +1025,7 @@ def test_a_send_from_the_editor_that_fails_changes_nothing(
     ("typed", "refusal"),
     [
         ({"onderwerp": "Uw hulpvraag"}, "Veld &#39;kenmerk&#39; is verplicht."),
-        ({"onderwerp": "RE: deel 1 --- deel 2", "kenmerk": "K-1"}, "Ongeldige frontmatter"),
+        ({"onderwerp": "Uw\x07 hulpvraag", "kenmerk": "K-1"}, "Ongeldige frontmatter"),
     ],
     ids=["a required field is empty", "the file cannot hold the subject"],
 )
@@ -1047,6 +1064,28 @@ def test_an_entry_is_never_sent_twice(client: TestClient, tmp_path: Path) -> Non
     assert r.status_code == 422
     assert "al verstuurd" in r.text
     assert len(eml_files(outbox)) == 1
+
+
+@pytest.mark.parametrize("onderwerp", DASHES)
+def test_an_entry_with_dashes_in_its_onderwerp_is_sent_once(
+    client: TestClient, tmp_path: Path, onderwerp: str
+) -> None:
+    """The lock on a second send reads `message_id`, which stands below the subject."""
+    outbox = use_outbox(tmp_path)
+    name = _saved_entry(client, aan="b@example.org")
+    form = {"onderwerp": onderwerp, "body": "x.", "aan": "b@example.org", "action": "send"}
+
+    first = client.post(f"{BASE}/log/{name}/bewerken", data=form, follow_redirects=False)
+    second = client.post(f"{BASE}/log/{name}/bewerken", data=form)
+
+    assert first.status_code == 303
+    assert second.status_code == 422
+    assert "al verstuurd" in second.text
+    assert len(eml_files(outbox)) == 1
+    assert onderwerp in client.get(BASE).text
+    z = zaak.load(_folder())
+    assert z.log_entries[0].frontmatter["onderwerp"] == onderwerp
+    assert z.history.endswith(f"e-mail verstuurd (UIT): {onderwerp}")
 
 
 def _draft_with_file(client: TestClient, fname: str = "bijlage.txt") -> str:

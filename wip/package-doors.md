@@ -28,13 +28,7 @@ Stop only after 3 failed attempts at the same problem, or when every next step n
 One commit for each step, and for each package in step 6. A fix comes with a test that fails on the old code.
 
 1. Done: a login never leads to another site.
-2. **Fix: a subject with `---` does not break a case.** `parse` in `src/odas/textfile/textfile.py` splits on `---` anywhere.
-   - The block ends at the first line that is only `---`. The files already on disk then read correctly; they need no migration.
-   - `wetten_read.py:134` has the same split. Check if it has the same fault. Do not change the migrations.
-   - Test `RE: deel 1 --- deel 2` and `deel 1 --- deel 2` as a typed entry, as an edit with a send, and as a received mail.
-     Expect: the case page opens, the subject is whole, the audit line is there, and a second send is refused.
-   - `test_the_editor_refuses_a_bad_field_before_the_mail_leaves` uses such a subject as a bad value. It becomes a good one:
-     find another value that the file cannot hold, or drop that case.
+2. Done: a subject with `---` does not break a case.
 3. **A note about the intake confirmation leaves an audit line.** `_note` in `src/odas/web/public/routes_intake.py` leaves none
    when the mail did not leave.
    - Replace `zaken.append_line_unaudited` with an audited `zaken.append_line`. It also replaces the separate
@@ -69,7 +63,7 @@ Each step is done when its callers pass the review rules, `inv ci` is green, its
 ## Working rules
 - One package or part per commit. A spec keeps its scenarios and assertions, except where a step names a change.
 - `tests/arch/` enforces the layers and fails on an export without an outside caller. Do not add to `KNOWN`.
-- Exports now: `zaken` 57, `config` 49, `access` 23, `mail` 18, `notices` 11, `wetten` 9, `ai` 5, `backup` 5, `textfile` 5, `web` 1.
+- Exports now: `zaken` 57, `config` 49, `access` 23, `mail` 18, `notices` 11, `wetten` 9, `ai` 5, `backup` 5, `textfile` 6, `web` 1.
   The count is a signal; the review is the test. Do not hide many options behind one function to lower it.
 - Never drop a key a person typed. `zaken.declared` is only for a writer that fills in fixed keys.
 - Put a new fault in old code in `backlog.md`, with its cause. Do not fix it here.
