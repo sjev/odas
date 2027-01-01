@@ -20,13 +20,24 @@ from odas.mail import htmltext
 
 FORWARD = re.compile(r"^\s*-*\s*(begin\s+)?(forwarded message|doorgestuurd bericht)", re.I)
 QUOTE = re.compile(r"^\s*-+\s*(original message|oorspronkelijke? bericht)\s*-*\s*$", re.I)
-HEADER = re.compile(
-    r"^\s*(from|van|afzender|to|aan|ontvanger|cc|kopie"
-    r"|sent|verzonden|date|datum|subject|onderwerp)\s*:\s*(.*)$",
-    re.I,
-)
-# A client breaks a long recipient line, so a line with an address continues it.
-ADDRESS_KEYS = {"from", "van", "afzender", "to", "aan", "ontvanger", "cc", "kopie"}
+# What each client calls a header, and the field of `Forward` it fills.
+FIELDS = {
+    "from": "van",
+    "van": "van",
+    "afzender": "van",
+    "to": "aan",
+    "aan": "aan",
+    "ontvanger": "aan",
+    "cc": "cc",
+    "kopie": "cc",
+    "sent": "sent",
+    "verzonden": "sent",
+    "date": "sent",
+    "datum": "sent",
+    "subject": "onderwerp",
+    "onderwerp": "onderwerp",
+}
+HEADER = re.compile(rf"^\s*({'|'.join(FIELDS)})\s*:\s*(.*)$", re.I)
 # A client can write `<woo@gemeente.example.nl mailto:woo@gemeente.example.nl?to=...>`, no address list at all.
 ADDRESS = re.compile(r"(?<!mailto:)\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 FWD_PREFIX = re.compile(r"^\s*(fwd?|doorst|doorgestuurd)\s*:\s*", re.I)
@@ -126,28 +137,46 @@ def _read(lines: list[str], marker: int, note: str) -> Forward | None:
     key = ""
     while i < len(lines):
         if found := HEADER.match(lines[i]):
-            key = found.group(1).lower()
+            key = FIELDS[found.group(1).lower()]
             values.setdefault(key, found.group(2))
-        elif key in ADDRESS_KEYS and ADDRESS.search(lines[i]):
-            values[key] += " " + lines[i].strip()
+        elif _continues(key, lines[i:], values):
+            values[key] = f"{values[key].rstrip()} {lines[i].strip()}"
         else:
             break
         i += 1
-    if not values.keys() & {"from", "van", "afzender", "subject", "onderwerp"}:
+    if not values.keys() & {"van", "onderwerp"}:
         return None  # a marker with no headers under it says nothing about a letter
 
-    def one(*keys: str) -> str:
-        return next((values[k] for k in keys if k in values), "")
-
     return Forward(
-        van=_addresses(one("from", "van", "afzender")).partition(",")[0],
-        aan=_addresses(one("to", "aan", "ontvanger")),
-        cc=_addresses(one("cc", "kopie")),
-        onderwerp=one("subject", "onderwerp").strip(),
-        sent=moment(one("sent", "verzonden", "date", "datum")),
+        van=_addresses(values.get("van", "")).partition(",")[0],
+        aan=_addresses(values.get("aan", "")),
+        cc=_addresses(values.get("cc", "")),
+        onderwerp=values.get("onderwerp", "").strip(),
+        sent=moment(values.get("sent", "")),
         note=note,
         body="\n".join(lines[i:]).strip(),
     )
+
+
+def _continues(key: str, lines: list[str], values: dict[str, str]) -> bool:
+    """Whether the first line belongs to the header above it: a client breaks a long one."""
+    if key in {"van", "aan", "cc"}:
+        return ADDRESS.search(lines[0]) is not None
+    return key == "onderwerp" and _next_header(lines) in {"van", "aan", "sent"} - values.keys()
+
+
+def _next_header(lines: list[str]) -> str:
+    """The field of the first header before an empty line.
+
+    A letter can start directly below its wrapper, with headings such as `Datum:`.
+    So a caller must check that the wrapper still lacks this field.
+    """
+    for line in lines:
+        if not line.strip():
+            return ""
+        if found := HEADER.match(line):
+            return FIELDS[found.group(1).lower()]
+    return ""
 
 
 def _addresses(value: str) -> str:

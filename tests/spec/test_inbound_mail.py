@@ -175,6 +175,48 @@ def test_a_team_forward_keeps_the_original_date_and_time_in_any_common_format(
     }
 
 
+def test_a_team_forward_keeps_the_original_headers_when_the_subject_continues_on_a_second_line(
+    sandbox: Sandbox,
+) -> None:
+    # given: a case; a letter of 30 July with a long subject, forwarded as Roundcube writes it
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+    forward = mail(
+        TEAMLID,
+        "Fwd: Besluit op uw Woo-verzoek over de kap van oude bomen in het park",
+        "-------- Oorspronkelijke bericht --------\n"
+        "Onderwerp: Besluit op uw Woo-verzoek over de kap van oude bomen in \n"
+        "het park\n"
+        "Datum: 2026-07-30 14:02\n"
+        "Afzender: Gemeente Schutterij <woo@schutterij.example.nl>\n"
+        f"Ontvanger: {TEAMLID}\n\n"
+        "Hierbij het besluit.\n",
+        To=ADDRESS,
+    )
+
+    # when: a team member forwards it to the case address
+    assert sandbox.receive(forward, ADDRESS) == f"250 2.0.0 Vastgelegd op {REF}"
+
+    # then: the entry has the day, the time, the sender and the full subject of the letter
+    [entry] = sandbox.zaak(REF).log_entries
+    subject = "Besluit op uw Woo-verzoek over de kap van oude bomen in het park"
+    assert entry.name.startswith("2026-07-30-A-IN-")
+    assert entry.time == "14:02"
+    assert entry.frontmatter["van"] == "woo@schutterij.example.nl"
+    assert entry.frontmatter["onderwerp"] == subject
+    assert entry.body == "Hierbij het besluit."
+
+    assert sandbox.new_audit(REF) == [
+        (TEAMLID, "Opvolgen gewijzigd: — → 2026-08-02"),
+        (TEAMLID, f"e-mail vastgelegd (IN): {subject}"),
+    ]
+    assert sandbox.changed_files() == {
+        f"{FOLDER}/index.md": "changed",
+        f"{FOLDER}/audit.log": "changed",
+        f"{FOLDER}/log/{entry.name}/index.md": "created",
+        f"{FOLDER}/log/{entry.name}/bericht.eml": "created",
+    }
+
+
 def test_the_case_address_in_bcc_files_uit_and_in_cc_files_log(sandbox: Sandbox) -> None:
     # given: a case
     sandbox.datadir("veenwacht", now="2026-08-01 10:00")

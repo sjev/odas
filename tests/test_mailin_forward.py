@@ -135,6 +135,31 @@ def test_a_forward_from_us_is_filed_as_the_letter_it_carries(
     assert LETTER_LINE in entry.body
 
 
+def test_a_letter_that_opens_with_its_own_headings_keeps_them(folder: Path) -> None:
+    """No empty line separates the letter from a wrapper that ends with the subject."""
+    msg = EmailMessage()
+    msg["From"] = TEAMLID
+    msg["To"] = f"{LEEG}@odas.example.nl"
+    msg["Subject"] = "Fwd: Besluit"
+    msg["Message-ID"] = "<fwd-2@example.nl>"
+    msg.set_content(
+        "-----Original Message-----\n"
+        f"From: Boer, Niek <{AMBTENAAR}>\n"
+        "Sent: Thursday, 22 October 2026 11:42\n"
+        f"To: {INDIENER}\n"
+        "Subject: Besluit\n"
+        "Provincie Voorbeeld\n"
+        "Datum: 20 oktober 2026\n"
+        "cc: de gemeente\n"
+        f"{LETTER_LINE}\n"
+    )
+
+    entry = _filed(folder, msg.as_bytes())
+
+    assert entry.frontmatter["onderwerp"] == "Besluit"
+    assert entry.body.startswith("Provincie Voorbeeld\nDatum: 20 oktober 2026\n")
+
+
 def test_a_forward_from_a_colleague_keeps_its_own_headers_while_the_directory_is_down(
     folder: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
