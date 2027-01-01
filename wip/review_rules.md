@@ -57,15 +57,30 @@ The commands cover rules 5 to 8. Rules 1 to 4 need reading.
 ## Procedure
 
 1. Review one package or one caller at a time.
-2. Run the commands. Then read each changed caller against rules 1 to 4.
+2. Stage the change first: the commands skip a file that git does not know. Run them. Then read each changed caller against rules 1 to 4.
 3. Fix each finding in code that the diff changed. List the others; do not fix them.
 4. Keep the behaviour. A change in behaviour needs the owner.
 5. After a fix, review the new form again. A fix for one rule often breaks another: the fix for rule 5 broke rules 6 and 8.
 6. Run `inv ci`.
+7. Start the review agent. Fix its findings, run `inv ci` again, and commit.
+
+## Review agent
+
+The agent that writes the code does not approve it. Start one separate agent (`general-purpose`), and use it again for each next part.
+
+- It is read-only. It does not edit, stage or commit.
+- It reads this file, the goal and the rules in `package-doors.md`, `git diff --cached -M`, and each changed caller in full.
+- Tell it what moved, each difference in behaviour that you know of, and what a later step rewrites.
+- It checks four things: the callers against the rules; the behaviour; stale names in code, docs and comments; the export names with the package name in front.
+- For the behaviour it compares audit lines, mails, warnings, order, exceptions and threads with the old code.
+- It reports each finding as file and line, rule, fault and fix. It lists faults in old code separately.
+- Do not edit the files while it reads them.
+- Check a finding against the code before you act on it. When you reject one, give the reason in the final report.
+- After a fix that changes more than a name or a comment, let it review again.
 
 ## Who decides
 
-Accepted by the owner on 2027-01-01, for step 2 of `package-doors.md`.
+Accepted by the owner on 2027-01-01, for all steps of `package-doors.md`.
 
 | The owner decides | An agent decides |
 |---|---|
@@ -74,12 +89,7 @@ Accepted by the owner on 2027-01-01, for step 2 of `package-doors.md`.
 | A conflict between two rules, or a case that no rule covers | Each finding that these rules cover |
 | Push, merge and release | Edits to tests that only follow a renamed function |
 
-- Commit each package on the branch when a separate agent has no open finding and `inv ci` is green.
+- Commit each part on the branch when the review agent has no open finding and `inv ci` is green.
 - Change a spec only when a function it calls gets a new name.
-- Give the owner one report at the end of the step: the packages, the export counts, the open decisions.
-
-## Report to the owner
-
-- Ask one question at a time, and only what these rules do not answer.
-- Give one link, one question and your recommendation.
-- Do not ask the owner to check what an agent can check.
+- A fix of a fault that `package-doors.md` names is approved. Any other change in behaviour goes to the owner.
+- Give the owner one report, after the last step. Do not ask the owner to check what an agent can check.
