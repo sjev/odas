@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from odas import textfile
 from odas.cli.cli import app
 from odas.wetten import wetten, wetten_fetch
-from odas.zaken import schema
 
 FIXTURES = Path(__file__).parent / "data" / "wetten_fixtures"
 SRU_RESPONSE = (FIXTURES / "sru_response.xml").read_text(encoding="utf8")
@@ -47,7 +47,7 @@ def test_fetching_a_law_writes_its_table_of_contents_and_one_article(
 
     wetten.add(tmp_path, "BWBR0045754", "woo")
 
-    wet_fm, wet_body = schema.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
+    wet_fm, wet_body = textfile.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
     assert wet_fm["bwb_id"] == "BWBR0045754"
     assert wet_fm["title"] == "Wet open overheid"
     assert wet_fm["short_title"] == "Wet open overheid"
@@ -55,7 +55,7 @@ def test_fetching_a_law_writes_its_table_of_contents_and_one_article(
     assert wet_fm["source"] == TOESTAND_URL
     assert "Artikel 1.1 — Recht op toegang" in wet_body
 
-    art_fm, art_body = schema.parse(
+    art_fm, art_body = textfile.parse(
         (tmp_path / "woo" / "artikel_1-1.md").read_text(encoding="utf8")
     )
     assert art_fm["wet"] == "Wet open overheid"
@@ -155,7 +155,7 @@ def test_an_article_that_only_changes_another_law_is_left_out(
 
     wetten.add(tmp_path, "BWBR0045754", "woo")
 
-    _, wet_body = schema.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
+    _, wet_body = textfile.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
     assert "9.47" not in wet_body  # it says only "Wijzigt de Woningwet."
     assert not (tmp_path / "woo" / "artikel_9-47.md").exists()
 
@@ -167,7 +167,7 @@ def test_a_chapter_that_only_changes_other_laws_leaves_no_heading_behind(
 
     wetten.add(tmp_path, "BWBR0045754", "woo")
 
-    _, wet_body = schema.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
+    _, wet_body = textfile.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
     assert "Hoofdstuk 9" not in wet_body
     assert "Hoofdstuk 10. Slotbepalingen" in wet_body
 
@@ -179,7 +179,7 @@ def test_a_repealed_article_is_kept_because_that_is_what_it_says_today(
 
     wetten.add(tmp_path, "BWBR0045754", "woo")
 
-    _, body = schema.parse((tmp_path / "woo" / "artikel_10-4.md").read_text(encoding="utf8"))
+    _, body = textfile.parse((tmp_path / "woo" / "artikel_10-4.md").read_text(encoding="utf8"))
     assert body == "Vervallen"
 
 
@@ -211,7 +211,7 @@ def test_a_table_of_contents_gives_one_line_per_article(
 
     wetten.add(tmp_path, "BWBR0045754", "woo")
 
-    _, wet_body = schema.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
+    _, wet_body = textfile.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
     assert "- Artikel 10.1 — Intrekking Wet openbaarheid van bestuur" in wet_body
 
 
@@ -239,7 +239,7 @@ def test_the_table_of_contents_names_the_section_an_article_sits_under(tmp_path:
 
     wetten.write(tmp_path, "voorbeeldwet", law)
 
-    _, body = schema.parse((tmp_path / "voorbeeldwet" / "_wet.md").read_text(encoding="utf8"))
+    _, body = textfile.parse((tmp_path / "voorbeeldwet" / "_wet.md").read_text(encoding="utf8"))
     assert "## Hoofdstuk 3. Bezwaar en beroep" in body
     # The Awb names nothing at article level, so the section is the only wording
     # a person navigates by.
@@ -255,7 +255,7 @@ def test_an_article_the_law_gave_no_name_gets_no_dash(
 
     wetten.add(tmp_path, "BWBR0045754", "woo")
 
-    _, wet_body = schema.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
+    _, wet_body = textfile.parse((tmp_path / "woo" / "_wet.md").read_text(encoding="utf8"))
     assert "- Artikel 10.4" in wet_body.splitlines()  # all 570 Awb articles are nameless
 
 

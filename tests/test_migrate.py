@@ -16,6 +16,7 @@ from types import ModuleType
 
 import pytest
 
+from odas import textfile
 from odas.config import dataversion, migrations
 from odas.config.migrations import (
     migrate_columns_to_org,
@@ -25,7 +26,6 @@ from odas.config.migrations import (
     migrate_stamp_log_times,
     migrate_token_to_file,
 )
-from odas.zaken import schema
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -342,7 +342,7 @@ def layout9(tmp_path: Path) -> Path:
 
 
 def _stamp_of(root: Path, store: str, name: str) -> str:
-    fm, _ = schema.parse((root / store / name / "index.md").read_text("utf8"))
+    fm, _ = textfile.parse((root / store / name / "index.md").read_text("utf8"))
     return fm.get("gewijzigd", "")
 
 
@@ -593,7 +593,7 @@ def layout11(tmp_path: Path) -> Path:
 def _log_fm(root: Path, name: str) -> dict[str, str]:
     log = root / "zaken" / "zk-00001-mest" / "log"
     index = log / name / "index.md" if (log / name).is_dir() else log / f"{name}.md"
-    return schema.parse(index.read_text("utf8"))[0]
+    return textfile.parse(index.read_text("utf8"))[0]
 
 
 def test_an_old_mail_entry_takes_its_time_from_the_message(layout11: Path) -> None:
@@ -681,7 +681,7 @@ def layout12(tmp_path: Path) -> Path:
 
 
 def _flag_of(root: Path, name: str) -> str:
-    fm, _ = schema.parse((root / "zaken" / name / "index.md").read_text("utf8"))
+    fm, _ = textfile.parse((root / "zaken" / name / "index.md").read_text("utf8"))
     return fm.get("opvolgen", "")
 
 
@@ -749,7 +749,7 @@ def test_a_flag_gets_the_day_after_the_trail_says_it_was_set(layout13: Path) -> 
     migrate_flag_to_date.main(layout13, apply=True)
 
     assert _flag_of(layout13, "zk-00001-mest") == "2026-06-06"
-    deleted, _ = schema.parse((layout13 / "prullenbak/zk-00005-weg/index.md").read_text("utf8"))
+    deleted, _ = textfile.parse((layout13 / "prullenbak/zk-00005-weg/index.md").read_text("utf8"))
     assert deleted["opvolgen"] == "2026-06-10"
 
 

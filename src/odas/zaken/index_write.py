@@ -13,6 +13,7 @@ from pathlib import Path
 
 import yaml
 
+from odas import textfile
 from odas.config import (
     Field,
     FlagField,
@@ -33,7 +34,7 @@ def parse_raw(raw_text: str) -> tuple[dict[str, str], str]:
     if not raw_text.startswith("---"):
         raise ValueError("Tekst moet beginnen met een frontmatter-blok (---).")
     try:
-        return schema.parse(raw_text)
+        return textfile.parse(raw_text)
     except yaml.YAMLError as e:
         raise ValueError(f"Ongeldige frontmatter: {e}") from e
 

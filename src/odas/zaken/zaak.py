@@ -9,7 +9,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Literal, get_args
 
-from odas import config
+from odas import config, textfile
 from odas.config import (
     Config,
     FlagField,
@@ -22,7 +22,7 @@ from odas.config import (
     default_type_name,
     type_fields,
 )
-from odas.zaken import folder_store, schema
+from odas.zaken import folder_store
 
 log = logging.getLogger(__name__)
 
@@ -211,9 +211,7 @@ def _read_entry(
     name: str, parsed: tuple[str, str, str, str], body_file: Path, attachments: list[str]
 ) -> LogEntry:
     datum, letter, direction, slug = parsed
-    fm, body = (
-        schema.parse(body_file.read_text(encoding="utf8")) if body_file.is_file() else ({}, "")
-    )
+    fm, body = textfile.read(body_file) if body_file.is_file() else ({}, "")
     return LogEntry(
         name=name,
         datum=datum,
@@ -259,7 +257,7 @@ def load(folder: Path) -> Zaak:
     """Read one zaak folder into a Zaak (frontmatter = state, events = audit)."""
     index = folder / "index.md"
     text = index.read_text(encoding="utf8") if index.is_file() else ""
-    frontmatter, body = schema.parse(text)
+    frontmatter, body = textfile.parse(text)
 
     audit = folder / AUDIT_FILE
     history = audit.read_text(encoding="utf8").strip() if audit.is_file() else ""

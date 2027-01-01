@@ -12,6 +12,7 @@ from conftest import SOLO_ZAAK, VMS_ZAAK, use_config, use_example_data, write_co
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from odas import textfile
 from odas.config import configload
 from odas.config.appconfig import (
     AppConfig,
@@ -436,7 +437,7 @@ def test_every_registered_field_type_is_declarable_and_round_trips(name: str) ->
     fields = {"proef": field}
     value = field.initial() or ("a" if name == "enum" else "")
     text = schema.dump(dict.fromkeys(field.disk_keys("proef"), value), "Body.", fields)
-    fm, body = schema.parse(text)
+    fm, body = textfile.parse(text)
     assert body == "Body."
     for key in field.disk_keys("proef"):
         assert key in fm  # every disk key it owns survives a write/read cycle

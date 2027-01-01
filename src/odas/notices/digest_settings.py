@@ -14,10 +14,9 @@ from dataclasses import dataclass
 
 import yaml
 
-from odas import access, zaken
+from odas import access, textfile
 from odas.config import Config
 from odas.notices.mention import handles_in, refusal, resolve
-from odas.zaken import write_text_atomic
 
 log = logging.getLogger(__name__)
 
@@ -36,7 +35,7 @@ def load_digest_settings() -> DigestSettings:
     if not target.is_file():
         return DigestSettings(behandelaars=False, coordinators="")
     try:
-        fm, body = zaken.parse(target.read_text(encoding="utf8"))
+        fm, body = textfile.read(target)
     except yaml.YAMLError as e:
         log.warning(f"Digest settings unreadable, nobody gets a digest: {e}")
         return DigestSettings(behandelaars=False, coordinators="")
@@ -59,8 +58,7 @@ def save_digest_settings(settings: DigestSettings) -> None:
         if unclear:
             raise ValueError(refusal(unclear))
     line = " ".join(f"@{h}" for h in handles)
-    content = zaken.frontmatter({"behandelaars": settings.behandelaars}, line)
-    write_text_atomic(Config().digest_file, content)
+    textfile.write(Config().digest_file, {"behandelaars": settings.behandelaars}, line)
 
 
 def coordinator_warning() -> str:

@@ -20,8 +20,9 @@ from conftest import LEEG, TEAMLID, ZAAK, add_entry, token_of
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
+from odas import textfile
 from odas.cli import cli
-from odas.zaken import documents, index, schema, zaak
+from odas.zaken import documents, index, zaak
 
 PDF = "log/2026-02-10-A-IN-hulpvraag/ecologisch-onderzoek.pdf"
 ENTRY = "2026-02-10-A-IN-hulpvraag"
@@ -347,7 +348,7 @@ def test_a_text_file_names_the_document_and_its_page_count(client: TestClient) -
     folder = _folder()
     CliRunner().invoke(cli.app, ["index", "sync", ZAAK])
 
-    fm, body = schema.parse((folder / f"{PDF}.tekst.md").read_text("utf8"))
+    fm, body = textfile.parse((folder / f"{PDF}.tekst.md").read_text("utf8"))
 
     assert fm["document"] == "ecologisch-onderzoek.pdf"
     assert fm["hash"] == index.digest(folder / PDF)  # the bytes it was read from
@@ -373,7 +374,7 @@ def test_the_summary_of_a_document_lives_beside_it_in_the_zaak(client: TestClien
     _store_summary(ZAAK, "ecologisch-onderzoek.pdf", "Onderzoek naar vleermuizen.")
 
     sidecar = _folder() / f"{PDF}.samenvatting.md"
-    fm, body = schema.parse(sidecar.read_text("utf8"))
+    fm, body = textfile.parse(sidecar.read_text("utf8"))
 
     assert fm["document"] == "ecologisch-onderzoek.pdf"
     assert fm["hash"] == index.digest(_folder() / PDF)  # the bytes it was written from
@@ -488,7 +489,7 @@ def test_a_summary_the_app_made_sits_beside_the_document(
     _wait_until_done(client)
 
     stored = (_folder() / f"{PDF}.samenvatting.md").read_text("utf8")
-    assert "Onderzoek naar vleermuizen." in schema.parse(stored)[1]
+    assert "Onderzoek naar vleermuizen." in textfile.parse(stored)[1]
 
 
 def test_asking_for_a_summary_writes_an_audit_line_naming_who_asked(

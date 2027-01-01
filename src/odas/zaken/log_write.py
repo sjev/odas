@@ -13,10 +13,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from odas import config
+from odas import config, textfile
 from odas.config import FlagField, declared_key
 from odas.zaken import audit, documents, schema, zaak
-from odas.zaken.folder_store import write_text_atomic
 from odas.zaken.index_write import parse_raw, set_flag
 from odas.zaken.naming import _parse_date, _safe_filename, next_letter, slugify
 from odas.zaken.zaak import Direction
@@ -77,12 +76,12 @@ def _write_entry(folder: Path, draft: LogDraft) -> Path:
             i += 1
         if not draft.files:
             entry = log_dir / f"{name}.md"
-            write_text_atomic(entry, text)
+            textfile.write_text(entry, text)
             return entry
         entry = log_dir / name
         entry.mkdir()
 
-    write_text_atomic(entry / "index.md", text)
+    textfile.write_text(entry / "index.md", text)
     taken: set[str] = {"index.md"}
     for fname, content in draft.files:
         (entry / _safe_filename(fname, taken)).write_bytes(content)
@@ -188,7 +187,7 @@ def update_log_entry(
     schema.validate(fm, config.log_fields())
     if attachments:
         index = _promote(index)
-    write_text_atomic(index, schema.dump(fm, body, config.log_fields()))
+    textfile.write_text(index, schema.dump(fm, body, config.log_fields()))
 
     entry_dir = index.parent
     if entry_dir.name == "log":  # still flat: nothing to remove, nothing was added

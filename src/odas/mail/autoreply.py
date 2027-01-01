@@ -16,10 +16,9 @@ from pathlib import Path
 
 import yaml
 
-from odas import config, zaken
+from odas import config, textfile, zaken
 from odas.config import Config, mailin_address
 from odas.mail import mail
-from odas.zaken import write_text_atomic
 
 log = logging.getLogger(__name__)
 
@@ -44,7 +43,7 @@ def load() -> Autoreply:
     if not target.is_file():
         return Autoreply(aan=False, onderwerp="", tekst="")
     try:
-        fm, body = zaken.parse(target.read_text(encoding="utf8"))
+        fm, body = textfile.read(target)
     except yaml.YAMLError as e:
         log.warning(f"Autoreply file unreadable, read as off: {e}")
         return Autoreply(aan=False, onderwerp="", tekst="")
@@ -55,8 +54,8 @@ def save(reply: Autoreply) -> None:
     """Write the file. Raises `ValueError` when the words ask for an unknown placeholder."""
     _check_placeholders(reply.onderwerp)
     _check_placeholders(reply.tekst)
-    text = zaken.frontmatter({"aan": reply.aan, "onderwerp": reply.onderwerp}, reply.tekst)
-    write_text_atomic(Config().autoreply_file, text)
+    values = {"aan": reply.aan, "onderwerp": reply.onderwerp}
+    textfile.write(Config().autoreply_file, values, reply.tekst)
 
 
 def _check_placeholders(text: str) -> None:

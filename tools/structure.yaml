@@ -11,6 +11,7 @@ layers:
   - [access]
   - [zaken]
   - [config]
+  - [textfile]
 
 packages:
   cli: The `odas` command. Starts the web app and the mail listener.
@@ -32,3 +33,4 @@ packages:
   access: Who you are, and which cases you may open.
   zaken: A case is a folder on disk.
   config: The data dir. What the organisation declares, and its layout version.
+  textfile: Read and write a text file with frontmatter.

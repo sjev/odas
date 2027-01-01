@@ -24,6 +24,7 @@ from conftest import (
 )
 from fastapi.testclient import TestClient
 
+from odas import textfile
 from odas.config.appconfig import field_for_key, type_fields
 from odas.config.fields import StatusField
 from odas.zaken import index_write, schema, zaak, zaak_check, zaak_create
@@ -109,7 +110,7 @@ def test_dump_preserves_keys_outside_the_schema() -> None:
     text = schema.dump({"id": "zk-1", "oud_veld": "waarde"}, "Body.", type_fields("procedure"))
     assert "oud_veld: waarde" in text
     assert "onbekend veld" in text
-    assert schema.parse(text)[0]["oud_veld"] == "waarde"
+    assert textfile.parse(text)[0]["oud_veld"] == "waarde"
 
 
 def test_a_multi_field_round_trips_as_a_yaml_block() -> None:
@@ -117,7 +118,7 @@ def test_a_multi_field_round_trips_as_a_yaml_block() -> None:
         {"id": "ds-1", "zaken": "zk-00001, zk-42817"}, "Body.", type_fields("dossier")
     )
     assert "  - zk-00001" in text and "  - zk-42817" in text
-    fm, body = schema.parse(text)
+    fm, body = textfile.parse(text)
     assert fm["zaken"] == "zk-00001, zk-42817"  # a list reads back as CSV in memory
     assert body == "Body."
 
@@ -270,7 +271,7 @@ def test_saving_an_unknown_status_through_the_writer_is_refused(client: TestClie
 def test_a_titel_that_looks_like_yaml_survives_a_round_trip(titel: str) -> None:
     """Quoting is what keeps a jurist's own words from re-parsing as structure."""
     text = schema.dump({"id": "zk-1", "titel": titel}, "Body.", type_fields("procedure"))
-    assert schema.parse(text)[0]["titel"] == titel.strip()
+    assert textfile.parse(text)[0]["titel"] == titel.strip()
 
 
 def test_a_yaml_date_and_a_null_read_back_as_text(client: TestClient) -> None:
@@ -281,7 +282,7 @@ def test_a_yaml_date_and_a_null_read_back_as_text(client: TestClient) -> None:
         f"---\nid: {LEEG}\nsoort: hulpvraag\ntermijn_datum: 2026-09-01\nbehandelaar: null\n---\n\nx\n",
         encoding="utf8",
     )
-    fm = schema.parse((folder / "index.md").read_text("utf8"))[0]
+    fm = textfile.parse((folder / "index.md").read_text("utf8"))[0]
     assert fm["termijn_datum"] == "2026-09-01"
     assert fm["behandelaar"] == ""
 

@@ -16,10 +16,9 @@ from pathlib import Path
 
 import yaml
 
-from odas import config
+from odas import config, textfile
 from odas.config import Config
 from odas.zaken import folder_store, schema, zaak
-from odas.zaken.folder_store import write_text_atomic
 
 # What `write` puts on disk: a date, a time to the minute, an actor, a sentence.
 LINE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \[([^\]]*)\] (.*)$")
@@ -63,7 +62,7 @@ def _stamp(folder: Path, at: datetime) -> None:
     except yaml.YAMLError:
         return
     fm = {**z.frontmatter, "gewijzigd": config.stamp(at)}
-    write_text_atomic(index, schema.dump(fm, z.body, z.fields))
+    textfile.write_text(index, schema.dump(fm, z.body, z.fields))
 
 
 def _read(folder: Path, deleted: bool) -> list[Event]:

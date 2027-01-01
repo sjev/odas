@@ -17,7 +17,7 @@ from fastapi import HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from odas import access, config, mail, notices, zaken
+from odas import access, config, mail, notices, textfile, zaken
 from odas.config import mailin_address
 from odas.web.core import forms
 from odas.web.core.forms import read_uploads
@@ -56,7 +56,7 @@ def log_edit_context(
 ) -> dict[str, object]:
     """Context for the log-entry editor form."""
     entry = find_entry(folder, entry_name)
-    fm, body, _ = zaken.parse_or_raw(raw)
+    fm, body, _ = textfile.parse_or_raw(raw)
     return {
         "ref": ref,
         "base_url": f"/zaken/{ref}",

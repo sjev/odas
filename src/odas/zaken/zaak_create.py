@@ -5,10 +5,9 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from odas import config
+from odas import config, textfile
 from odas.config import Config, ReplyTokenField, all_types, intake_type, type_fields, type_prefix
 from odas.zaken import audit, folder_store, schema, zaak
-from odas.zaken.folder_store import write_text_atomic
 from odas.zaken.naming import mint_ref, slugify
 
 log = logging.getLogger(__name__)
@@ -18,7 +17,7 @@ def write_index(
     folder: Path, fm: dict[str, str], body: str, fields: dict[str, config.Field]
 ) -> None:
     """Atomically write canonical frontmatter (all schema fields) + body."""
-    write_text_atomic(folder / "index.md", schema.dump(fm, body, fields))
+    textfile.write_text(folder / "index.md", schema.dump(fm, body, fields))
 
 
 def initial_fm(fields: dict[str, config.Field], **values: str) -> dict[str, str]:

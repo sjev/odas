@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import yaml
 
+from odas import textfile
 from odas.config import Field, default_type_name, log_fields, type_fields
 from odas.zaken import schema
 from odas.zaken.zaak import ENTRY_GRAMMAR, list_folders, parse_entry_name
@@ -26,7 +27,7 @@ def _check_text(text: str, fields: dict[str, Field] | None = None) -> str | None
     declare reported: a soort change keeps the key, but drops what it means.
     """
     try:
-        fm, _ = schema.parse(text)
+        fm, _ = textfile.parse(text)
     except yaml.YAMLError as e:
         return f"Ongeldige frontmatter: {e}"
     soort = fm.get("soort") or default_type_name() if fields is None else ""

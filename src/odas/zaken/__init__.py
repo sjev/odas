@@ -10,7 +10,7 @@ from odas.zaken.documents import (
     extract_one_safe,
     files_of,
 )
-from odas.zaken.folder_store import TOKEN_FILE, ref_from_folder, write_text_atomic
+from odas.zaken.folder_store import TOKEN_FILE, ref_from_folder
 from odas.zaken.index import (
     digest,
     pages_of,
@@ -31,9 +31,6 @@ from odas.zaken.naming import looks_like_ref
 from odas.zaken.schema import (
     declared,
     dump,
-    frontmatter,
-    parse,
-    parse_or_raw,
     undeclared,
     validate,
 )
@@ -82,7 +79,6 @@ __all__ = [
     "files_of",
     "find",
     "find_by_token",
-    "frontmatter",
     "list_all",
     "list_folders",
     "list_ids",
@@ -90,9 +86,7 @@ __all__ = [
     "load_safe",
     "looks_like_ref",
     "pages_of",
-    "parse",
     "parse_direction",
-    "parse_or_raw",
     "parse_raw",
     "read_log_entry_raw",
     "recent",
@@ -115,5 +109,4 @@ __all__ = [
     "write",
     "write_index",
     "write_summary",
-    "write_text_atomic",
 ]

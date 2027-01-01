@@ -11,7 +11,7 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import RedirectResponse, Response
 
-from odas import access, zaken
+from odas import access, textfile, zaken
 from odas.config import ToegangField, declared_key
 from odas.web.core.templating import templates
 from odas.web.zaken.zaak_view import edit_context
@@ -51,7 +51,7 @@ def context(
 def form_context(folder: Path, ref: str, v: access.Viewer) -> dict[str, object]:
     """Context for the GET editor form, read from the file as it stands."""
     raw = (folder / "index.md").read_text(encoding="utf8")
-    fm, body, reopen_raw = zaken.parse_or_raw(raw)
+    fm, body, reopen_raw = textfile.parse_or_raw(raw)
     error = "Ongeldige frontmatter." if reopen_raw else None
     return context(folder, ref, fm, body, raw, reopen_raw, error, v)
 
@@ -73,12 +73,12 @@ async def handle_edit_submit(request: Request, folder: Path, ref: str, by: str) 
     if str(form.get("mode", "")) == "raw":
         raw_content = str(form.get("raw_content", ""))
         try:
-            _refuse_unopenable(viewer, before, zaken.parse_or_raw(raw_content)[0])
+            _refuse_unopenable(viewer, before, textfile.parse_or_raw(raw_content)[0])
             zaken.update_index(folder, raw_content, by)
         except ValueError as e:
             # parse_or_raw, never parse: the text is refused *because* it may be
             # unreadable, so reading it again is what turned an error into a 500.
-            fm, body, _ = zaken.parse_or_raw(raw_content)
+            fm, body, _ = textfile.parse_or_raw(raw_content)
             return refused(fm, body, raw_content, True, str(e))
         return RedirectResponse(f"/zaken/{ref}", status_code=303)
 

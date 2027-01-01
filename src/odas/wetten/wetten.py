@@ -9,7 +9,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from odas import zaken
+from odas import textfile
 from odas.wetten.wetten_fetch import Law, fetch
 
 
@@ -51,7 +51,7 @@ def write(root: Path, slug: str, law: Law) -> None:
     }
     # A chapter whose first section follows it at once would leave two blank lines.
     toc = re.sub(r"\n{3,}", "\n\n", "\n".join(toc_lines))
-    (folder / "_wet.md").write_text(zaken.frontmatter(wet_fm, toc), encoding="utf8")
+    textfile.write(folder / "_wet.md", wet_fm, toc)
 
     for a in law.articles:
         art_fm = {
@@ -61,8 +61,7 @@ def write(root: Path, slug: str, law: Law) -> None:
             "valid_from": law.valid_from,
             "source": law.source,
         }
-        path = folder / f"{slug_artikel(a.nr)}.md"
-        path.write_text(zaken.frontmatter(art_fm, a.text), encoding="utf8")
+        textfile.write(folder / f"{slug_artikel(a.nr)}.md", art_fm, a.text)
 
 
 def add(root: Path, bwb_id: str, slug: str) -> Law:
@@ -77,20 +76,16 @@ def update(root: Path, slug: str) -> Law:
     wet_md = root / slug / "_wet.md"
     if not wet_md.is_file():
         raise LookupError(f"Wet '{slug}' is niet gevonden in {root}.")
-    from odas import zaken
-
-    fm, _ = zaken.parse(wet_md.read_text(encoding="utf8"))
+    fm, _ = textfile.read(wet_md)
     return add(root, fm["bwb_id"], slug)
 
 
 def tracked(root: Path) -> list[dict[str, str]]:
     """One row per tracked law: slug, plus its own `_wet.md` frontmatter."""
-    from odas import zaken
-
     if not root.is_dir():
         return []
     rows = []
     for wet_md in sorted(root.glob("*/_wet.md")):
-        fm, _ = zaken.parse(wet_md.read_text(encoding="utf8"))
+        fm, _ = textfile.read(wet_md)
         rows.append({"slug": wet_md.parent.name, **fm})
     return rows

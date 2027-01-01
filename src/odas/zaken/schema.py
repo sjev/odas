@@ -6,58 +6,17 @@ Field declarations themselves live in `appconfig`; this module only reads them.
 from __future__ import annotations
 
 import json
-from datetime import date, datetime
-from typing import Any
-
-import yaml
 
 from odas.config import Field
 
 __all__ = [
     "declared",
     "dump",
-    "frontmatter",
-    "parse",
-    "parse_or_raw",
     "undeclared",
     "validate",
 ]
 
 _UNKNOWN_FIELD = Field(hint="onbekend veld (niet in schema)")
-
-
-def _coerce(value: Any) -> str:
-    """Frontmatter values are always strings; normalize what yaml gives back."""
-    if value is None:
-        return ""
-    if isinstance(value, (datetime, date)):
-        return value.isoformat()
-    if isinstance(value, list):
-        return ", ".join(_coerce(v) for v in value)
-    return str(value)
-
-
-def parse(text: str) -> tuple[dict[str, str], str]:
-    """Split an index.md / log entry into (frontmatter, body). Raises yaml.YAMLError on bad frontmatter."""
-    if not text.startswith("---"):
-        return {}, text.strip()
-    parts = text.split("---", 2)
-    if len(parts) != 3:
-        raise yaml.YAMLError("Frontmatter-blok is niet afgesloten met ---.")
-    # The C parser: a page reads every case from disk, and the Python one is many times slower.
-    loaded = yaml.load(parts[1], Loader=yaml.CSafeLoader) or {}
-    if not isinstance(loaded, dict):
-        raise yaml.YAMLError("Frontmatter moet een lijst 'sleutel: waarde' regels zijn.")
-    return {str(k): _coerce(v) for k, v in loaded.items()}, parts[2].strip()
-
-
-def parse_or_raw(raw: str) -> tuple[dict[str, str], str, bool]:
-    """Parse raw text; on bad frontmatter fall back to (empty fm, raw as body, True)."""
-    try:
-        fm, body = parse(raw)
-        return fm, body, False
-    except Exception:
-        return {}, raw, True
 
 
 def _needs_quote(value: str) -> bool:
@@ -84,12 +43,6 @@ def _dump_field(key: str, f: Field, value: str) -> list[str]:
     if comment:
         line = f"{line.ljust(24)} # {comment}"
     return [line]
-
-
-def frontmatter(values: dict[str, Any], body: str) -> str:
-    """Frontmatter + body for a file that owns no schema: a law, a cache file."""
-    dumped = yaml.safe_dump(values, sort_keys=False, allow_unicode=True)
-    return f"---\n{dumped}---\n\n{body.strip()}\n"
 
 
 def dump(values: dict[str, str], body: str, fields: dict[str, Field]) -> str:
