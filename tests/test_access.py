@@ -670,6 +670,17 @@ def test_indiener_html_is_escaped_before_the_team_sees_it(client: TestClient) ->
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in shown  # a tag is shown as the text it is
 
 
+def test_markup_in_toegang_is_shown_as_text_on_the_case_page(client: TestClient) -> None:
+    folder = zaak.find(LEEG)
+    assert folder is not None
+    index_write.set_field(folder, "toegang", f"<b>x</b>, {GRANTEE}", by="jev")
+
+    page = client.get(f"/zaken/{LEEG}").text
+
+    assert f"&lt;b&gt;x&lt;/b&gt;<br>{GRANTEE}" in page
+    assert "<b>x</b>" not in page
+
+
 def test_the_reply_token_is_never_written_into_the_case_record(client: TestClient) -> None:
     """A capability is not case information, so nothing that carries the case carries it.
 

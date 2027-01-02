@@ -33,7 +33,7 @@ function initUpload(root) {
         count.textContent = docs.length
             ? (docs.length === 1 ? '1 bestand toegevoegd' : docs.length + ' bestanden toegevoegd')
             : '';
-        list.innerHTML = '';
+        list.replaceChildren();
         docs.forEach((f, i) => {
             const li = document.createElement('li');
             const name = document.createElement('span');

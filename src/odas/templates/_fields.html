@@ -20,7 +20,7 @@
 {% macro field_display(key, f, values) %}
 {%- import "fields/" ~ f.widget ~ ".html" as w with context -%}
 {%- if w.display is defined %}{{ w.display(key, f, values) }}
-{%- elif f.multi %}{{ values.get(key, '').split(',') | map('trim') | join('<br>') | safe }}
+{%- elif f.multi %}{{ values.get(key, '').split(',') | map('trim') | map('e') | join('<br>' | safe) }}
 {%- else %}{{ values.get(key, '') }}
 {%- endif %}
 {% endmacro %}

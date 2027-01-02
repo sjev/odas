@@ -94,7 +94,7 @@
 
     function refresh() {
         const names = [...dialog.querySelectorAll("input:checked")].map(c => c.dataset.name);
-        summary.innerHTML = names.length ? names.join("<br>") : "—";
+        summary.innerText = names.length ? names.join("\n") : "—";  // each newline becomes a <br>
     }
 
     open.addEventListener("click", () => dialog.showModal());

@@ -946,6 +946,17 @@ def test_the_recipients_of_a_sent_entry_are_read_only(client: TestClient, tmp_pa
     assert "c@example.org" in page
 
 
+def test_markup_in_a_received_address_is_shown_as_text(client: TestClient) -> None:
+    """Stored XSS: a stranger chooses the Cc of a mail, and a quoted address may hold a tag."""
+    cc = b'Cc: "<b>x</b>&y"@example.org, c@example.org\n'
+    name = _file_message(cc + _received_message())
+
+    page = _edit_page(client, name)
+
+    assert "&lt;b&gt;x&lt;/b&gt;&amp;y&#34;@example.org<br>c@example.org" in page
+    assert "<b>x</b>" not in page
+
+
 def test_the_recipient_of_a_hand_recorded_entry_stays_editable(
     client: TestClient, tmp_path: Path
 ) -> None:

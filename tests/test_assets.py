@@ -33,6 +33,9 @@ ALLOWED_IN_SCRIPTS = {"tile.openstreetmap.org"}
 # follows, never a file the page loads.
 SOURCE_LINK = {"base.html -> github.com"}
 
+# The DOM calls that parse a string as HTML.
+_HTML_SINK = re.compile(r"innerHTML|outerHTML|insertAdjacentHTML")
+
 
 def _remote_hosts(text: str) -> set[str]:
     return set(_REMOTE.findall(text))
@@ -58,6 +61,17 @@ def test_the_only_remote_host_the_scripts_name_is_the_tile_server() -> None:
         for host in re.findall(r'https?://([^/"\']+)', path.read_text(encoding="utf8"))
     }
     assert named == ALLOWED_IN_SCRIPTS
+
+
+def test_no_script_writes_a_string_into_the_page_as_html() -> None:
+    """A name or an address may hold a tag. Scripts set text or build elements, so
+    the browser never parses such a value as HTML."""
+    offenders = {
+        f"{path.name} -> {sink}"
+        for path in [*TEMPLATES.rglob("*.html"), *STATIC.glob("*.js")]
+        for sink in _HTML_SINK.findall(path.read_text(encoding="utf8"))
+    }
+    assert offenders == set()
 
 
 @pytest.mark.parametrize(
