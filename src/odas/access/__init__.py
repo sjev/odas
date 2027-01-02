@@ -11,7 +11,13 @@ from odas.access.access import (
 )
 from odas.access.login import LoginFailed, finish_login, log_out, start_login
 from odas.access.middleware import AuthMiddleware
-from odas.access.security_log import read_security_log, record, setup_security_log
+from odas.access.security_log import (
+    join_security_log,
+    read_security_log,
+    record,
+    record_unproven_sender,
+    setup_security_log,
+)
 from odas.access.users import (
     User,
     display_name,
@@ -34,6 +40,7 @@ __all__ = [
     "finish_login",
     "handle",
     "is_team",
+    "join_security_log",
     "load_users",
     "log_out",
     "may_access",
@@ -42,6 +49,7 @@ __all__ = [
     "of",
     "read_security_log",
     "record",
+    "record_unproven_sender",
     "sender",
     "setup_security_log",
     "start_login",

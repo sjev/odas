@@ -1,13 +1,15 @@
-"""Security log: who came in, who was turned away, and from which address."""
+"""Security log: who came in, who was turned away, and which mail has an unproven sender."""
 
 from __future__ import annotations
 
+from email.message import EmailMessage
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from conftest import GRANTEE, TEAMLID
 from fastapi.testclient import TestClient
 
+from odas import access
 from odas import backup as backups
 from odas.access.auth import COOKIE_NAME
 from spec.harness import Sandbox, page
@@ -183,6 +185,41 @@ def test_a_backup_that_is_downloaded_or_deleted_is_logged(sandbox: Sandbox) -> N
         f"backup_deleted ip={IP} account='{TEAMLID}' detail='{backup.name}'",
     ]
     assert sandbox.changed_files() == {}
+
+
+def test_a_mail_with_an_unproven_sender_is_filed_and_logged(sandbox: Sandbox) -> None:
+    # given: the mail listener runs; only mail from example.org has a valid signature
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+    access.join_security_log()
+    sandbox.monkeypatch.setattr("odas.mail.mailin.verify_dkim", lambda raw: "example.org")
+    address = "zk-48595@odas.veenwacht.example.nl"
+
+    # when: a mail arrives from that domain, and one that names a colleague as its sender
+    for sender in ("b@example.org", TEAMLID):
+        msg = EmailMessage()
+        msg["From"] = sender
+        msg["To"] = address
+        msg["Subject"] = f"Brief van {sender}"
+        msg["Date"] = "Sat, 01 Aug 2026 09:30:00 +0200"
+        msg.set_content("Zie de bijlage.")
+        sandbox.receive(msg, address)
+
+    # then: both are in the case, and only the second one is in the log
+    senders = [e.frontmatter["van"] for e in sandbox.zaak("zk-48595").log_entries]
+    assert senders == ["b@example.org", TEAMLID]
+    assert new_lines(sandbox) == [
+        f"unproven_sender from='{TEAMLID}' signer='example.org' rcpt='{address}'"
+    ]
+    case = "zaken/zk-48595-woo-schutterij"
+    first, second = (e.name for e in sandbox.zaak("zk-48595").log_entries)
+    assert sandbox.changed_files() == {
+        f"{case}/index.md": "changed",
+        f"{case}/audit.log": "changed",
+        f"{case}/log/{first}/index.md": "created",
+        f"{case}/log/{first}/bericht.eml": "created",
+        f"{case}/log/{second}/index.md": "created",
+        f"{case}/log/{second}/bericht.eml": "created",
+    }
 
 
 def test_the_admin_page_shows_the_security_log_across_days(sandbox: Sandbox) -> None:

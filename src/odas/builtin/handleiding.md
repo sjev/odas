@@ -164,7 +164,7 @@ Teamleden hebben toegang tot **Admin**.
 
 **audit.log** toont de wijzigingen in alle zaken. **app.log**, **mail.log** en **security.log** tonen de logs van de applicatie, de mail en de beveiliging. Klik op de naam om een log te openen.
 
-**security.log** toont het tijdstip, het IP-adres en het account bij inloggen, uitloggen, mislukte pogingen en geweigerde toegang. Ook het downloaden en verwijderen van een back-up staat erin. Een mislukte passkey staat alleen in het logboek van pocket-id. ODAS bewaart deze regels 90 dagen.
+**security.log** toont het tijdstip, het IP-adres en het account bij inloggen, uitloggen, mislukte pogingen en geweigerde toegang. Ook het downloaden en verwijderen van een back-up staat erin. Een regel met `unproven_sender` is een e-mail waarvan de afzender niet is bewezen. De e-mail staat wel in het logboek van de zaak. Vaak is zo'n e-mail echt: niet elke provider ondertekent e-mail goed. Een mislukte passkey staat alleen in het logboek van pocket-id. ODAS bewaart deze regels 90 dagen.
 
 Met **Maak back-up** maak je één met wachtwoord beveiligd zip-bestand met de zaken, prullenbak, wetten en instellingen. Het wachtwoord staat naast de back-up. Met **Download** haal je het bestand op.
 

@@ -30,6 +30,7 @@ import pytest
 from conftest import LEEG, fake_users, set_load_users, use_example_data, use_mailin
 from fastapi.testclient import TestClient
 
+from odas import access
 from odas.zaken import zaak
 
 JURIST = "m.dekker@veenwacht.example.nl"
@@ -189,22 +190,21 @@ def test_an_unsigned_letter_from_a_stranger_is_filed(
     ("signer", "why"),
     [(None, "no signature"), ("aanvaller.example.com", "a signature from another domain")],
 )
-def test_an_unproven_sender_is_filed_with_a_warning_in_the_mail_log(
+def test_an_unproven_sender_is_filed_with_a_line_in_the_security_log(
     capture: ModuleType,
     monkeypatch: pytest.MonkeyPatch,
-    mail_log: pytest.LogCaptureFixture,
     signer: str | None,
     why: str,
 ) -> None:
     """The entry lands, and the operator can still see that its From: is not proven."""
+    access.join_security_log()
     monkeypatch.setattr(capture, "verify_dkim", lambda raw: signer)
 
     assert capture.deliver(f"{LEEG}@odas.example.nl", _sent_message()).startswith("250"), why
 
     assert zaak.load(zaak.find(LEEG)).log_entries != []  # type: ignore[arg-type]
-    record = next(r for r in mail_log.records if "Unproven sender" in r.message)
-    assert record.levelname == "WARNING"
-    assert JURIST in record.message  # the address that claims to have sent it
+    [line] = access.read_security_log().splitlines()
+    assert f"unproven_sender from='{JURIST}' signer={signer!r}" in line
 
 
 def test_a_message_over_the_size_limit_is_refused(

@@ -8,15 +8,15 @@ arrives here is the message itself, so there is nothing to keep in step.
 
 Every message to a zaak that exists is filed, from any sender. A lost reply is
 worse than a stray one, and a bounce does not reliably reach the sender. The
-signature is checked all the same: a sender it does not prove is a warning in
-the mail log, so a forged entry can be traced.
+signature is checked all the same: a sender it does not prove is a line in
+`security.log`, so a forged entry can be traced.
 """
 
 from __future__ import annotations
 
 import logging
 
-from odas import zaken
+from odas import access, zaken
 from odas.config import get_config
 from odas.mail import autoreply, mailin_store
 
@@ -39,7 +39,7 @@ def verify_dkim(raw: bytes) -> str | None:
     """The domain whose signature checks out on the raw bytes, or None.
 
     The domain is the proof that the `From` is real. Without it the entry is
-    still filed, and the mail log says so.
+    still filed, and `security.log` says so.
     """
     import dkim
 
@@ -87,7 +87,7 @@ def _decide(rcpt: str, raw: bytes) -> str:
     msg = mailin_store.parse(raw)
     sender = mailin_store.sender_of(msg).lower()
     if not covers(signer, sender):
-        log.warning(f"Unproven sender filed: rcpt={rcpt!r} from={sender!r} signer={signer!r}")
+        access.record_unproven_sender(sender, signer, rcpt)
 
     direction = mailin_store.direction_of(msg, rcpt, folder)
     entry = mailin_store.file_message(folder, direction, raw)
