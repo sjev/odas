@@ -46,20 +46,6 @@ A decision that no longer holds is deleted; git keeps the history.
 8. **One env var:** `ODAS_DATA_DIR` (default: current dir), plus `ODAS_TEST_MODE` (dev auth bypass). Credentials live only in `.app/secrets.yaml`.
 9. **Versioned data dir.** A layout change bumps `DATA_VERSION` and adds a migration step. Startup migrates an old data dir and refuses a newer one.
 
-## Code style
-
-The test: read a caller from top to bottom without opening what it calls. Each place where you must stop and think is a fault, also when the code works.
-
-1. A caller states facts. The rule about those facts is in the function it calls.
-2. A name does not claim more than the object is.
-3. A name is the shortest one that is clear after its package name (`zaken.LogDraft`), and it matches its sibling (`LogEntry`).
-4. Known values are plain names. Use a dict only for code that needs a dict, such as a template.
-5. Code is flat. Return early on an error; do not carry `error` or a `None` result through branches.
-6. Values that travel together are one object. Pass the object, not its parts.
-7. A function is short and has one job.
-8. Do not define a function inside a function.
-9. A default covers the normal case. Only the exception passes an extra value, and passes it by name.
-10. The name of an unsafe variant says what it leaves out (`file_entry_unaudited`). A public function has no switch that turns the audit off.
 
 ## Language
 
