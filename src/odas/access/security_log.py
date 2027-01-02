@@ -26,6 +26,7 @@ Event = Literal[
     "login",
     "login_failed",
     "logout",
+    "login_required",
     "session_refused",
     "access_refused",
     "unknown_token",

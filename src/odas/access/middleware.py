@@ -119,5 +119,6 @@ class AuthMiddleware(BaseHTTPMiddleware):
         # Icon requests and scanners hit paths no route serves; a login cannot help them.
         if all(r.matches(request.scope)[0] == Match.NONE for r in request.app.router.routes):
             return PlainTextResponse("Not Found", status_code=404)
-        log.info(f"Unauthenticated access blocked: path={path!r}")
+        if not token:  # a bad cookie already has its own line
+            record(request, "login_required", detail=path)
         return RedirectResponse(f"/login?next={path}", status_code=302)

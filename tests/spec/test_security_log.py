@@ -101,6 +101,21 @@ def test_a_failed_login_is_logged_with_its_reason(sandbox: Sandbox) -> None:
     assert sandbox.changed_files() == {}
 
 
+def test_a_visitor_without_a_session_is_logged_with_address_and_path(sandbox: Sandbox) -> None:
+    # given: a visitor who did not sign in
+    sandbox.datadir("veenwacht", now="2026-08-01 10:00")
+    browser = sandbox.visitor()
+
+    # when: they open the case list, and a path that no route serves
+    r = browser.get("/zaken", headers=FROM_IP, follow_redirects=False)
+    browser.get("/wp-login.php", headers=FROM_IP, follow_redirects=False)
+
+    # then: they must sign in, and only the case list has a line
+    assert r.headers["location"] == "/login?next=/zaken"
+    assert new_lines(sandbox) == [f"login_required ip={IP} account='' detail='/zaken'"]
+    assert sandbox.changed_files() == {}
+
+
 def test_a_refused_session_is_logged(sandbox: Sandbox) -> None:
     # given: one browser with a forged cookie, one whose account pocket-id removed
     sandbox.datadir("veenwacht", now="2026-08-01 10:00")
